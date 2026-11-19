@@ -41,6 +41,7 @@ import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
 import { FoodListing } from '@/types';
 import SubscriptionModal from '@/components/SubscriptionModal';
+import FoodCard from '@/components/FoodCard';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -161,18 +162,6 @@ export default function ProfileScreen() {
       />
     );
   }
-
-  const getListingCardStyle = () => {
-    if (Platform.OS === 'web') {
-      return {
-        ...styles.listingCard,
-        width: '100%' as const,
-        marginRight: 0,
-        marginBottom: 12
-      };
-    }
-    return styles.listingCard;
-  };
 
   const getAddListingCardStyle = () => {
     if (Platform.OS === 'web') {
@@ -477,23 +466,13 @@ export default function ProfileScreen() {
               }
             >
               {userListings.slice(0, 3).map((listing) => (
-                <TouchableOpacity
+                <FoodCard
                   key={listing.id}
-                  style={getListingCardStyle()}
-                  onPress={() => router.push(`/listing/${listing.id}` as any)}
-                >
-                  <Image
-                    source={{ uri: listing.image }}
-                    style={styles.listingImage}
-                    contentFit="cover"
-                  />
-                  <View style={styles.listingInfo}>
-                    <AppText style={styles.listingName} numberOfLines={1}>
-                      {listing.dishName}
-                    </AppText>
-                    <AppText style={styles.listingPrice}>₹{listing.price}</AppText>
-                  </View>
-                </TouchableOpacity>
+                  listing={listing}
+                  variant="wide"
+                  onPress={(item) => router.push(`/listing/${item.id}` as any)}
+                  userLocation={user?.location ?? null}
+                />
               ))}
               
               <TouchableOpacity
@@ -906,32 +885,6 @@ const styles = StyleSheet.create({
   },
   listingsContainer: {
     paddingRight: Platform.OS === 'web' ? 0 : 16,
-  },
-  listingCard: {
-    width: 150,
-    marginRight: 12,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: colors.card,
-  },
-  listingImage: {
-    width: '100%',
-    height: 100,
-    backgroundColor: colors.border,
-  },
-  listingInfo: {
-    padding: 8,
-  },
-  listingName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  listingPrice: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.primary,
   },
   addListingCard: {
     width: 150,
