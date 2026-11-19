@@ -5,6 +5,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
 import { Order } from '@/types';
+import { getGroupStatus } from '@/utils/orderGroup';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 
@@ -16,7 +17,6 @@ interface OrderGroupCardProps {
 export default function OrderGroupCard({ orders, onPress }: OrderGroupCardProps) {
   const first = orders[0];
   const total = orders.reduce((sum, order) => sum + order.totalPrice, 0);
-  const uniformStatus = orders.every((order) => order.status === first.status);
   const dishCount = orders.length;
 
   return (
@@ -48,11 +48,7 @@ export default function OrderGroupCard({ orders, onPress }: OrderGroupCardProps)
 
       <View style={styles.footer}>
         <AppText style={styles.total}>Total ₹{total}</AppText>
-        {uniformStatus ? (
-          <OrderStatusBadge status={first.status} size="small" />
-        ) : (
-          <AppText style={styles.mixed}>Partly updated</AppText>
-        )}
+        <OrderStatusBadge status={getGroupStatus(orders)} size="small" />
       </View>
     </PressableScale>
   );
@@ -115,10 +111,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     color: colors.text,
-  },
-  mixed: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textLight,
   },
 });
