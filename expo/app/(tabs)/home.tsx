@@ -26,6 +26,7 @@ import { useNotificationsStore } from '@/store/notifications-store';
 import { SkeletonGrid, SkeletonLoader } from '@/components/SkeletonLoader';
 import { NotifyMeModal } from '@/components/NotifyMeModal';
 import { PressableScale } from '@/components/ui/PressableScale';
+import FoodCard from '@/components/FoodCard';
 import { FoodListing, User, Review } from '@/types';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
@@ -319,28 +320,13 @@ export default function HomeScreen() {
           contentContainerStyle={styles.topItemsContainer}
         >
           {topSellingItems.map((item) => (
-            <PressableScale 
+            <FoodCard
               key={item.id}
-              style={styles.topItemCard}
-              onPress={() => handleListingPress(item)}
-            >
-              <View style={styles.topItemImageContainer}>
-                <Image
-                  source={{ uri: item.image }}
-                  style={styles.topItemImage}
-                  resizeMode="cover"
-                />
-                <View style={item.isVegetarian ? styles.vegIndicator : styles.nonVegIndicator} />
-              </View>
-              <View style={styles.topItemInfo}>
-                <AppText style={styles.topItemName} numberOfLines={1}>{item.dishName}</AppText>
-                <AppText style={styles.topItemPrice}>₹{item.price}</AppText>
-                <View style={styles.topItemRating}>
-                  <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
-                  <AppText style={styles.topItemRatingText}>{item.rating?.toFixed(1) || '4.5'}</AppText>
-                </View>
-              </View>
-            </PressableScale>
+              listing={item}
+              variant="wide"
+              onPress={handleListingPress}
+              userLocation={user?.location ?? null}
+            />
           ))}
         </ScrollView>
         )}

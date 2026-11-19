@@ -1,297 +1,456 @@
-import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
-import { AppText } from '@/components/ui/AppText';
+import React, { useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MapPin, Clock, Star } from 'lucide-react-native';
+import { BadgeCheck, Heart, Plus, Star } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 import { FoodListing } from '@/types';
+import { calculateDistance } from '@/utils/helpers';
 import { generatePlaceholder, optimizeImageUrl } from '@/utils/imageOptimization';
+import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
 import ImagePlaceholder from './ImagePlaceholder';
-import { PressableScale } from './ui/PressableScale';
+
+export type FoodCardVariant = 'default' | 'compact' | 'wide';
 
 interface FoodCardProps {
   listing: FoodListing;
   onPress: (listing: FoodListing) => void;
+  variant?: FoodCardVariant;
   isExpired?: boolean;
   isSoldOut?: boolean;
+  userLocation?: { latitude: number; longitude: number } | null;
+  isFavorite?: boolean;
+  onToggleFavorite?: (listing: FoodListing, next: boolean) => void;
+  onAdd?: (listing: FoodListing) => void;
+}
+
+const MINUTES_PER_KM = 5;
+const LOW_STOCK_THRESHOLD = 5;
+const CLOSING_SOON_MS = 3 * 60 * 60 * 1000;
+const WIDE_WIDTH = 260;
+const COMPACT_THUMB = 96;
+
+function getClosingLabel(availableUntil: string): string | null {
+  const diffMs = new Date(availableUntil).getTime() - Date.now();
+  if (diffMs <= 0 || diffMs > CLOSING_SOON_MS) return null;
+  const hours = Math.floor(diffMs / (60 * 60 * 1000));
+  if (hours >= 1) return `Closes in ${hours}h`;
+  const minutes = Math.max(1, Math.floor(diffMs / (60 * 1000)));
+  return `Closes in ${minutes}m`;
+}
+
+function getStockLabel(remaining: number): string | null {
+  if (remaining > 0 && remaining <= LOW_STOCK_THRESHOLD) return `${remaining} left`;
+  return null;
+}
+
+function VegMark({ isVegetarian }: { isVegetarian: boolean }) {
+  const tone = isVegetarian ? colors.vegetarian : colors.nonVegetarian;
+  return (
+    <View style={[styles.vegBox, { borderColor: tone }]}>
+      <View style={[styles.vegDot, { backgroundColor: tone }]} />
+    </View>
+  );
 }
 
 export const FoodCard: React.FC<FoodCardProps> = ({
   listing,
   onPress,
+  variant = 'default',
   isExpired = false,
   isSoldOut = false,
+  userLocation,
+  isFavorite,
+  onToggleFavorite,
+  onAdd,
 }) => {
   const [imageError, setImageError] = useState(false);
+  const [favouriteState, setFavouriteState] = useState(false);
+  const heartScale = useRef(new Animated.Value(1)).current;
 
-  const getTimeRemaining = () => {
-    const now = new Date();
-    const expiryTime = new Date(listing.availableUntil);
+  const expired = isExpired || new Date(listing.availableUntil).getTime() < Date.now();
+  const soldOut = isSoldOut || listing.remainingQuantity <= 0;
+  const unavailable = expired || soldOut;
+  const unavailableLabel = expired ? 'Expired' : 'Sold out';
 
-    if (now > expiryTime) return 'Expired';
+  const favourite = isFavorite ?? favouriteState;
 
-    const diffMs = expiryTime.getTime() - now.getTime();
-    const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  const hasListingLocation = listing.location.latitude !== 0 || listing.location.longitude !== 0;
+  const hasUserLocation =
+    !!userLocation && (userLocation.latitude !== 0 || userLocation.longitude !== 0);
+  const distanceKm =
+    hasUserLocation && hasListingLocation
+      ? calculateDistance(
+          userLocation!.latitude,
+          userLocation!.longitude,
+          listing.location.latitude,
+          listing.location.longitude
+        )
+      : null;
+  const etaMinutes =
+    distanceKm !== null ? Math.max(5, Math.round(distanceKm * MINUTES_PER_KM)) : null;
 
-    if (diffHrs > 24) {
-      const days = Math.floor(diffHrs / 24);
-      return `${days}d left`;
-    }
+  const rating = listing.rating ?? listing.sellerRating;
+  const pillLabel = unavailable
+    ? null
+    : getClosingLabel(listing.availableUntil) ?? getStockLabel(listing.remainingQuantity);
 
-    if (diffHrs > 0) {
-      return `${diffHrs}h ${diffMins}m left`;
-    }
-
-    return `${diffMins}m left`;
+  const toggleFavourite = () => {
+    const next = !favourite;
+    if (isFavorite === undefined) setFavouriteState(next);
+    onToggleFavorite?.(listing, next);
+    Animated.sequence([
+      Animated.timing(heartScale, { toValue: 1.25, duration: 120, useNativeDriver: true }),
+      Animated.spring(heartScale, { toValue: 1, friction: 4, useNativeDriver: true }),
+    ]).start();
   };
-  
+
+  const imageUri = optimizeImageUrl({
+    uri: listing.image,
+    width: variant === 'compact' ? COMPACT_THUMB : 400,
+    height: 300,
+    quality: 85,
+    format: 'webp',
+  });
+
+  const metaParts: string[] = [];
+  if (rating) metaParts.push(rating.toFixed(1));
+  if (listing.reviewCount) metaParts.push(`(${listing.reviewCount})`);
+  if (distanceKm !== null) metaParts.push(`${distanceKm.toFixed(1)} km`);
+  if (etaMinutes !== null) metaParts.push(`Pickup ${etaMinutes} min`);
+
+  const accessibilityHint = [
+    `Price ₹${listing.price}`,
+    listing.isVegetarian ? 'Vegetarian' : 'Non-vegetarian',
+    rating ? `Rated ${rating.toFixed(1)}` : null,
+    unavailable ? unavailableLabel : pillLabel,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const imageBlock = (
+    <View style={variant === 'compact' ? styles.compactThumb : styles.imageWrap}>
+      {!imageError ? (
+        <Image
+          source={{ uri: imageUri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          placeholder={generatePlaceholder(400, 300)}
+          transition={150}
+          cachePolicy="memory-disk"
+          onError={() => setImageError(true)}
+        />
+      ) : (
+        <ImagePlaceholder height={variant === 'compact' ? COMPACT_THUMB : 160} />
+      )}
+
+      {unavailable && (
+        <View style={styles.unavailableOverlay}>
+          <View style={styles.unavailablePill}>
+            <AppText style={styles.unavailableText}>{unavailableLabel}</AppText>
+          </View>
+        </View>
+      )}
+
+      {variant !== 'compact' && pillLabel && (
+        <View style={styles.stockPill}>
+          <AppText style={styles.stockPillText}>{pillLabel}</AppText>
+        </View>
+      )}
+
+      {variant !== 'compact' && (
+        <Pressable
+          onPress={toggleFavourite}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={
+            favourite ? `Remove ${listing.dishName} from favourites` : `Save ${listing.dishName} to favourites`
+          }
+          style={styles.heartButton}
+        >
+          <Animated.View style={{ transform: [{ scale: heartScale }] }}>
+            <Heart
+              size={18}
+              color={favourite ? colors.error : colors.text}
+              fill={favourite ? colors.error : 'transparent'}
+            />
+          </Animated.View>
+        </Pressable>
+      )}
+
+      {variant !== 'compact' && onAdd && !unavailable && (
+        <Pressable
+          onPress={() => onAdd(listing)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${listing.dishName} to cart`}
+          style={styles.addButton}
+        >
+          <Plus size={20} color={colors.white} />
+        </Pressable>
+      )}
+    </View>
+  );
+
+  const nameRow = (
+    <View style={styles.nameRow}>
+      <VegMark isVegetarian={listing.isVegetarian} />
+      <AppText style={styles.title} numberOfLines={1}>
+        {listing.dishName}
+      </AppText>
+    </View>
+  );
+
+  const chefRow = (
+    <View style={styles.chefRow}>
+      {listing.sellerImage ? (
+        <Image
+          source={{
+            uri: optimizeImageUrl({
+              uri: listing.sellerImage,
+              width: 40,
+              height: 40,
+              quality: 90,
+              format: 'webp',
+            }),
+          }}
+          style={styles.chefAvatar}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+        />
+      ) : (
+        <View style={styles.chefAvatar} />
+      )}
+      <AppText style={styles.chefName} numberOfLines={1}>
+        {listing.sellerName}
+      </AppText>
+      {listing.sellerVerified && (
+        <BadgeCheck size={14} color={colors.success} accessibilityLabel="Verified seller" />
+      )}
+    </View>
+  );
+
+  const metaRow =
+    metaParts.length > 0 ? (
+      <View style={styles.metaRow}>
+        {rating ? (
+          <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
+        ) : null}
+        <AppText style={styles.meta} numberOfLines={1}>
+          {metaParts.join('  ·  ')}
+        </AppText>
+      </View>
+    ) : null;
+
+  if (variant === 'compact') {
+    return (
+      <PressableScale
+        style={[styles.compactContainer, unavailable && styles.unavailableCard]}
+        onPress={() => onPress(listing)}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={`${listing.dishName} by ${listing.sellerName}`}
+        accessibilityHint={accessibilityHint}
+      >
+        {imageBlock}
+        <View style={styles.compactContent}>
+          {nameRow}
+          <AppText style={styles.price}>₹{listing.price}</AppText>
+          {metaRow}
+          {chefRow}
+        </View>
+      </PressableScale>
+    );
+  }
+
   return (
     <PressableScale
-      style={styles.container}
+      style={[
+        styles.container,
+        variant === 'wide' && styles.wideContainer,
+        unavailable && styles.unavailableCard,
+      ]}
       onPress={() => onPress(listing)}
-      accessible={true}
-      accessibilityLabel={`${listing.dishName} by ${listing.sellerName}`}
-      accessibilityHint={`Price ₹${listing.price}, ${listing.isVegetarian ? 'Vegetarian' : 'Non-vegetarian'}, Available for ${getTimeRemaining()}`}
+      accessible
       accessibilityRole="button"
+      accessibilityLabel={`${listing.dishName} by ${listing.sellerName}`}
+      accessibilityHint={accessibilityHint}
     >
-      <View style={styles.imageContainer}>
-        {!imageError ? (
-          <>
-            <Image
-              source={{ uri: listing.image }}
-              style={styles.image}
-              contentFit="cover"
-              onError={() => setImageError(true)}
-            />
-            {/* Gradient overlay for better text contrast on images */}
-            <LinearGradient
-              colors={['transparent', designTokens.colors.overlayLight]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={styles.gradient}
-            />
-          </>
-        ) : (
-          <ImagePlaceholder height={160} />
-        )}
-
-        {(isExpired || isSoldOut) && (
-          <View style={styles.overlayBadge}>
-            <AppText style={styles.overlayText}>
-              {isExpired ? 'EXPIRED' : 'SOLD OUT'}
-            </AppText>
-          </View>
-        )}
-
-        <View style={listing.isVegetarian ? styles.vegIndicator : styles.nonVegIndicator} />
-      </View>
-      
+      {imageBlock}
       <View style={styles.content}>
-        <AppText style={styles.title} numberOfLines={1}>
-          {listing.dishName}
-        </AppText>
-        
-        <View style={styles.sellerInfo}>
-          <Image
-            source={{ 
-              uri: optimizeImageUrl({
-                uri: listing.sellerImage,
-                width: 40,
-                height: 40,
-                quality: 90,
-                format: 'webp'
-              })
-            }}
-            style={styles.sellerImage}
-            contentFit="cover"
-            placeholder={generatePlaceholder(40, 40)}
-            transition={150}
-            cachePolicy="memory-disk"
-          />
-          
-          <AppText style={styles.sellerName} numberOfLines={1}>
-            {listing.sellerName}
-          </AppText>
-          
-          <View style={styles.ratingContainer}>
-            <Star size={12} color={colors.primary} fill={colors.primary} />
-            <AppText style={styles.rating}>{listing.sellerRating?.toFixed(1) || '0.0'}</AppText>
-          </View>
+        <View style={styles.headerRow}>
+          {nameRow}
+          <AppText style={styles.price}>₹{listing.price}</AppText>
         </View>
-        
-        <View style={styles.locationContainer}>
-          <MapPin size={12} color={colors.textLight} />
-          <AppText style={styles.locationText} numberOfLines={1}>
-            {listing.address}
-          </AppText>
-        </View>
-        
-        <View style={styles.footer}>
-          <View style={styles.timeContainer}>
-            <Clock size={12} color={isExpired ? colors.error : colors.textLight} />
-            <AppText 
-              style={[
-                styles.timeText,
-                isExpired && styles.expiredText
-              ]}
-            >
-              {getTimeRemaining()}
-            </AppText>
-          </View>
-          
-          <AppText style={styles.price}>starts at ₹{listing.price}</AppText>
-        </View>
+        {metaRow}
+        {chefRow}
       </View>
     </PressableScale>
   );
 };
 
-const { width } = Dimensions.get('window');
-const cardWidth = width < 500 ? (width / 2) - 24 : 220;
+export default FoodCard;
 
 const styles = StyleSheet.create({
   container: {
     width: '100%',
     backgroundColor: colors.white,
-    borderRadius: designTokens.radius.lg,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
     overflow: 'hidden',
-    ...designTokens.shadows.lg,
   },
-  imageContainer: {
-    position: 'relative',
+  wideContainer: {
+    width: WIDE_WIDTH,
   },
-  image: {
+  unavailableCard: {
+    opacity: 0.95,
+  },
+  imageWrap: {
     width: '100%',
-    height: 160,
+    aspectRatio: 4 / 3,
     backgroundColor: colors.border,
   },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-  },
-  overlayBadge: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: designTokens.colors.overlayDark,
+  unavailableOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: designTokens.colors.overlayGrey,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  overlayText: {
+  unavailablePill: {
+    backgroundColor: designTokens.colors.overlayDark,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  unavailableText: {
     color: colors.white,
-    fontWeight: designTokens.typography.weight.bold,
-    fontSize: designTokens.typography.size.lg,
+    fontSize: 13,
+    fontWeight: '700',
   },
-  vegIndicator: {
+  stockPill: {
     position: 'absolute',
-    top: designTokens.spacing.md,
-    right: designTokens.spacing.md,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.vegetarian,
-    borderWidth: 2,
-    borderColor: colors.white,
+    top: 10,
+    left: 10,
+    backgroundColor: colors.warning,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
-  nonVegIndicator: {
+  stockPillText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  heartButton: {
     position: 'absolute',
-    top: designTokens.spacing.md,
-    right: designTokens.spacing.md,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.nonVegetarian,
-    borderWidth: 2,
-    borderColor: colors.white,
+    top: 10,
+    right: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...designTokens.shadows.sm,
+  },
+  addButton: {
+    position: 'absolute',
+    bottom: 10,
+    right: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
-    padding: designTokens.spacing.lg,
+    padding: 12,
+    gap: 6,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  vegBox: {
+    width: 14,
+    height: 14,
+    borderWidth: 1.5,
+    borderRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 6,
+  },
+  vegDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   title: {
-    fontSize: designTokens.typography.size.xl,
-    fontWeight: designTokens.typography.weight.bold,
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: '700',
     color: colors.text,
-    marginBottom: designTokens.spacing.md,
-    lineHeight: designTokens.typography.lineHeight.tight,
-  },
-  sellerInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: designTokens.spacing.sm,
-  },
-  sellerImage: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.border,
-    marginRight: designTokens.spacing.sm,
-  },
-  sellerName: {
-    fontSize: designTokens.typography.size.sm,
-    color: colors.textLight,
-    flex: 1,
-    fontWeight: designTokens.typography.weight.normal,
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: designTokens.spacing.sm,
-  },
-  rating: {
-    fontSize: designTokens.typography.size.sm,
-    color: colors.text,
-    marginLeft: 2,
-    fontWeight: designTokens.typography.weight.semibold,
-  },
-  locationContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: designTokens.spacing.md,
-  },
-  locationText: {
-    fontSize: designTokens.typography.size.sm,
-    color: colors.textLight,
-    marginLeft: designTokens.spacing.xs,
-    flex: 1,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: designTokens.spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  timeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  timeText: {
-    fontSize: designTokens.typography.size.sm,
-    color: colors.textLight,
-    marginLeft: designTokens.spacing.xs,
-  },
-  expiredText: {
-    color: colors.error,
-    fontWeight: designTokens.typography.weight.semibold,
   },
   price: {
-    fontSize: designTokens.typography.size.lg,
-    fontWeight: designTokens.typography.weight.extrabold,
-    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  meta: {
+    fontSize: 12,
+    color: colors.textLight,
+    flexShrink: 1,
+  },
+  chefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chefAvatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.border,
+  },
+  chefName: {
+    flexShrink: 1,
+    fontSize: 12,
+    color: colors.textLight,
+  },
+  compactContainer: {
+    flexDirection: 'row',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 8,
+    gap: 12,
+  },
+  compactThumb: {
+    width: COMPACT_THUMB,
+    height: COMPACT_THUMB,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: colors.border,
+  },
+  compactContent: {
+    flex: 1,
+    gap: 4,
+    justifyContent: 'center',
   },
 });
-
-export default FoodCard;

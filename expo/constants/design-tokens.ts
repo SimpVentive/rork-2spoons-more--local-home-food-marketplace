@@ -94,6 +94,7 @@ export const designTokens = {
     overlayModal: 'rgba(0, 0, 0, 0.5)',
     overlayDark: 'rgba(0, 0, 0, 0.6)',
     overlayHeavy: 'rgba(0, 0, 0, 0.7)',
+    overlayGrey: 'rgba(127, 140, 141, 0.72)',
     textOnImage: 'rgba(255, 255, 255, 0.9)',
     textOnImageMuted: 'rgba(255, 255, 255, 0.85)',
     glass: 'rgba(255, 255, 255, 0.2)',

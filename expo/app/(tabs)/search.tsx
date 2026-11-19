@@ -21,6 +21,8 @@ import { RouteSearchModal } from '@/components/RouteSearchModal';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonGrid } from '@/components/SkeletonLoader';
 import { PressableScale } from '@/components/ui/PressableScale';
+import FoodCard from '@/components/FoodCard';
+import { useAuthStore } from '@/store/auth-store';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 import { typography } from '@/constants/typography';
@@ -44,6 +46,8 @@ const ALL_CUISINES = [...ESSENTIAL_CUISINE_TYPES, ...getExtendedCuisineTypes()];
 
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
+  const { user } = useAuthStore();
+  const userLocation = user?.location ?? null;
   const { listings, filteredListings, searchListings, fetchListings, isLoading } = useListingsStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -155,107 +159,16 @@ export default function SearchScreen() {
     }
   };
 
-  const renderFoodCard = useCallback(({ item, index }: { item: FoodListing; index: number }) => {
-    const isLeft = index % 2 === 0;
-    const now = new Date();
-    const expiryTime = new Date(item.availableUntil);
-    const isExpired = now > expiryTime;
-    const isSoldOut = item.remainingQuantity <= 0;
-
-    const getTimeRemaining = () => {
-      if (isExpired) return 'Expired';
-      const diffMs = expiryTime.getTime() - now.getTime();
-      const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-      const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-      if (diffHrs > 24) return `${Math.floor(diffHrs / 24)}d left`;
-      if (diffHrs > 0) return `${diffHrs}h ${diffMins}m`;
-      return `${diffMins}m left`;
-    };
-
-    return (
-      <PressableScale
-        style={[
-          styles.foodCard,
-          { marginRight: isLeft ? 8 : 0, marginLeft: isLeft ? 0 : 8 },
-        ]}
-        onPress={() => handleListingPress(item)}
-        testID={`food-card-${item.id}`}
-      >
-        <View style={styles.cardImageContainer}>
-          <Image
-            source={{
-              uri: optimizeImageUrl({
-                uri: item.image,
-                width: 400,
-                height: 280,
-                quality: 85,
-                format: 'webp',
-              }),
-            }}
-            style={styles.cardImage}
-            contentFit="cover"
-            placeholder={generatePlaceholder(400, 280)}
-            transition={200}
-            cachePolicy="memory-disk"
-          />
-          {(isExpired || isSoldOut) && (
-            <View style={styles.cardOverlay}>
-              <AppText style={styles.cardOverlayText}>
-                {isExpired ? 'EXPIRED' : 'SOLD OUT'}
-              </AppText>
-            </View>
-          )}
-          <View style={styles.cardPriceBadge}>
-            <AppText style={styles.cardPriceText}>from ₹{item.price}</AppText>
-          </View>
-          <View style={item.isVegetarian ? styles.vegDot : styles.nonVegDot} />
-        </View>
-
-        <View style={styles.cardContent}>
-          <AppText style={styles.cardTitle} numberOfLines={1}>{item.dishName}</AppText>
-
-          <View style={styles.cardSellerRow}>
-            <Image
-              source={{
-                uri: optimizeImageUrl({
-                  uri: item.sellerImage,
-                  width: 32,
-                  height: 32,
-                  quality: 90,
-                  format: 'webp',
-                }),
-              }}
-              style={styles.cardSellerImage}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-            />
-            <AppText style={styles.cardSellerName} numberOfLines={1}>{item.sellerName}</AppText>
-            <View style={styles.cardSellerRating}>
-              <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
-              <AppText style={styles.cardRatingText}>
-                {item.sellerRating > 0 ? item.sellerRating.toFixed(1) : 'New'}
-              </AppText>
-            </View>
-          </View>
-
-          <View style={styles.cardFooter}>
-            <View style={styles.cardRating}>
-              <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
-              <AppText style={styles.cardRatingText}>
-                {item.reviewCount ? `${item.rating?.toFixed(1)} (${item.reviewCount})` : 'New dish'}
-              </AppText>
-            </View>
-            <View style={styles.cardTime}>
-              <Clock size={11} color={isExpired ? colors.error : colors.textLight} />
-              <AppText style={[styles.cardTimeText, isExpired && { color: colors.error }]}>
-                {getTimeRemaining()}
-              </AppText>
-            </View>
-          </View>
-        </View>
-      </PressableScale>
-    );
-  }, [handleListingPress]);
+  const renderFoodCard = useCallback(({ item }: { item: FoodListing; index: number }) => (
+    <View style={styles.compactRow}>
+      <FoodCard
+        listing={item}
+        variant="compact"
+        onPress={handleListingPress}
+        userLocation={userLocation}
+      />
+    </View>
+  ), [handleListingPress, userLocation]);
 
   const renderListHeader = () => (
     <View>
@@ -387,12 +300,10 @@ export default function SearchScreen() {
         data={displayListings}
         renderItem={renderFoodCard}
         keyExtractor={(item) => item.id}
-        numColumns={2}
         contentContainerStyle={[
           styles.gridContent,
           { paddingBottom: insets.bottom + 40 }
         ]}
-        columnWrapperStyle={styles.gridRow}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={renderListHeader}
         ListEmptyComponent={renderEmpty}
@@ -592,6 +503,9 @@ const styles = StyleSheet.create({
   },
   gridContent: {
     paddingBottom: 120,
+  },
+  compactRow: {
+    marginBottom: 12,
   },
   gridRow: {
     paddingHorizontal: 16,

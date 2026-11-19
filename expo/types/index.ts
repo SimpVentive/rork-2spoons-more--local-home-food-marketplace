@@ -126,6 +126,7 @@ export interface FoodListing {
   createdAt: string;
   rating?: number;
   reviewCount?: number;
+  sellerVerified?: boolean;
   tags?: string[];
   commission?: number;
   availableFrom: string;

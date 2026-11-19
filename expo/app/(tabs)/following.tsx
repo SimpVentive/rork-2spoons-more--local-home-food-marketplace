@@ -131,7 +131,7 @@ export default function FollowingScreen() {
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
         <View style={styles.cardWrapper}>
-          <FoodCard listing={item} onPress={handleListingPress} />
+          <FoodCard listing={item} onPress={handleListingPress} userLocation={user?.location ?? null} />
         </View>
       )}
       ListHeaderComponent={
