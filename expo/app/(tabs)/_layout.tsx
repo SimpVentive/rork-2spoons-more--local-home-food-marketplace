@@ -14,6 +14,8 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/auth-store';
+import { useOrdersStore } from '@/store/orders-store';
+import { OrderStatus } from '@/types';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -22,13 +24,29 @@ import { AppText } from '@/components/ui/AppText';
 
 const HiddenTab = () => null;
 
+const CLOSED_ORDER_STATUSES: OrderStatus[] = ['delivered', 'completed', 'canceled', 'cancelled', 'refunded'];
+
 export default function TabLayout(): React.ReactElement {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [isLoading, setIsLoading] = useState(true);
   const { user: authUser, isLoading: authLoading } = useAuth();
   const { user, isAuthenticated, userPreference, isAdmin, syncProfile, switchRole, initialize } = useAuthStore();
-  
+  const { orders, fetchOrders, subscribeToOrders } = useOrdersStore();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchOrders();
+    const unsubscribe = subscribeToOrders();
+    return () => unsubscribe();
+  }, [user?.id]);
+
+  const ordersBadgeCount = !user
+    ? 0
+    : user.isChef
+      ? orders.filter((order) => order.sellerId === user.id && order.status === 'pending').length
+      : orders.filter((order) => order.buyerId === user.id && !CLOSED_ORDER_STATUSES.includes(order.status)).length;
+
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -195,7 +213,7 @@ export default function TabLayout(): React.ReactElement {
           tabBarIcon: ({ color }) => (
             <TabIcon
               icon={<UtensilsCrossed size={24} color={color} />}
-              badgeCount={3}
+              badgeCount={ordersBadgeCount}
             />
           ),
         }}
