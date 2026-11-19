@@ -1,55 +1,68 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  Platform,
-  Modal,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { 
-  MapPin, 
-  Clock, 
-  Package, 
-  Star, 
-  ChefHat,
-  Share2,
-  Heart,
-  Minus,
-  Plus,
-  Leaf,
-} from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowLeft, ChevronDown, ChevronUp, Clock, Heart, MapPin, Minus, Package, Plus, Share2, Star } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { NewCartSheet } from '@/components/cart/NewCartSheet';
 import { useToast } from '@/hooks/useToast';
-import designTokens from '@/constants/design-tokens';
 import { useListingsStore } from '@/store/listings-store';
 import { useReviewsStore } from '@/store/reviews-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useFollowsStore } from '@/store/follows-store';
 import { useFavouritesStore } from '@/store/favourites-store';
-import { useOrdersStore } from '@/store/orders-store';
-import type { DeliveryMethod, PaymentMethod } from '@/types';
-import Button from '@/components/Button';
+import { useCartStore } from '@/store/cart-store';
+import { FoodListing } from '@/types';
 import RatingStars from '@/components/RatingStars';
 import FollowButton from '@/components/FollowButton';
 import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
+
+const CLOSING_SOON_MS = 3 * 60 * 60 * 1000;
+const LOW_STOCK_MAX = 5;
+
+function formatClosesIn(availableUntil: string): string | null {
+  const diffMs = new Date(availableUntil).getTime() - Date.now();
+  if (diffMs <= 0 || diffMs > CLOSING_SOON_MS) return null;
+  const hours = Math.floor(diffMs / (60 * 60 * 1000));
+  if (hours >= 1) return `Closes in ${hours}h`;
+  return `Closes in ${Math.max(1, Math.floor(diffMs / (60 * 1000)))}m`;
+}
+
+function VegMark({ isVegetarian }: { isVegetarian: boolean }) {
+  const tone = isVegetarian ? colors.vegetarian : colors.nonVegetarian;
+  return (
+    <View style={[styles.vegBox, { borderColor: tone }]}>
+      <View style={[styles.vegDot, { backgroundColor: tone }]} />
+    </View>
+  );
+}
 
 export default function ListingDetailScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getListingById, updateListingQuantity, listings, fetchListings, isLoading: listingsLoading } = useListingsStore();
+  const { getListingById, listings, fetchListings, isLoading: listingsLoading } = useListingsStore();
   const toast = useToast();
   const { fetchSellerReviews } = useReviewsStore();
   const { user } = useAuthStore();
   const { isFollowing, followSeller, unfollowSeller, isLoading: followLoading } = useFollowsStore();
-  const { placeOrder, isLoading: orderLoading } = useOrdersStore();
-  
+  const cartItems = useCartStore((state) => state.items);
+  const addToCart = useCartStore((state) => state.addItem);
+  const replaceCart = useCartStore((state) => state.replaceCart);
+  const isFavorite = useFavouritesStore((state) => !!state.favourites[id]);
+  const toggleFavourite = useFavouritesStore((state) => state.toggle);
+  const router = useRouter();
+
   const [listing, setListing] = useState(getListingById(id));
   const [loadAttempted, setLoadAttempted] = useState(false);
+  const [sellerReviews, setSellerReviews] = useState<any[]>([]);
+  const [quantity, setQuantity] = useState(1);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [conflictListing, setConflictListing] = useState<{ listing: FoodListing; qty: number } | null>(null);
 
   useEffect(() => {
     if (listing) return;
@@ -66,997 +79,581 @@ export default function ListingDetailScreen() {
     const found = getListingById(id);
     if (found) setListing(found);
   }, [listings]);
-  const [sellerReviews, setSellerReviews] = useState<any[]>([]);
-  const isFavorite = useFavouritesStore((state) => !!state.favourites[id]);
-  const toggleFavourite = useFavouritesStore((state) => state.toggle);
-  const [quantity, setQuantity] = useState(1);
-  const [orderModalVisible, setOrderModalVisible] = useState(false);
-  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('pickup');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
-  
-  const router = useRouter();
-  
-  useEffect(() => {
-    if (listing) {
-      loadSellerReviews();
-    }
-  }, [listing]);
-  
-  const loadSellerReviews = async () => {
-    if (listing) {
-      try {
-        const reviews = await fetchSellerReviews(listing.sellerId);
-        setSellerReviews(reviews || []);
-      } catch (error) {
-        console.error("Error loading seller reviews:", error);
-      }
-    }
-  };
-  
-  const handleFavoriteToggle = () => {
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    if (listing) toggleFavourite(listing);
-  };
-  
-  const handleShare = async () => {
-    if (Platform.OS !== 'web') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
-    try {
-      const { Share } = require('react-native');
-      await Share.share({
-        message: `Check out ${listing?.dishName} on 2Spoons More! 🍳 Only ₹${listing?.price} - homemade with love.`,
-        title: listing?.dishName,
-      });
-    } catch (error) {
-      console.error('Share error:', error);
-    }
-  };
-  
-  const handleFollowToggle = async () => {
-    if (!user || !listing) return;
-    
-    const isCurrentlyFollowing = isFollowing(user.id, listing.sellerId);
-    
-    try {
-      if (isCurrentlyFollowing) {
-        await unfollowSeller(user.id, listing.sellerId);
-      } else {
-        await followSeller(user.id, listing.sellerId);
-      }
-    } catch (error) {
-      console.error("Error toggling follow status:", error);
-    }
-  };
-  
-  const handleViewProfile = () => {
-    if (listing && listing.sellerId) {
-      try {
-        router.push(`/profile/${listing.sellerId}` as never);
-      } catch (e) {
-        console.error('Navigation error:', e);
-        toast.show('Could not open seller profile', 'error');
-      }
-    }
-  };
-  
-  const handleOrderNow = () => {
-    if (!user) {
-      Alert.alert(
-        'Login Required',
-        'Please log in to place an order',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Login', onPress: () => router.push('/(auth)' as any) }
-        ]
-      );
-      return;
-    }
-    
-    if (isListingExpired()) {
-      toast.show('This listing is no longer available', 'error');
-      return;
-    }
 
-    if (listing && listing.remainingQuantity <= 0) {
-      toast.show('This item is sold out', 'error');
-      return;
-    }
-    
-    setOrderModalVisible(true);
-  };
-  
-  const handlePlaceOrder = async () => {
-    if (!user || !listing) return;
-    
-    // Check if requested quantity is available
-    if (quantity > listing.remainingQuantity) {
-      toast.show(`Only ${listing.remainingQuantity} portions available`, 'error');
-      return;
-    }
-    
-    try {
-      const newOrder = await placeOrder({
-        buyerId: user.id,
-        sellerId: listing.sellerId,
-        listingId: listing.id,
-        listingSnapshot: {
-          dishName: listing.dishName,
-          price: listing.price,
-          image: listing.image,
-          sellerName: listing.sellerName,
-          location: listing.location
-        },
-        quantity,
-        totalPrice: quantity * listing.price,
-        deliveryAddress: user.address,
-        deliveryMethod,
-        paymentMethod,
-      });
-      
-      // Update the remaining quantity
-      await updateListingQuantity(listing.id, listing.remainingQuantity - quantity);
-      
-      // Refresh the listing data
-      setListing(getListingById(id));
-      
-      setOrderModalVisible(false);
-      toast.show('Order placed! The seller has been notified.', 'success');
-      router.push(`/order/${newOrder.id}` as any);
-    } catch (error) {
-      toast.show('Failed to place order. Please try again.', 'error');
-    }
-  };
-  
-  const incrementQuantity = () => {
-    if (listing && quantity < listing.remainingQuantity) {
-      setQuantity(prev => prev + 1);
-    } else {
-      toast.show(`Only ${listing?.remainingQuantity} portions available`, 'error');
-    }
-  };
-  
-  const decrementQuantity = () => {
-    if (quantity > 1) {
-      setQuantity(prev => prev - 1);
-    }
-  };
-  
-  const isListingExpired = () => {
-    if (!listing) return true;
-    return new Date(listing.availableUntil) < new Date();
-  };
-  
-  const getTimeRemaining = () => {
-    if (!listing) return '';
-    
-    const now = new Date();
-    const expiryTime = new Date(listing.availableUntil);
-    
-    if (now > expiryTime) return 'Expired';
-    
-    const diffMs = expiryTime.getTime() - now.getTime();
-    const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    
-    if (diffHrs > 24) {
-      const days = Math.floor(diffHrs / 24);
-      return `${days} day${days > 1 ? 's' : ''} left`;
-    }
-    
-    if (diffHrs > 0) {
-      return `${diffHrs}h ${diffMins}m left`;
-    }
-    
-    return `${diffMins}m left`;
-  };
-  
+  useEffect(() => {
+    if (!listing) return;
+    fetchSellerReviews(listing.sellerId)
+      .then((reviews) => setSellerReviews(reviews || []))
+      .catch((error) => console.error('Error loading seller reviews:', error));
+  }, [listing?.id]);
+
   if (!listing) {
     if (!loadAttempted || listingsLoading) {
       return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.skeletonContent}>
-          <SkeletonLoader height={240} borderRadius={0} />
+        <ScrollView style={styles.screen} contentContainerStyle={styles.skeletonContent}>
+          <SkeletonLoader height={320} borderRadius={0} />
           <View style={styles.skeletonBody}>
             <SkeletonLoader width="70%" height={24} style={styles.skeletonGap} />
             <SkeletonLoader width="45%" height={16} style={styles.skeletonGap} />
-            <SkeletonLoader height={88} borderRadius={designTokens.radius.lg} style={styles.skeletonGap} />
-            <SkeletonLoader height={120} borderRadius={designTokens.radius.lg} />
+            <SkeletonLoader height={88} borderRadius={designTokens.radius.lg} />
           </View>
         </ScrollView>
       );
     }
     return (
-      <View style={styles.container}>
-        <AppText style={styles.errorText}>Listing not found</AppText>
+      <View style={styles.screen}>
+        <AppText style={styles.notFound}>Listing not found</AppText>
       </View>
     );
   }
-  
+
   const isOwnListing = user?.id === listing.sellerId;
-  const isUserFollowing = user && isFollowing(user.id, listing.sellerId);
-  const expired = isListingExpired();
+  const expired = new Date(listing.availableUntil).getTime() < Date.now();
   const soldOut = listing.remainingQuantity <= 0;
-  
+  const unavailable = expired || soldOut;
+  const maxQty = Math.max(0, listing.remainingQuantity);
+  const selectedQty = Math.min(quantity, maxQty);
+  const inCartQty = cartItems.find((item) => item.listingId === listing.id)?.qty ?? 0;
+  const closesIn = expired ? null : formatClosesIn(listing.availableUntil);
+  const stockLeft =
+    !soldOut && listing.remainingQuantity <= LOW_STOCK_MAX ? `${listing.remainingQuantity} left` : null;
+  const isUserFollowing = !!user && isFollowing(user.id, listing.sellerId);
+
+  const handleFavoriteToggle = () => {
+    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    toggleFavourite(listing);
+  };
+
+  const handleShare = async () => {
+    try {
+      const { Share } = require('react-native');
+      await Share.share({
+        message: `Check out ${listing.dishName} on 2Spoons More! 🍳 Only ₹${listing.price} - homemade with love.`,
+        title: listing.dishName,
+      });
+    } catch (error) {
+      console.error('Share error:', error);
+    }
+  };
+
+  const handleFollowToggle = async () => {
+    if (!user) return;
+    try {
+      if (isUserFollowing) {
+        await unfollowSeller(user.id, listing.sellerId);
+      } else {
+        await followSeller(user.id, listing.sellerId);
+      }
+    } catch (error) {
+      console.error('Error toggling follow status:', error);
+      toast.show('Could not update follow. Please try again.', 'error');
+    }
+  };
+
+  const openChef = () => router.push(`/profile/${listing.sellerId}` as never);
+
+  const handleAddToCart = () => {
+    if (!user) {
+      Alert.alert('Login Required', 'Please log in to add dishes to your cart', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Login', onPress: () => router.push('/(auth)' as never) },
+      ]);
+      return;
+    }
+    if (expired) {
+      toast.show('This listing is no longer available', 'error');
+      return;
+    }
+    if (soldOut) {
+      toast.show('This item is sold out', 'error');
+      return;
+    }
+
+    const result = addToCart(listing, selectedQty);
+    if (result === 'added') {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      toast.show(`Added ${selectedQty} to cart`, 'success');
+      setQuantity(1);
+    } else if (result === 'max-reached') {
+      toast.show(`Only ${listing.remainingQuantity} portions available`, 'error');
+    } else {
+      setConflictListing({ listing, qty: selectedQty });
+    }
+  };
+
+  const confirmReplaceCart = () => {
+    if (!conflictListing) return;
+    replaceCart(conflictListing.listing, conflictListing.qty);
+    toast.show(`Started a new cart with ${conflictListing.listing.dishName}`, 'success');
+    setConflictListing(null);
+    setQuantity(1);
+  };
+
+  const currentChefName = cartItems[0]?.snapshot.sellerName ?? 'your current chef';
+
+  const buttonLabel = expired ? 'Expired' : soldOut ? 'Sold out' : `Add to cart · ₹${listing.price * selectedQty}`;
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      <Image
-        source={{ uri: listing.image }}
-        style={styles.image}
-        contentFit="cover"
-      />
-      
-      {(expired || soldOut) && (
-        <View style={styles.statusOverlay}>
-          <AppText style={styles.statusText}>
-            {expired ? 'EXPIRED' : 'SOLD OUT'}
-          </AppText>
-        </View>
-      )}
-      
-      <View style={styles.header}>
-        <View style={styles.titleContainer}>
-          <AppText style={styles.title}>{listing.dishName}</AppText>
-          <AppText style={styles.price}>₹{listing.price}</AppText>
-        </View>
-        
-        <View style={styles.tagsContainer}>
-          <View style={styles.tag}>
-            <AppText style={styles.tagText}>{listing.cuisineType}</AppText>
-          </View>
-          
-          {listing.isVegetarian && (
-            <View style={[styles.tag, styles.vegTag]}>
-              <Leaf size={14} color={colors.success} />
-              <AppText style={[styles.tagText, styles.vegTagText]}>Veg</AppText>
-            </View>
-          )}
-        </View>
-        
-        <View style={styles.availabilityInfo}>
-          <View style={styles.quantityBadge}>
-            <AppText style={styles.quantityText}>
-              {listing.remainingQuantity} of {listing.availableQuantity} available
-            </AppText>
-          </View>
-          
-          <View style={[
-            styles.timeBadge,
-            expired ? styles.expiredBadge : {}
-          ]}>
-            <Clock size={14} color={expired ? colors.white : colors.text} />
-            <AppText style={[
-              styles.timeText,
-              expired ? styles.expiredText : {}
-            ]}>
-              {getTimeRemaining()}
-            </AppText>
-          </View>
-        </View>
-      </View>
-      
-      <View style={styles.section}>
-        <AppText style={styles.sectionTitle}>Description</AppText>
-        <AppText style={styles.description}>
-          {listing.description || "No description provided"}
-        </AppText>
-      </View>
-      
-      <View style={styles.section}>
-        <AppText style={styles.sectionTitle}>Details</AppText>
-        
-        <View style={styles.detailsContainer}>
-          <View style={styles.detailItem}>
-            <Package size={20} color={colors.primary} />
-            <AppText style={styles.detailText}>
-              {typeof listing.availableQuantity === 'number' ? `${listing.availableQuantity} portions` : listing.quantity} ({listing.servings} servings)
-            </AppText>
-          </View>
-          
-          <View style={styles.detailItem}>
-            <Package size={20} color={colors.primary} />
-            <AppText style={styles.detailText}>
-              {listing.packaging}
-            </AppText>
-          </View>
-          
-          <View style={styles.detailItem}>
-            <Clock size={20} color={colors.primary} />
-            <AppText style={styles.detailText}>
-              Available from {new Date(listing.availableFrom).toLocaleString()}
-            </AppText>
-          </View>
-          
-          <View style={styles.detailItem}>
-            <Clock size={20} color={colors.primary} />
-            <AppText style={styles.detailText}>
-              Available until {new Date(listing.availableUntil).toLocaleString()}
-            </AppText>
-          </View>
-          
-          <View style={styles.detailItem}>
-            <MapPin size={20} color={colors.primary} />
-            <AppText style={styles.detailText}>
-              {listing.address || 'Location not specified'}
-            </AppText>
-          </View>
-        </View>
-      </View>
-      
-      <View style={styles.section}>
-        <AppText style={styles.sectionTitle}>Seller</AppText>
-        
-        <PressableScale style={styles.sellerContainer} onPress={handleViewProfile}>
-          <Image
-            source={{ uri: listing.sellerImage }}
-            style={styles.sellerImage}
-            contentFit="cover"
-          />
-          
-          <View style={styles.sellerInfo}>
-            <AppText style={styles.sellerName}>{listing.sellerName}</AppText>
-            
-            <View style={styles.ratingContainer}>
-              <Star size={16} color={colors.primary} fill={colors.primary} />
-              <AppText style={styles.ratingText}>
-                {listing.sellerRating?.toFixed(1) || '0.0'} ({sellerReviews.length} reviews)
-              </AppText>
-            </View>
-            
-            <View style={styles.cuisineContainer}>
-              <ChefHat size={16} color={colors.textLight} />
-              <AppText style={styles.cuisineText}>{listing.cuisineType} Specialist</AppText>
-            </View>
-          </View>
-          
-          {!isOwnListing && user && (
-            <FollowButton
-              isFollowing={!!isUserFollowing}
-              onToggleFollow={handleFollowToggle}
-              isLoading={followLoading}
-              size="small"
-            />
-          )}
-        </PressableScale>
-      </View>
-      
-      {sellerReviews.length > 0 && (
-        <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>Reviews</AppText>
-          
-          {sellerReviews.slice(0, 2).map((review) => (
-            <View key={review.id} style={styles.reviewItem}>
-              <View style={styles.reviewHeader}>
-                <Image
-                  source={{ uri: review.buyerImage }}
-                  style={styles.reviewerImage}
-                  contentFit="cover"
-                />
-                
-                <View style={styles.reviewerInfo}>
-                  <AppText style={styles.reviewerName}>{review.buyerName}</AppText>
-                  <RatingStars rating={review.rating} size={14} readonly />
-                </View>
-                
-                <AppText style={styles.reviewDate}>
-                  {new Date(review.createdAt).toLocaleDateString()}
-                </AppText>
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.hero}>
+          <Image source={{ uri: listing.image }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {unavailable && (
+            <View style={styles.heroOverlay}>
+              <View style={styles.heroPill}>
+                <AppText style={styles.heroPillText}>{expired ? 'Expired' : 'Sold out'}</AppText>
               </View>
-              
-              <AppText style={styles.reviewComment}>{review.comment}</AppText>
             </View>
-          ))}
-          
-          {sellerReviews.length > 2 && (
-            <PressableScale 
-              style={styles.viewAllButton}
-              onPress={handleViewProfile}
-            >
-              <AppText style={styles.viewAllText}>
-                View all {sellerReviews.length} reviews
-              </AppText>
-            </PressableScale>
           )}
         </View>
-      )}
-      
-      <View style={styles.actionContainer}>
-        <View style={styles.actionButtons}>
-          <PressableScale 
-            style={styles.iconButton}
-            onPress={handleFavoriteToggle}
+
+        <View style={styles.body}>
+          <View style={styles.titleRow}>
+            <VegMark isVegetarian={listing.isVegetarian} />
+            <AppText style={styles.title}>{listing.dishName}</AppText>
+          </View>
+
+          <View style={styles.metaRow}>
+            <AppText style={styles.price}>₹{listing.price}</AppText>
+            <View style={styles.ratingRow}>
+              <Star size={14} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
+              <AppText style={styles.ratingText}>
+                {(listing.sellerRating ?? 0).toFixed(1)} ({sellerReviews.length})
+              </AppText>
+            </View>
+          </View>
+
+          {(stockLeft || closesIn) && (
+            <View style={styles.badgeRow}>
+              {stockLeft && (
+                <View style={styles.badge}>
+                  <AppText style={styles.badgeText}>{stockLeft}</AppText>
+                </View>
+              )}
+              {closesIn && (
+                <View style={styles.badge}>
+                  <Clock size={12} color={designTokens.colors.warning} />
+                  <AppText style={styles.badgeText}>{closesIn}</AppText>
+                </View>
+              )}
+            </View>
+          )}
+
+          <PressableScale
+            style={styles.chefRow}
+            onPress={openChef}
+            accessibilityRole="button"
+            accessibilityLabel={`View chef ${listing.sellerName}`}
           >
-            <Heart 
-              size={24} 
-              color={isFavorite ? colors.primary : colors.text}
-              fill={isFavorite ? colors.primary : 'transparent'}
-            />
+            <Image source={{ uri: listing.sellerImage }} style={styles.chefAvatar} contentFit="cover" />
+            <View style={styles.chefInfo}>
+              <AppText style={styles.chefName}>{listing.sellerName}</AppText>
+              <AppText style={styles.chefMeta}>{listing.cuisineType} · Home chef</AppText>
+            </View>
+            {!isOwnListing && user && (
+              <FollowButton
+                isFollowing={isUserFollowing}
+                onToggleFollow={handleFollowToggle}
+                isLoading={followLoading}
+                size="small"
+              />
+            )}
           </PressableScale>
-          
-          <PressableScale 
-            style={styles.iconButton}
-            onPress={handleShare}
+
+          {!!listing.description && (
+            <AppText style={styles.description}>{listing.description}</AppText>
+          )}
+
+          <PressableScale
+            style={styles.detailsToggle}
+            onPress={() => setDetailsOpen((open) => !open)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: detailsOpen }}
           >
-            <Share2 size={24} color={colors.text} />
+            <AppText style={styles.sectionTitle}>Details</AppText>
+            {detailsOpen ? (
+              <ChevronUp size={18} color={colors.textLight} />
+            ) : (
+              <ChevronDown size={18} color={colors.textLight} />
+            )}
+          </PressableScale>
+          {detailsOpen && (
+            <View style={styles.detailsList}>
+              <DetailRow icon={<Package size={16} color={colors.textLight} />} text={`${listing.availableQuantity} portions · serves ${listing.servings}`} />
+              <DetailRow icon={<Package size={16} color={colors.textLight} />} text={listing.packaging} />
+              <DetailRow icon={<Clock size={16} color={colors.textLight} />} text={`Available until ${new Date(listing.availableUntil).toLocaleString()}`} />
+              <DetailRow icon={<MapPin size={16} color={colors.textLight} />} text={listing.address || 'Location not specified'} />
+            </View>
+          )}
+
+          {sellerReviews.length > 0 && (
+            <View style={styles.reviews}>
+              <AppText style={styles.sectionTitle}>Reviews</AppText>
+              {sellerReviews.slice(0, 2).map((review) => (
+                <View key={review.id} style={styles.reviewItem}>
+                  <View style={styles.reviewHeader}>
+                    <AppText style={styles.reviewerName}>{review.buyerName}</AppText>
+                    <RatingStars rating={review.rating} size={12} readonly />
+                  </View>
+                  <AppText style={styles.reviewComment}>{review.comment}</AppText>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={[styles.topBar, { top: insets.top + designTokens.spacing.sm }]} pointerEvents="box-none">
+        <PressableScale style={styles.floatButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
+          <ArrowLeft size={20} color={colors.text} />
+        </PressableScale>
+        <View style={styles.topRight}>
+          <PressableScale
+            style={styles.floatButton}
+            onPress={handleFavoriteToggle}
+            accessibilityRole="button"
+            accessibilityLabel={isFavorite ? 'Remove from favourites' : 'Save to favourites'}
+          >
+            <Heart size={20} color={isFavorite ? colors.error : colors.text} fill={isFavorite ? colors.error : 'transparent'} />
+          </PressableScale>
+          <PressableScale style={styles.floatButton} onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share dish">
+            <Share2 size={20} color={colors.text} />
           </PressableScale>
         </View>
-        
-        {!isOwnListing ? (
-          <Button
-            title={expired ? "Expired" : soldOut ? "Sold Out" : "Order Now"}
-            onPress={handleOrderNow}
-            style={styles.orderButton}
-            disabled={expired || soldOut}
-          />
-        ) : (
-          <Button
-            title="Edit Listing"
+      </View>
+
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + designTokens.spacing.md }]}>
+        {isOwnListing ? (
+          <PressableScale
+            style={[styles.addButton, styles.addButtonFull]}
             onPress={() => router.push('/create-listing' as never)}
-            variant="outline"
-            style={styles.editButton}
-          />
+            accessibilityRole="button"
+          >
+            <AppText style={styles.addButtonText}>Edit listing</AppText>
+          </PressableScale>
+        ) : (
+          <>
+            <View style={styles.stepper}>
+              <PressableScale
+                style={styles.stepperButton}
+                onPress={() => setQuantity(Math.max(1, selectedQty - 1))}
+                disabled={unavailable || selectedQty <= 1}
+                accessibilityRole="button"
+                accessibilityLabel="Decrease quantity"
+              >
+                <Minus size={16} color={colors.text} />
+              </PressableScale>
+              <AppText style={styles.stepperValue}>{selectedQty}</AppText>
+              <PressableScale
+                style={styles.stepperButton}
+                onPress={() => setQuantity(Math.min(maxQty, selectedQty + 1))}
+                disabled={unavailable || selectedQty >= maxQty}
+                accessibilityRole="button"
+                accessibilityLabel="Increase quantity"
+              >
+                <Plus size={16} color={colors.text} />
+              </PressableScale>
+            </View>
+            <PressableScale
+              style={[styles.addButton, unavailable && styles.addButtonDisabled]}
+              onPress={handleAddToCart}
+              disabled={unavailable}
+              accessibilityRole="button"
+              accessibilityLabel={buttonLabel}
+            >
+              <AppText style={styles.addButtonText}>{buttonLabel}</AppText>
+              {inCartQty > 0 && <AppText style={styles.inCart}>{inCartQty} in cart</AppText>}
+            </PressableScale>
+          </>
         )}
       </View>
-      
-      {/* Order Modal */}
-      <Modal
-        visible={orderModalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setOrderModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <AppText style={styles.modalTitle}>Place Order</AppText>
-            
-            <View style={styles.modalSection}>
-              <AppText style={styles.modalSectionTitle}>Quantity</AppText>
-              <View style={styles.quantitySelector}>
-                <PressableScale 
-                  style={styles.quantityButton}
-                  onPress={decrementQuantity}
-                >
-                  <Minus size={20} color={colors.text} />
-                </PressableScale>
-                
-                <AppText style={styles.quantityText}>{quantity}</AppText>
-                
-                <PressableScale 
-                  style={styles.quantityButton}
-                  onPress={incrementQuantity}
-                >
-                  <Plus size={20} color={colors.text} />
-                </PressableScale>
-              </View>
-              <AppText style={styles.availabilityNote}>
-                {listing.remainingQuantity} portions available
-              </AppText>
-            </View>
-            
-            <View style={styles.modalSection}>
-              <AppText style={styles.modalSectionTitle}>Delivery Method</AppText>
-              <View style={styles.optionsContainer}>
-                <PressableScale
-                  style={[
-                    styles.optionButton,
-                    deliveryMethod === 'pickup' && styles.selectedOption,
-                  ]}
-                  onPress={() => setDeliveryMethod('pickup')}
-                >
-                  <AppText style={[
-                    styles.optionText,
-                    deliveryMethod === 'pickup' && styles.selectedOptionText,
-                  ]}>
-                    Self Pickup
-                  </AppText>
-                </PressableScale>
-                
-                <PressableScale
-                  style={[
-                    styles.optionButton,
-                    deliveryMethod === 'delivery' && styles.selectedOption,
-                  ]}
-                  onPress={() => setDeliveryMethod('delivery')}
-                >
-                  <AppText style={[
-                    styles.optionText,
-                    deliveryMethod === 'delivery' && styles.selectedOptionText,
-                  ]}>
-                    Delivery
-                  </AppText>
-                </PressableScale>
-              </View>
-            </View>
-            
-            <View style={styles.modalSection}>
-              <AppText style={styles.modalSectionTitle}>Payment Method</AppText>
-              <View style={styles.optionsContainer}>
-                <PressableScale
-                  style={[
-                    styles.optionButton,
-                    paymentMethod === 'cash' && styles.selectedOption,
-                  ]}
-                  onPress={() => setPaymentMethod('cash')}
-                >
-                  <AppText style={[
-                    styles.optionText,
-                    paymentMethod === 'cash' && styles.selectedOptionText,
-                  ]}>
-                    Cash
-                  </AppText>
-                </PressableScale>
-                
-                <PressableScale
-                  style={[
-                    styles.optionButton,
-                    paymentMethod === 'upi' && styles.selectedOption,
-                  ]}
-                  onPress={() => setPaymentMethod('upi')}
-                >
-                  <AppText style={[
-                    styles.optionText,
-                    paymentMethod === 'upi' && styles.selectedOptionText,
-                  ]}>
-                    UPI
-                  </AppText>
-                </PressableScale>
-                
-                <PressableScale
-                  style={[
-                    styles.optionButton,
-                    paymentMethod === 'online' && styles.selectedOption,
-                  ]}
-                  onPress={() => setPaymentMethod('online')}
-                >
-                  <AppText style={[
-                    styles.optionText,
-                    paymentMethod === 'online' && styles.selectedOptionText,
-                  ]}>
-                    Online
-                  </AppText>
-                </PressableScale>
-              </View>
-            </View>
-            
-            <View style={styles.orderSummary}>
-              <AppText style={styles.summaryTitle}>Order Summary</AppText>
-              <View style={styles.summaryRow}>
-                <AppText style={styles.summaryLabel}>Price per item:</AppText>
-                <AppText style={styles.summaryValue}>₹{listing.price}</AppText>
-              </View>
-              <View style={styles.summaryRow}>
-                <AppText style={styles.summaryLabel}>Quantity:</AppText>
-                <AppText style={styles.summaryValue}>{quantity}</AppText>
-              </View>
-              <View style={styles.summaryRow}>
-                <AppText style={styles.summaryLabel}>Delivery Fee:</AppText>
-                <AppText style={styles.summaryValue}>
-                  {deliveryMethod === 'delivery' ? '₹30' : 'Free'}
-                </AppText>
-              </View>
-              <View style={styles.summaryDivider} />
-              <View style={styles.summaryRow}>
-                <AppText style={styles.totalLabel}>Total:</AppText>
-                <AppText style={styles.totalValue}>
-                  ₹{quantity * listing.price + (deliveryMethod === 'delivery' ? 30 : 0)}
-                </AppText>
-              </View>
-            </View>
-            
-            <View style={styles.modalActions}>
-              <Button
-                title="Cancel"
-                onPress={() => setOrderModalVisible(false)}
-                variant="outline"
-                style={styles.modalCancelButton}
-              />
-              <Button
-                title="Place Order"
-                onPress={handlePlaceOrder}
-                style={styles.modalConfirmButton}
-                isLoading={orderLoading}
-              />
-            </View>
-          </View>
-        </View>
-      </Modal>
-    </ScrollView>
+
+      <NewCartSheet
+        visible={conflictListing !== null}
+        currentChefName={currentChefName}
+        newChefName={conflictListing?.listing.sellerName ?? ''}
+        onReplace={confirmReplaceCart}
+        onKeep={() => setConflictListing(null)}
+      />
+    </View>
+  );
+}
+
+function DetailRow({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <View style={styles.detailRow}>
+      {icon}
+      <AppText style={styles.detailText}>{text}</AppText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  notFound: {
+    padding: designTokens.spacing.lg,
+    color: colors.textLight,
+  },
   skeletonContent: {
     paddingBottom: designTokens.spacing['2xl'],
   },
   skeletonBody: {
     padding: designTokens.spacing.lg,
+    gap: designTokens.spacing.md,
   },
   skeletonGap: {
     marginBottom: designTokens.spacing.md,
   },
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
+  content: {
+    paddingBottom: 120,
   },
-  contentContainer: {
-    paddingBottom: 32,
-  },
-  image: {
+  hero: {
     width: '100%',
-    height: 250,
+    height: 320,
     backgroundColor: colors.border,
   },
-  statusOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 250,
-    backgroundColor: designTokens.colors.overlayHeavy,
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: designTokens.colors.overlayStrong,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  statusText: {
+  heroPill: {
+    backgroundColor: designTokens.colors.overlayDark,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.sm,
+    borderRadius: designTokens.radius.full,
+  },
+  heroPillText: {
     color: colors.white,
-    fontSize: 24,
-    fontWeight: 'bold',
-    letterSpacing: 2,
+    fontSize: 14,
+    fontWeight: '700',
   },
-  header: {
-    padding: 16,
-    backgroundColor: colors.white,
+  body: {
+    padding: designTokens.spacing.lg,
+    gap: designTokens.spacing.md,
   },
-  titleContainer: {
+  titleRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    gap: designTokens.spacing.sm,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.text,
     flex: 1,
+    fontSize: 24,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  vegBox: {
+    width: 16,
+    height: 16,
+    borderWidth: 1.5,
+    borderRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vegDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   price: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.primary,
-    marginLeft: 8,
-  },
-  tagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 12,
-  },
-  tag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: colors.card,
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  vegTag: {
-    backgroundColor: colors.success + '20',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  tagText: {
-    fontSize: 14,
+    fontSize: 22,
+    fontWeight: '800',
     color: colors.text,
   },
-  vegTagText: {
-    color: colors.success,
-    marginLeft: 4,
-  },
-  availabilityInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  quantityBadge: {
-    backgroundColor: colors.primary + '20',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  quantityText: {
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  timeBadge: {
-    backgroundColor: colors.card,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+  ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  expiredBadge: {
-    backgroundColor: colors.error,
-  },
-  timeText: {
-    color: colors.text,
-    fontSize: 12,
-    marginLeft: 4,
-  },
-  expiredText: {
-    color: colors.white,
-  },
-  section: {
-    padding: 16,
-    marginTop: 8,
-    backgroundColor: colors.white,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 16,
-    color: colors.text,
-    lineHeight: 24,
-  },
-  detailsContainer: {
-    gap: 12,
-  },
-  detailItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  detailText: {
-    fontSize: 16,
-    color: colors.text,
-    marginLeft: 12,
-  },
-  sellerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: 12,
-  },
-  sellerImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.border,
-  },
-  sellerInfo: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  sellerName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
+    gap: 4,
   },
   ratingText: {
-    fontSize: 14,
+    fontSize: 13,
+    fontWeight: '600',
     color: colors.text,
-    marginLeft: 4,
   },
-  cuisineContainer: {
+  badgeRow: {
+    flexDirection: 'row',
+    gap: designTokens.spacing.sm,
+  },
+  badge: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    backgroundColor: designTokens.colors.warningSoft,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
+    borderRadius: designTokens.radius.full,
   },
-  cuisineText: {
+  badgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: designTokens.colors.warning,
+  },
+  chefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.md,
+    padding: designTokens.spacing.md,
+    backgroundColor: colors.white,
+    borderRadius: designTokens.radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chefAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.border,
+  },
+  chefInfo: {
+    flex: 1,
+  },
+  chefName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  chefMeta: {
+    fontSize: 12,
+    color: colors.textLight,
+    marginTop: 2,
+  },
+  description: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.text,
+  },
+  detailsToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: designTokens.spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  detailsList: {
+    gap: designTokens.spacing.sm,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.sm,
+  },
+  detailText: {
+    flex: 1,
     fontSize: 14,
     color: colors.textLight,
-    marginLeft: 4,
   },
-  viewProfileText: {
-    fontSize: 14,
-    color: colors.primary,
-    fontWeight: '500',
+  reviews: {
+    gap: designTokens.spacing.md,
+    marginTop: designTokens.spacing.sm,
   },
   reviewItem: {
-    marginBottom: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    gap: designTokens.spacing.xs,
   },
   reviewHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
-  },
-  reviewerImage: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.border,
-  },
-  reviewerInfo: {
-    flex: 1,
-    marginLeft: 12,
+    justifyContent: 'space-between',
   },
   reviewerName: {
     fontSize: 14,
     fontWeight: '600',
     color: colors.text,
-    marginBottom: 2,
-  },
-  reviewDate: {
-    fontSize: 12,
-    color: colors.textLight,
   },
   reviewComment: {
     fontSize: 14,
-    color: colors.text,
-    lineHeight: 20,
+    color: colors.textLight,
   },
-  viewAllButton: {
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  viewAllText: {
-    fontSize: 14,
-    color: colors.primary,
-    fontWeight: '500',
-  },
-  actionContainer: {
+  topBar: {
+    position: 'absolute',
+    left: designTokens.spacing.lg,
+    right: designTokens.spacing.lg,
     flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: colors.white,
-    marginTop: 8,
+    justifyContent: 'space-between',
   },
-  actionButtons: {
+  topRight: {
     flexDirection: 'row',
-    marginRight: 16,
+    gap: designTokens.spacing.sm,
   },
-  iconButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.card,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  orderButton: {
-    flex: 1,
-  },
-  editButton: {
-    flex: 1,
-  },
-  errorText: {
-    fontSize: 18,
-    color: colors.text,
-    textAlign: 'center',
-    marginTop: 24,
-  },
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: designTokens.colors.overlayModal,
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    maxHeight: '90%',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  modalSection: {
-    marginBottom: 16,
-  },
-  modalSectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 8,
-  },
-  quantitySelector: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quantityButton: {
+  floatButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.card,
-    justifyContent: 'center',
+    backgroundColor: colors.white,
     alignItems: 'center',
+    justifyContent: 'center',
+    ...designTokens.shadows.sm,
   },
-  availabilityNote: {
-    fontSize: 12,
-    color: colors.textLight,
+  bottomBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.md,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingTop: designTokens.spacing.md,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: designTokens.radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  stepperButton: {
+    width: 40,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepperValue: {
+    minWidth: 28,
     textAlign: 'center',
-    marginTop: 8,
-  },
-  optionsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  optionButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: colors.card,
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  selectedOption: {
-    backgroundColor: colors.primary,
-  },
-  optionText: {
-    fontSize: 14,
-    color: colors.text,
-  },
-  selectedOptionText: {
-    color: colors.white,
-  },
-  orderSummary: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-  },
-  summaryTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 12,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  summaryLabel: {
-    fontSize: 14,
-    color: colors.textLight,
-  },
-  summaryValue: {
-    fontSize: 14,
-    color: colors.text,
-  },
-  summaryDivider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 8,
-  },
-  totalLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  totalValue: {
-    fontSize: 18,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.text,
   },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  modalCancelButton: {
+  addButton: {
     flex: 1,
-    marginRight: 8,
+    height: 48,
+    borderRadius: designTokens.radius.lg,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: designTokens.spacing.sm,
   },
-  modalConfirmButton: {
-    flex: 2,
+  addButtonFull: {
+    flex: 1,
+  },
+  addButtonDisabled: {
+    backgroundColor: designTokens.colors.textMuted,
+  },
+  addButtonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  inCart: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
