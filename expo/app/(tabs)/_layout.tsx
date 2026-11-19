@@ -21,6 +21,7 @@ import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
 import { Platform, StyleSheet, View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { CartBar } from '@/components/cart/CartBar';
 
 const HiddenTab = () => null;
 
@@ -145,160 +146,163 @@ export default function TabLayout(): React.ReactElement {
   const tabBarHeight = isWeb ? 65 : (Platform.OS === 'android' ? 60 + insets.bottom : 80 + insets.bottom);
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textLight,
-        tabBarShowLabel: isWeb,
-        tabBarStyle: [
-          styles.tabBar,
-          {
-            paddingBottom: isWeb ? 12 : (Platform.OS === 'android' ? 8 + insets.bottom : 12 + insets.bottom),
-            height: tabBarHeight,
+    <View style={{ flex: 1 }}>
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textLight,
+          tabBarShowLabel: isWeb,
+          tabBarStyle: [
+            styles.tabBar,
+            {
+              paddingBottom: isWeb ? 12 : (Platform.OS === 'android' ? 8 + insets.bottom : 12 + insets.bottom),
+              height: tabBarHeight,
+            },
+          ],
+          tabBarLabelStyle: styles.tabBarLabel,
+          headerStyle: {
+            backgroundColor: colors.white,
+            borderBottomColor: colors.border,
+            borderBottomWidth: 1,
           },
-        ],
-        tabBarLabelStyle: styles.tabBarLabel,
-        headerStyle: {
-          backgroundColor: colors.white,
-          borderBottomColor: colors.border,
-          borderBottomWidth: 1,
-        },
-        headerTitleStyle: {
-          fontWeight: '600',
-          fontSize: 18,
-        },
-        headerRight: () => (
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => {
-              try {
-                handleSwitchRole();
-              } catch (error) {
-                console.error('Switch role error:', error);
-              }
-            }}
-          >
-            <RefreshCw size={16} color={colors.primary} />
-            <AppText style={styles.switchButtonText}>
-              {isChef ? 'Buyer' : 'Seller'}
-            </AppText>
-          </TouchableOpacity>
-        ),
-        tabBarHideOnKeyboard: Platform.OS === 'android',
-      }}
-    >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: isChef ? 'Home' : 'Explore',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={isChef ? <ChefHat size={24} color={color} /> : <Home size={24} color={color} />} />
+          headerTitleStyle: {
+            fontWeight: '600',
+            fontSize: 18,
+          },
+          headerRight: () => (
+            <TouchableOpacity
+              style={styles.switchButton}
+              onPress={() => {
+                try {
+                  handleSwitchRole();
+                } catch (error) {
+                  console.error('Switch role error:', error);
+                }
+              }}
+            >
+              <RefreshCw size={16} color={colors.primary} />
+              <AppText style={styles.switchButtonText}>
+                {isChef ? 'Buyer' : 'Seller'}
+              </AppText>
+            </TouchableOpacity>
           ),
+          tabBarHideOnKeyboard: Platform.OS === 'android',
         }}
-      />
-      <Tabs.Screen
-        name="search"
-        options={{
-          title: 'Search',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={<Search size={24} color={color} />} />
-          ),
-          tabBarButton: isChef ? HiddenTab : undefined,
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: 'Orders',
-          tabBarIcon: ({ color }) => (
-            <TabIcon
-              icon={<UtensilsCrossed size={24} color={color} />}
-              badgeCount={ordersBadgeCount}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="finances"
-        options={{
-          title: 'Wallet',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={<CreditCard size={24} color={color} />} />
-          ),
-          tabBarButton: isChef ? undefined : HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="route-settings"
-        options={{
-          title: 'Routes',
-          tabBarIcon: ({ color }) => (
-            <TabIcon
-              icon={<MapPin size={24} color={color} />}
-              badgeCount={1}
-            />
-          ),
-          tabBarButton: !isChef ? undefined : HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="following"
-        options={{
-          title: 'Favourites',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={<Heart size={24} color={color} />} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="more"
-        options={{
-          title: 'More',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={<User size={24} color={color} />} />
-          ),
-          tabBarButton: isChef ? undefined : HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: 'Account',
-          tabBarIcon: ({ color }) => (
-            <TabIcon icon={<User size={24} color={color} />} />
-          ),
-          tabBarButton: isChef ? HiddenTab : undefined,
-        }}
-      />
-      <Tabs.Screen
-        name="analytics"
-        options={{
-          title: 'Analytics',
-          tabBarButton: HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="create"
-        options={{
-          title: 'Create',
-          tabBarButton: HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: 'Notifications',
-          tabBarButton: HiddenTab,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarButton: HiddenTab,
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="home"
+          options={{
+            title: isChef ? 'Home' : 'Explore',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={isChef ? <ChefHat size={24} color={color} /> : <Home size={24} color={color} />} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="search"
+          options={{
+            title: 'Search',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={<Search size={24} color={color} />} />
+            ),
+            tabBarButton: isChef ? HiddenTab : undefined,
+          }}
+        />
+        <Tabs.Screen
+          name="orders"
+          options={{
+            title: 'Orders',
+            tabBarIcon: ({ color }) => (
+              <TabIcon
+                icon={<UtensilsCrossed size={24} color={color} />}
+                badgeCount={ordersBadgeCount}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="finances"
+          options={{
+            title: 'Wallet',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={<CreditCard size={24} color={color} />} />
+            ),
+            tabBarButton: isChef ? undefined : HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="route-settings"
+          options={{
+            title: 'Routes',
+            tabBarIcon: ({ color }) => (
+              <TabIcon
+                icon={<MapPin size={24} color={color} />}
+                badgeCount={1}
+              />
+            ),
+            tabBarButton: !isChef ? undefined : HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="following"
+          options={{
+            title: 'Favourites',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={<Heart size={24} color={color} />} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="more"
+          options={{
+            title: 'More',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={<User size={24} color={color} />} />
+            ),
+            tabBarButton: isChef ? undefined : HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="account"
+          options={{
+            title: 'Account',
+            tabBarIcon: ({ color }) => (
+              <TabIcon icon={<User size={24} color={color} />} />
+            ),
+            tabBarButton: isChef ? HiddenTab : undefined,
+          }}
+        />
+        <Tabs.Screen
+          name="analytics"
+          options={{
+            title: 'Analytics',
+            tabBarButton: HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="create"
+          options={{
+            title: 'Create',
+            tabBarButton: HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            title: 'Notifications',
+            tabBarButton: HiddenTab,
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: 'Profile',
+            tabBarButton: HiddenTab,
+          }}
+        />
+      </Tabs>
+      <CartBar bottomOffset={tabBarHeight + 8} />
+    </View>
   );
 }
 

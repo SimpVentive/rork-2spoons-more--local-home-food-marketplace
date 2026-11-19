@@ -32,6 +32,7 @@ interface OrdersState {
     deliveryMethod: DeliveryMethod;
     paymentMethod: PaymentMethod;
     deliveryInstructions?: string;
+    pickupTime?: string;
   }) => Promise<Order>;
 }
 
@@ -190,7 +191,7 @@ export const useOrdersStore = create<OrdersState>()(
               quantity: orderData.quantity,
               total_price: orderData.totalPrice,
               status: 'pending',
-              pickup_time: now,
+              pickup_time: orderData.pickupTime ?? now,
               buyer_name: buyerUser?.name || '',
               buyer_phone: buyerUser?.phone || '',
               seller_name: orderData.listingSnapshot?.sellerName || '',
