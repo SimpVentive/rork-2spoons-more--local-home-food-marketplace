@@ -1,10 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
 import { BadgeCheck, Heart, Plus, Star } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 import { FoodListing } from '@/types';
+import { useFavouritesStore } from '@/store/favourites-store';
 import { calculateDistance } from '@/utils/helpers';
 import { generatePlaceholder, optimizeImageUrl } from '@/utils/imageOptimization';
 import { AppText } from '@/components/ui/AppText';
@@ -20,8 +22,6 @@ interface FoodCardProps {
   isExpired?: boolean;
   isSoldOut?: boolean;
   userLocation?: { latitude: number; longitude: number } | null;
-  isFavorite?: boolean;
-  onToggleFavorite?: (listing: FoodListing, next: boolean) => void;
   onAdd?: (listing: FoodListing) => void;
 }
 
@@ -61,20 +61,17 @@ export const FoodCard: React.FC<FoodCardProps> = ({
   isExpired = false,
   isSoldOut = false,
   userLocation,
-  isFavorite,
-  onToggleFavorite,
   onAdd,
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [favouriteState, setFavouriteState] = useState(false);
+  const favourite = useFavouritesStore((state) => !!state.favouriteIds[listing.id]);
+  const toggleFavouriteInStore = useFavouritesStore((state) => state.toggle);
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const expired = isExpired || new Date(listing.availableUntil).getTime() < Date.now();
   const soldOut = isSoldOut || listing.remainingQuantity <= 0;
   const unavailable = expired || soldOut;
   const unavailableLabel = expired ? 'Expired' : 'Sold out';
-
-  const favourite = isFavorite ?? favouriteState;
 
   const hasListingLocation = listing.location.latitude !== 0 || listing.location.longitude !== 0;
   const hasUserLocation =
@@ -97,9 +94,10 @@ export const FoodCard: React.FC<FoodCardProps> = ({
     : getClosingLabel(listing.availableUntil) ?? getStockLabel(listing.remainingQuantity);
 
   const toggleFavourite = () => {
-    const next = !favourite;
-    if (isFavorite === undefined) setFavouriteState(next);
-    onToggleFavorite?.(listing, next);
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    toggleFavouriteInStore(listing.id);
     Animated.sequence([
       Animated.timing(heartScale, { toValue: 1.25, duration: 120, useNativeDriver: true }),
       Animated.spring(heartScale, { toValue: 1, friction: 4, useNativeDriver: true }),

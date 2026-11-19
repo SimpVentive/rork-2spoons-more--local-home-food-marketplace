@@ -31,6 +31,7 @@ import { useListingsStore } from '@/store/listings-store';
 import { useReviewsStore } from '@/store/reviews-store';
 import { useAuthStore } from '@/store/auth-store';
 import { useFollowsStore } from '@/store/follows-store';
+import { useFavouritesStore } from '@/store/favourites-store';
 import { useOrdersStore } from '@/store/orders-store';
 import type { DeliveryMethod, PaymentMethod } from '@/types';
 import Button from '@/components/Button';
@@ -66,7 +67,8 @@ export default function ListingDetailScreen() {
     if (found) setListing(found);
   }, [listings]);
   const [sellerReviews, setSellerReviews] = useState<any[]>([]);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const isFavorite = useFavouritesStore((state) => !!state.favouriteIds[id]);
+  const toggleFavourite = useFavouritesStore((state) => state.toggle);
   const [quantity, setQuantity] = useState(1);
   const [orderModalVisible, setOrderModalVisible] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('pickup');
@@ -95,7 +97,7 @@ export default function ListingDetailScreen() {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    setIsFavorite(!isFavorite);
+    toggleFavourite(id);
   };
   
   const handleShare = async () => {
