@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
 import { Order, OrderStatus, DeliveryMethod, PaymentMethod } from '@/types';
+import { isCancelledStatus } from '@/utils/orderGroup';
 import { useAuthStore } from './auth-store';
 import { useNotificationsStore } from './notifications-store';
 import { zustandStorage } from '@/lib/storage';
@@ -18,6 +19,8 @@ interface OrdersState {
   createOrder: (orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => Promise<Order>;
   updateOrderStatus: (id: string, status: OrderStatus) => Promise<Order>;
   cancelOrder: (id: string, reason: string) => Promise<Order>;
+  updateOrdersStatus: (ids: string[], status: OrderStatus) => Promise<void>;
+  cancelOrders: (ids: string[], reason: string, actor: 'buyer' | 'seller') => Promise<void>;
   requestRefund: (id: string, reason: string) => Promise<Order>;
   rateOrder: (id: string, rating: number, comment?: string) => Promise<Order>;
   subscribeToOrders: () => () => void;
@@ -481,6 +484,118 @@ export const useOrdersStore = create<OrdersState>()(
           throw error;
         }
       },
+      updateOrdersStatus: async (ids, status) => {
+        if (ids.length === 0) return;
+        const now = new Date().toISOString();
+        const dbStatus = (status === 'accepted' ? 'confirmed' : status === 'canceled' ? 'cancelled' : status) as Order['status'];
+        const timestampColumn: Partial<Record<Order['status'], { column: string; key: 'acceptedAt' | 'readyAt' | 'deliveredAt' | 'completedAt' | 'cancelledAt' }>> = {
+          confirmed: { column: 'accepted_at', key: 'acceptedAt' },
+          ready: { column: 'ready_at', key: 'readyAt' },
+          delivered: { column: 'delivered_at', key: 'deliveredAt' },
+          completed: { column: 'completed_at', key: 'completedAt' },
+          cancelled: { column: 'cancelled_at', key: 'cancelledAt' },
+        };
+        const stamp = timestampColumn[dbStatus];
+        const dbUpdates: Record<string, unknown> = { status: dbStatus, updated_at: now };
+        if (stamp) dbUpdates[stamp.column] = now;
+
+        const { error } = await supabase
+          .from('orders')
+          .update(dbUpdates)
+          .in('id', ids)
+          .not('status', 'in', '(cancelled,canceled,refunded)');
+        if (error) {
+          set({ error: error.message });
+          throw error;
+        }
+
+        const targets = get().orders.filter((order) => ids.includes(order.id) && !isCancelledStatus(order.status));
+        set((state) => ({
+          orders: state.orders.map((order) =>
+            ids.includes(order.id) && !isCancelledStatus(order.status)
+              ? { ...order, status: dbStatus, updatedAt: now, ...(stamp ? { [stamp.key]: now } : {}) }
+              : order
+          ),
+        }));
+
+        const first = targets[0];
+        const messages: Partial<Record<OrderStatus, { title: string; body: string }>> = {
+          confirmed: { title: '✅ Order Confirmed!', body: 'The seller has confirmed your order.' },
+          preparing: { title: '👨‍🍳 Preparing Your Order', body: 'The kitchen has started cooking your order.' },
+          ready: { title: '🎉 Order Ready for Pickup!', body: 'Your order is ready to collect.' },
+          completed: { title: '✨ Order Completed!', body: 'Thank you for your order! Please rate your experience.' },
+        };
+        const message = messages[dbStatus];
+        if (first && message) {
+          try {
+            await useNotificationsStore.getState().addNotification({
+              userId: first.buyerId,
+              title: message.title,
+              message: message.body,
+              type: 'order',
+              relatedId: first.id,
+              data: { orderIds: targets.map((order) => order.id), status: dbStatus },
+              isRead: false,
+            });
+          } catch (notifError) {
+            console.error('Error sending status notification:', notifError);
+          }
+        }
+      },
+
+      cancelOrders: async (ids, reason, actor) => {
+        const now = new Date().toISOString();
+        const targets = get().orders.filter((order) => ids.includes(order.id) && !isCancelledStatus(order.status));
+        if (targets.length === 0) return;
+
+        const { error } = await supabase
+          .from('orders')
+          .update({ status: 'cancelled', notes: reason, cancelled_at: now, updated_at: now })
+          .in('id', targets.map((order) => order.id));
+        if (error) {
+          set({ error: error.message });
+          throw error;
+        }
+
+        const stillReserved = targets.filter(
+          (order) => order.status !== 'delivered' && order.status !== 'completed'
+        );
+        await Promise.allSettled(
+          stillReserved.map((order) =>
+            supabase.rpc('release_stock', { p_listing_id: order.listingId, p_qty: order.quantity })
+          )
+        );
+
+        set((state) => ({
+          orders: state.orders.map((order) =>
+            targets.some((target) => target.id === order.id)
+              ? { ...order, status: 'cancelled' as const, notes: reason, cancelledAt: now, updatedAt: now }
+              : order
+          ),
+        }));
+
+        const first = targets[0];
+        const recipient = actor === 'seller' ? first.buyerId : first.sellerId;
+        const title = actor === 'seller' ? '❌ Order Cancelled' : '❌ Order Cancelled by Buyer';
+        const body =
+          actor === 'seller'
+            ? `The seller cancelled your order. Reason: ${reason}`
+            : `A buyer cancelled their order. Reason: ${reason}`;
+        try {
+          await useNotificationsStore.getState().addNotification({
+            userId: recipient,
+            title,
+            message: body,
+            type: 'order',
+            relatedId: first.id,
+            data: { orderIds: targets.map((order) => order.id), reason },
+            isRead: false,
+          });
+        } catch (notifError) {
+          console.error('Error sending cancellation notification:', notifError);
+        }
+      },
+
       subscribeToOrders: () => {
         const channel = supabase
           .channel('orders-changes')
