@@ -4,10 +4,10 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { X, Search, MapPin } from 'lucide-react-native';
 import * as Location from 'expo-location';
@@ -185,7 +185,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
           </View>
           
           <View style={styles.searchContainer}>
-            <TextInput
+            <AppTextInput
               style={styles.searchInput}
               placeholder="Search for a location"
               value={searchQuery}

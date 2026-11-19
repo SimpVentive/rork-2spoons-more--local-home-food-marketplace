@@ -4,9 +4,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Alert,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { X, AlertTriangle, Check } from 'lucide-react-native';
@@ -181,7 +181,7 @@ export default function FileComplaintScreen() {
         <View style={styles.inputContainer}>
           <AppText style={styles.label}>Description</AppText>
           {errors.description && <AppText style={styles.errorText}>{errors.description}</AppText>}
-          <TextInput
+          <AppTextInput
             style={styles.descriptionInput}
             placeholder="Please provide details about your complaint..."
             value={description}

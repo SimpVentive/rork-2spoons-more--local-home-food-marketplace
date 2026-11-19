@@ -50,7 +50,7 @@ const LocationPicker: React.FC<LocationPickerProps> = (props): React.ReactElemen
   });
   if (Platform.OS === 'web') {
     // Simple fallback for web to avoid react-native-maps issues
-    const { View, Text, Modal, TouchableOpacity, StyleSheet, TextInput } = require('react-native');
+    const { View, Text, Modal, TouchableOpacity, StyleSheet } = require('react-native');
     const { MapPin, X } = require('lucide-react-native');
     const colors = require('@/constants/colors').default;
     const Button = require('./Button').default;

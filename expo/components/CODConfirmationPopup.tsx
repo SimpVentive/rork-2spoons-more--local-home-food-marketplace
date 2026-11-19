@@ -4,9 +4,9 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
-  TextInput,
   Alert,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { CheckCircle, AlertCircle, DollarSign } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
@@ -228,7 +228,7 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
               </AppText>
 
               {/* Reason Input */}
-              <TextInput
+              <AppTextInput
                 style={[
                   styles.reasonInput,
                   {

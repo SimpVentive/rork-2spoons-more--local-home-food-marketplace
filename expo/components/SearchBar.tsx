@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  TextInput,
   StyleSheet,
   TouchableOpacity,
   ViewStyle,
@@ -10,6 +9,7 @@ import {
   Animated,
   Dimensions,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { Search, Sliders, Mic, Clock, TrendingUp } from 'lucide-react-native';
 import colors from '@/constants/colors';
@@ -200,7 +200,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
             color={isFocused ? colors.primary : colors.textLight} 
             style={styles.searchIcon} 
           />
-          <TextInput
+          <AppTextInput
             style={inputStyle}
             placeholder={placeholder}
             placeholderTextColor={colors.textLight}

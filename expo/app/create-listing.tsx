@@ -8,8 +8,8 @@ import {
   Platform,
   Alert,
   Switch,
-  TextInput,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';

@@ -7,8 +7,8 @@ import {
   ScrollView,
   Platform,
   Switch,
-  TextInput,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { X, Check, MapPin, Star, DollarSign, Clock, Users, Calendar, Leaf, Utensils, Zap } from 'lucide-react-native';
 import Slider from '@react-native-community/slider';
@@ -345,7 +345,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               {/* Min servings input */}
               <View style={styles.servingsInputContainer}>
                 <AppText style={styles.servingsInputLabel}>Min Servings:</AppText>
-                <TextInput
+                <AppTextInput
                   style={styles.servingsInput}
                   value={minServings.toString()}
                   onChangeText={handleMinServingsInput}
@@ -387,7 +387,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               {/* Max servings input */}
               <View style={styles.servingsInputContainer}>
                 <AppText style={styles.servingsInputLabel}>Max Servings:</AppText>
-                <TextInput
+                <AppTextInput
                   style={styles.servingsInput}
                   value={maxServings.toString()}
                   onChangeText={handleMaxServingsInput}

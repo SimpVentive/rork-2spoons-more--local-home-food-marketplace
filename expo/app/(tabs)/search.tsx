@@ -3,12 +3,12 @@ import {
   View,
   StyleSheet,
   FlatList,
-  TextInput,
   RefreshControl,
   ScrollView,
   Dimensions,
   Platform,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -350,7 +350,7 @@ export default function SearchScreen() {
         <View style={styles.searchRow}>
           <View style={[styles.searchInputContainer, searchFocused && styles.searchInputFocused]}>
             <Search size={20} color={searchFocused ? colors.primary : colors.textLight} />
-            <TextInput
+            <AppTextInput
               style={styles.searchInput}
               placeholder="Search dishes, cuisines, chefs..."
               placeholderTextColor={colors.textLight}

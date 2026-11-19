@@ -3,10 +3,10 @@ import {
   Modal,
   View,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 
 import {
@@ -240,7 +240,7 @@ export default function LocationPickerWeb({
           {/* Search */}
 
           <View style={styles.searchRow}>
-            <TextInput
+            <AppTextInput
               value={search}
               onChangeText={setSearch}
               placeholder="Search location..."

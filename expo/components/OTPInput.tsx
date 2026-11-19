@@ -1,9 +1,10 @@
 import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
-  TextInput,
   StyleSheet,
 } from 'react-native';
+import { AppTextInput } from '@/components/ui/AppTextInput';
+import type { TextInput } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
@@ -57,7 +58,7 @@ const OTPInput: React.FC<OTPInputProps> = ({
     <View>
       <View style={styles.container}>
         {new Array(length).fill(0).map((_, index) => (
-          <TextInput
+          <AppTextInput
             key={index}
             ref={(ref) => {
               inputs.current[index] = ref;
