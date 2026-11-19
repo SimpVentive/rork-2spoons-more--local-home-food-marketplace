@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
 import OrderCard from '@/components/OrderCard';
+import OrderGroupCard from '@/components/OrderGroupCard';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonGrid } from '@/components/SkeletonLoader';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -18,6 +19,34 @@ import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
 import { Order } from '@/types';
+
+type ListRow =
+  | { kind: 'order'; order: Order }
+  | { kind: 'group'; groupId: string; orders: Order[] };
+
+function buildListRows(orders: Order[]): ListRow[] {
+  const rows: ListRow[] = [];
+  const groupRows = new Map<string, Extract<ListRow, { kind: 'group' }>>();
+  orders.forEach((order) => {
+    if (!order.orderGroupId) {
+      rows.push({ kind: 'order', order });
+      return;
+    }
+    const existing = groupRows.get(order.orderGroupId);
+    if (existing) {
+      existing.orders.push(order);
+      return;
+    }
+    const row: Extract<ListRow, { kind: 'group' }> = {
+      kind: 'group',
+      groupId: order.orderGroupId,
+      orders: [order],
+    };
+    groupRows.set(order.orderGroupId, row);
+    rows.push(row);
+  });
+  return rows;
+}
 
 export default function OrdersScreen() {
   const { user } = useAuthStore();
@@ -39,6 +68,7 @@ export default function OrdersScreen() {
   const sellingOrders = user ? getSellerOrders(user.id) : [];
   
   const displayOrders = activeTab === 'buying' ? buyingOrders : sellingOrders;
+  const listRows = useMemo(() => buildListRows(displayOrders), [displayOrders]);
 
   // Initial fetch + live updates while this screen is mounted
   useEffect(() => {
@@ -135,11 +165,15 @@ export default function OrdersScreen() {
         />
       ) : (
         <FlatList
-          data={displayOrders}
-          renderItem={({ item }) => (
-            <OrderCard order={item} onPress={handleOrderPress} />
-          )}
-          keyExtractor={(item) => item.id}
+          data={listRows}
+          renderItem={({ item }) =>
+            item.kind === 'group' ? (
+              <OrderGroupCard orders={item.orders} onPress={handleOrderPress} />
+            ) : (
+              <OrderCard order={item.order} onPress={handleOrderPress} />
+            )
+          }
+          keyExtractor={(item) => (item.kind === 'group' ? `group-${item.groupId}` : item.order.id)}
           contentContainerStyle={[styles.listContent, { paddingBottom: 32 + cartInset }]}
           extraData={displayOrders}
           refreshControl={

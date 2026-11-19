@@ -26,12 +26,13 @@ import Button from '@/components/Button';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
 import RatingStars from '@/components/RatingStars';
 import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
 import type { OrderStatus } from '@/types';
 
 export default function OrderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuthStore();
-  const { getOrderById, updateOrderStatus, rateOrder } = useOrdersStore();
+  const { getOrderById, updateOrderStatus, rateOrder, orders: allOrders } = useOrdersStore();
   
   const [rating, setRating] = useState(5);
   const [showRatingModal, setShowRatingModal] = useState(false);
@@ -39,6 +40,9 @@ export default function OrderDetailsScreen() {
   const router = useRouter();
   
   const order = id ? getOrderById(id) : null;
+  const groupLines = order?.orderGroupId
+    ? allOrders.filter((line) => line.orderGroupId === order.orderGroupId)
+    : [];
   
   if (!order || !user) {
     return (
@@ -256,6 +260,31 @@ export default function OrderDetailsScreen() {
         </View>
       </View>
       
+      {groupLines.length > 1 && (
+        <View style={styles.card}>
+          <AppText style={styles.sectionTitle}>Lines in this order</AppText>
+          {groupLines.map((line) => (
+            <View key={line.id} style={styles.groupLine}>
+              <View style={styles.groupLineText}>
+                <AppText style={styles.groupLineName}>
+                  {line.quantity}× {line.dishName}
+                </AppText>
+                <AppText style={styles.groupLineMeta}>
+                  Order #{line.id.slice(0, 8)} · {line.status.replace(/_/g, ' ')}
+                </AppText>
+              </View>
+              <AppText style={styles.groupLineAmount}>₹{line.totalPrice}</AppText>
+            </View>
+          ))}
+          <View style={styles.groupTotal}>
+            <AppText style={styles.groupTotalLabel}>Total</AppText>
+            <AppText style={styles.groupTotalValue}>
+              ₹{groupLines.reduce((sum, line) => sum + line.totalPrice, 0)}
+            </AppText>
+          </View>
+        </View>
+      )}
+
       <View style={styles.card}>
         <AppText style={styles.sectionTitle}>Order Timeline</AppText>
         
@@ -505,6 +534,48 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: colors.text,
+  },
+  groupLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: designTokens.spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    gap: designTokens.spacing.md,
+  },
+  groupLineText: {
+    flex: 1,
+    gap: 2,
+  },
+  groupLineName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  groupLineMeta: {
+    fontSize: 12,
+    color: colors.textLight,
+  },
+  groupLineAmount: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  groupTotal: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: designTokens.spacing.md,
+  },
+  groupTotalLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  groupTotalValue: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.primary,
   },
   sectionTitle: {
     fontSize: 18,
