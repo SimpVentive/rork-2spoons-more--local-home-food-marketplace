@@ -2,15 +2,19 @@ import React, { useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { BadgeCheck, Heart, Plus, Star } from 'lucide-react-native';
+import { BadgeCheck, Heart, Minus, Plus, Star } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 import { FoodListing } from '@/types';
 import { useFavouritesStore } from '@/store/favourites-store';
+import { useCartStore } from '@/store/cart-store';
+import { useAuthStore } from '@/store/auth-store';
+import { useToast } from '@/hooks/useToast';
 import { calculateDistance } from '@/utils/helpers';
 import { generatePlaceholder, optimizeImageUrl } from '@/utils/imageOptimization';
 import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { NewCartSheet } from '@/components/cart/NewCartSheet';
 import ImagePlaceholder from './ImagePlaceholder';
 
 export type FoodCardVariant = 'default' | 'compact' | 'wide';
@@ -22,7 +26,6 @@ interface FoodCardProps {
   isExpired?: boolean;
   isSoldOut?: boolean;
   userLocation?: { latitude: number; longitude: number } | null;
-  onAdd?: (listing: FoodListing) => void;
 }
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -60,17 +63,50 @@ export const FoodCard: React.FC<FoodCardProps> = ({
   isExpired = false,
   isSoldOut = false,
   userLocation,
-  onAdd,
 }) => {
   const [imageError, setImageError] = useState(false);
+  const [chefConflict, setChefConflict] = useState(false);
   const favourite = useFavouritesStore((state) => !!state.favourites[listing.id]);
   const toggleFavouriteInStore = useFavouritesStore((state) => state.toggle);
+  const cartQty = useCartStore((state) => state.items.find((item) => item.listingId === listing.id)?.qty ?? 0);
+  const cartChefName = useCartStore((state) => state.items[0]?.snapshot.sellerName ?? '');
+  const addToCart = useCartStore((state) => state.addItem);
+  const setCartQty = useCartStore((state) => state.setQty);
+  const replaceCart = useCartStore((state) => state.replaceCart);
+  const user = useAuthStore((state) => state.user);
+  const toast = useToast();
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const expired = isExpired || new Date(listing.availableUntil).getTime() < Date.now();
   const soldOut = isSoldOut || listing.remainingQuantity <= 0;
   const unavailable = expired || soldOut;
   const unavailableLabel = expired ? 'Expired' : 'Sold out';
+
+  const handleAdd = () => {
+    if (!user) {
+      toast.show('Log in to add dishes to your cart', 'error');
+      return;
+    }
+    const result = addToCart(listing, 1);
+    if (result === 'added') {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      toast.show(`Added ${listing.dishName} to cart`, 'success');
+    } else if (result === 'max-reached') {
+      toast.show(`Only ${listing.remainingQuantity} portions available`, 'error');
+    } else {
+      setChefConflict(true);
+    }
+  };
+
+  const handleIncrement = () => {
+    if (cartQty >= listing.remainingQuantity) {
+      toast.show(`Only ${listing.remainingQuantity} portions available`, 'error');
+      return;
+    }
+    setCartQty(listing.id, cartQty + 1, listing.remainingQuantity);
+  };
+
+  const handleDecrement = () => setCartQty(listing.id, cartQty - 1, listing.remainingQuantity);
 
   const hasListingLocation = listing.location.latitude !== 0 || listing.location.longitude !== 0;
   const hasUserLocation =
@@ -173,17 +209,53 @@ export const FoodCard: React.FC<FoodCardProps> = ({
         </Pressable>
       )}
 
-      {variant !== 'compact' && onAdd && !unavailable && (
-        <Pressable
-          onPress={() => onAdd(listing)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={`Add ${listing.dishName} to cart`}
-          style={styles.addButton}
-        >
-          <Plus size={20} color={colors.white} />
-        </Pressable>
+      {!unavailable && (
+        <View style={[styles.cartControl, variant === 'compact' && styles.cartControlCompact]}>
+          {cartQty > 0 ? (
+            <View style={[styles.stepper, variant === 'compact' && styles.stepperCompact]}>
+              <PressableScale
+                style={[styles.stepperButton, variant === 'compact' && styles.stepperButtonCompact]}
+                onPress={handleDecrement}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove one ${listing.dishName}`}
+              >
+                <Minus size={variant === 'compact' ? 12 : 14} color={colors.text} />
+              </PressableScale>
+              <AppText style={styles.stepperQty}>{cartQty}</AppText>
+              <PressableScale
+                style={[styles.stepperButton, variant === 'compact' && styles.stepperButtonCompact]}
+                onPress={handleIncrement}
+                disabled={cartQty >= listing.remainingQuantity}
+                accessibilityRole="button"
+                accessibilityLabel={`Add one more ${listing.dishName}`}
+              >
+                <Plus size={variant === 'compact' ? 12 : 14} color={colors.primary} />
+              </PressableScale>
+            </View>
+          ) : (
+            <PressableScale
+              style={[styles.addButton, variant === 'compact' && styles.addButtonCompact]}
+              onPress={handleAdd}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${listing.dishName} to cart`}
+            >
+              <Plus size={variant === 'compact' ? 16 : 20} color={colors.white} />
+            </PressableScale>
+          )}
+        </View>
       )}
+
+      <NewCartSheet
+        visible={chefConflict}
+        currentChefName={cartChefName}
+        newChefName={listing.sellerName}
+        onReplace={() => {
+          replaceCart(listing, 1);
+          setChefConflict(false);
+          toast.show(`Started a new cart with ${listing.dishName}`, 'success');
+        }}
+        onKeep={() => setChefConflict(false)}
+      />
     </View>
   );
 
@@ -354,16 +426,60 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...designTokens.shadows.sm,
   },
-  addButton: {
+  cartControl: {
     position: 'absolute',
     bottom: 10,
     right: 10,
+  },
+  cartControlCompact: {
+    bottom: 4,
+    right: 4,
+  },
+  addButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    ...designTokens.shadows.sm,
+  },
+  addButtonCompact: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    paddingHorizontal: 2,
+    ...designTokens.shadows.sm,
+  },
+  stepperCompact: {
+    height: 28,
+    borderRadius: 14,
+  },
+  stepperButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepperButtonCompact: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+  },
+  stepperQty: {
+    minWidth: 18,
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.text,
   },
   content: {
     padding: 12,
