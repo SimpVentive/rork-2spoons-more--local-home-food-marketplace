@@ -235,10 +235,7 @@ export default function TabLayout(): React.ReactElement {
           options={{
             title: 'Routes',
             tabBarIcon: ({ color }) => (
-              <TabIcon
-                icon={<MapPin size={24} color={color} />}
-                badgeCount={1}
-              />
+              <TabIcon icon={<MapPin size={24} color={color} />} />
             ),
             tabBarButton: !isChef ? undefined : HiddenTab,
           }}
