@@ -31,6 +31,7 @@ const RAIL_LIMIT = 10;
 const DEFAULT_DETOUR_METERS = 500;
 const ALL_CATEGORY = 'all';
 const VEG_CATEGORY = 'veg';
+const FIXED_CUISINE_LABELS = ['North Indian', 'South Indian', 'Biryani', 'Snacks', 'Sweets', 'Healthy'];
 
 interface Category {
   id: string;
@@ -81,7 +82,6 @@ export default function HomeScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [topChefs, setTopChefs] = useState<User[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORY);
 
   const router = useRouter();
 
@@ -89,23 +89,34 @@ export default function HomeScreen() {
   const liveListings = useMemo(() => listings.filter((l) => isLive(l, now)), [listings, now]);
 
   const categories = useMemo<Category[]>(() => {
-    const vegSample = liveListings.find((l) => l.isVegetarian)?.image ?? '';
-    const cuisineMap = new Map<string, string>();
+    const imageFor = (match: (l: FoodListing) => boolean) => liveListings.find(match)?.image ?? '';
+    const fixedLabelKeys = new Set(FIXED_CUISINE_LABELS.map((label) => label.toLowerCase()));
+    const discovered = new Map<string, string>();
     liveListings.forEach((l) => {
-      if (l.cuisineType && !cuisineMap.has(l.cuisineType)) cuisineMap.set(l.cuisineType, l.image);
+      const label = l.cuisineType?.trim();
+      if (!label || fixedLabelKeys.has(label.toLowerCase()) || discovered.has(label)) return;
+      discovered.set(label, l.image);
     });
     return [
       { id: ALL_CATEGORY, label: 'All', image: liveListings[0]?.image ?? '' },
-      { id: VEG_CATEGORY, label: 'Veg', image: vegSample },
-      ...Array.from(cuisineMap.entries()).map(([name, image]) => ({ id: name, label: name, image })),
+      { id: VEG_CATEGORY, label: 'Veg', image: imageFor((l) => l.isVegetarian) },
+      ...FIXED_CUISINE_LABELS.map((label) => ({
+        id: label,
+        label,
+        image: imageFor((l) => l.cuisineType?.toLowerCase() === label.toLowerCase()),
+      })),
+      ...Array.from(discovered.entries()).map(([label, image]) => ({ id: label, label, image })),
     ];
   }, [liveListings]);
 
-  const filteredListings = useMemo(() => {
-    if (selectedCategory === ALL_CATEGORY) return liveListings;
-    if (selectedCategory === VEG_CATEGORY) return liveListings.filter((l) => l.isVegetarian);
-    return liveListings.filter((l) => l.cuisineType === selectedCategory);
-  }, [liveListings, selectedCategory]);
+  const handleCategoryPress = (category: Category) => {
+    if (category.id === ALL_CATEGORY) return;
+    if (category.id === VEG_CATEGORY) {
+      router.push({ pathname: '/(tabs)/search', params: { quick: 'veg' } } as never);
+      return;
+    }
+    router.push({ pathname: '/(tabs)/search', params: { cuisine: category.label } } as never);
+  };
 
   const closingSoon = useMemo(
     () =>
@@ -294,15 +305,15 @@ export default function HomeScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRail}>
         {categories.map((category) => {
-          const selected = selectedCategory === category.id;
+          const selected = category.id === ALL_CATEGORY;
           return (
             <PressableScale
               key={category.id}
               style={styles.categoryItem}
-              onPress={() => setSelectedCategory(category.id)}
+              onPress={() => handleCategoryPress(category)}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`Show ${category.label}`}
+              accessibilityLabel={`Browse ${category.label}`}
             >
               <View style={[styles.categoryRing, selected && styles.categoryRingActive]}>
                 <Image
@@ -437,15 +448,11 @@ export default function HomeScreen() {
       {liveListings.length > 0 && (
         <>
           <SectionHeader title="All kitchens" />
-          {filteredListings.length === 0 ? (
-            <AppText style={styles.emptyRailText}>No dishes in this category right now</AppText>
-          ) : (
-            filteredListings.map((listing) => (
-              <View key={listing.id} style={styles.gridItem}>
-                <FoodCard listing={listing} onPress={openListing} userLocation={userLocation} />
-              </View>
-            ))
-          )}
+          {liveListings.map((listing) => (
+            <View key={listing.id} style={styles.gridItem}>
+              <FoodCard listing={listing} onPress={openListing} userLocation={userLocation} />
+            </View>
+          ))}
         </>
       )}
     </ScrollView>

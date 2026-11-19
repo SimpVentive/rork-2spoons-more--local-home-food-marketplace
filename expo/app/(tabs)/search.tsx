@@ -11,7 +11,7 @@ import {
 import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Search, SlidersHorizontal, X, Leaf, Flame, Clock, Star, Route } from 'lucide-react-native';
 import { Image } from 'expo-image';
 
@@ -60,10 +60,27 @@ export default function SearchScreen() {
   const [searchFocused, setSearchFocused] = useState(false);
 
   const router = useRouter();
+  const params = useLocalSearchParams<{ cuisine?: string; quick?: string }>();
+
+  const cuisineChips = useMemo(
+    () => (selectedCuisine && !ALL_CUISINES.includes(selectedCuisine) ? [selectedCuisine, ...ALL_CUISINES] : ALL_CUISINES),
+    [selectedCuisine]
+  );
 
   useEffect(() => {
     fetchListings();
   }, []);
+
+  useEffect(() => {
+    if (params.cuisine) {
+      setSelectedCuisine(params.cuisine);
+      setActiveQuickFilter('all');
+    }
+    if (params.quick) {
+      setActiveQuickFilter(params.quick);
+      setSelectedCuisine(null);
+    }
+  }, [params.cuisine, params.quick]);
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -178,7 +195,7 @@ export default function SearchScreen() {
         contentContainerStyle={styles.cuisineScrollContent}
         style={styles.cuisineScroll}
       >
-        {ALL_CUISINES.map((cuisine) => {
+        {cuisineChips.map((cuisine) => {
           const isActive = selectedCuisine === cuisine;
           return (
             <PressableScale
