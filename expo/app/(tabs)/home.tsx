@@ -1,393 +1,453 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
   RefreshControl,
   ScrollView,
   ImageBackground,
-  Image,
-  Platform,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
-import {
-  MapPin,
-  Bell,
-  ChefHat,
-  TrendingUp,
-  Star,
-  Route,
-  Search,
-} from 'lucide-react-native';
+import { Image } from 'expo-image';
+import { Bell, ChefHat, ChevronDown, MapPin, Plus, Search, Star } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useListingsStore } from '@/store/listings-store';
-import { useReviewsStore } from '@/store/reviews-store';
 import { useNotificationsStore } from '@/store/notifications-store';
 import { SkeletonGrid, SkeletonLoader } from '@/components/SkeletonLoader';
-import { NotifyMeModal } from '@/components/NotifyMeModal';
-import { PressableScale } from '@/components/ui/PressableScale';
 import FoodCard from '@/components/FoodCard';
-import { FoodListing, User, Review } from '@/types';
+import EmptyState from '@/components/EmptyState';
+import { fetchTopChefs } from '@/lib/supabase';
+import { calculateDistance } from '@/utils/helpers';
+import { FoodListing, RouteLocation, User } from '@/types';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
-import { typography } from '@/constants/typography';
-import { imageSizes } from '@/constants/images';
-import { fetchTopChefs } from '@/lib/supabase';
+
+const HERO_IMAGE = 'https://images.unsplash.com/photo-1627662168223-7df99068099a';
+const AVATAR_FALLBACK = 'https://images.unsplash.com/photo-1511367461989-f85a21fda167';
+const CLOSING_SOON_MS = 3 * 60 * 60 * 1000;
+const LOW_STOCK_MAX = 5;
+const RAIL_LIMIT = 10;
+const DEFAULT_DETOUR_METERS = 500;
+const ALL_CATEGORY = 'all';
+const VEG_CATEGORY = 'veg';
+
+interface Category {
+  id: string;
+  label: string;
+  image: string;
+}
+
+function isLive(listing: FoodListing, now: number): boolean {
+  return new Date(listing.availableUntil).getTime() > now && listing.remainingQuantity > 0;
+}
+
+function getRoutePoints(user: User | null): RouteLocation[] {
+  if (!user) return [];
+  return [...(user.homeToOfficeRoute ?? []), ...(user.officeToHomeRoute ?? [])].filter(
+    (point) => point.latitude !== 0 || point.longitude !== 0
+  );
+}
+
+function isAlongRoute(listing: FoodListing, points: RouteLocation[], detourMeters: number): boolean {
+  return points.some(
+    (point) =>
+      calculateDistance(point.latitude, point.longitude, listing.location.latitude, listing.location.longitude) *
+        1000 <=
+      detourMeters
+  );
+}
+
+function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
+  return (
+    <View style={styles.sectionHeader}>
+      <AppText style={styles.sectionTitle}>{title}</AppText>
+      {onSeeAll && (
+        <PressableScale onPress={onSeeAll} accessibilityRole="button" accessibilityLabel={`See all ${title}`}>
+          <AppText style={styles.seeAll}>See all</AppText>
+        </PressableScale>
+      )}
+    </View>
+  );
+}
 
 export default function HomeScreen() {
   const { user, isInitialized } = useAuthStore();
   const isChef = user?.isChef ?? false;
-  const { 
-    listings, 
-    fetchListings, 
-    getTopSellingItems
-  } = useListingsStore();
-  
-  const reviewsStore = useReviewsStore();
-
-  const {
-    fetchNotifications,
-    subscribeToNotifications,
-    getUnreadCount,
-  } = useNotificationsStore();
-
-  // Subscribe to the notifications slice directly so this component
-  // re-renders whenever the notifications array changes (new item, mark-as-read, etc.)
-  const notifications = useNotificationsStore(state => state.notifications);
+  const { listings, fetchListings, isLoading: listingsLoading } = useListingsStore();
+  const { fetchNotifications, subscribeToNotifications, getUnreadCount } = useNotificationsStore();
   const unreadCount = user?.id ? getUnreadCount(user.id) : 0;
-  
+  const userLocation = user?.location ?? null;
+
   const [refreshing, setRefreshing] = useState(false);
-  const [notifyModalVisible, setNotifyModalVisible] = useState(false);
-  const [topSellingItems, setTopSellingItems] = useState<FoodListing[]>([]);
   const [topChefs, setTopChefs] = useState<User[]>([]);
-  const [recentReviews, setRecentReviews] = useState<Review[]>([]);
-  
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORY);
+
   const router = useRouter();
 
-  const loadTopSellingItems = async () => {
-    try {
-      const items = await getTopSellingItems(5);
-      setTopSellingItems(items);
-    } catch (error) {
-      console.error("Error loading top selling items:", error);
-      setTopSellingItems(listings.slice(0, 5));
-    }
-  };
+  const now = Date.now();
+  const liveListings = useMemo(() => listings.filter((l) => isLive(l, now)), [listings, now]);
 
-  const loadTopChefs = async () => {
-    try {
-      const chefs = await fetchTopChefs(5);
-      setTopChefs(chefs);
-    } catch (error) {
-      console.error("Error loading top chefs:", error);
-    }
-  };
+  const categories = useMemo<Category[]>(() => {
+    const vegSample = liveListings.find((l) => l.isVegetarian)?.image ?? '';
+    const cuisineMap = new Map<string, string>();
+    liveListings.forEach((l) => {
+      if (l.cuisineType && !cuisineMap.has(l.cuisineType)) cuisineMap.set(l.cuisineType, l.image);
+    });
+    return [
+      { id: ALL_CATEGORY, label: 'All', image: liveListings[0]?.image ?? '' },
+      { id: VEG_CATEGORY, label: 'Veg', image: vegSample },
+      ...Array.from(cuisineMap.entries()).map(([name, image]) => ({ id: name, label: name, image })),
+    ];
+  }, [liveListings]);
 
-  const loadRecentReviews = async () => {
-    try {
-      const reviews = await reviewsStore.fetchRecentReviews(5);
-      setRecentReviews(reviews);
-    } catch (error) {
-      console.error("Error loading recent reviews:", error);
-    }
-  };
+  const filteredListings = useMemo(() => {
+    if (selectedCategory === ALL_CATEGORY) return liveListings;
+    if (selectedCategory === VEG_CATEGORY) return liveListings.filter((l) => l.isVegetarian);
+    return liveListings.filter((l) => l.cuisineType === selectedCategory);
+  }, [liveListings, selectedCategory]);
+
+  const closingSoon = useMemo(
+    () =>
+      liveListings
+        .filter((l) => new Date(l.availableUntil).getTime() - now <= CLOSING_SOON_MS)
+        .sort((a, b) => new Date(a.availableUntil).getTime() - new Date(b.availableUntil).getTime())
+        .slice(0, RAIL_LIMIT),
+    [liveListings, now]
+  );
+
+  const fewLeft = useMemo(
+    () =>
+      liveListings
+        .filter((l) => l.remainingQuantity <= LOW_STOCK_MAX)
+        .sort((a, b) => a.remainingQuantity - b.remainingQuantity)
+        .slice(0, RAIL_LIMIT),
+    [liveListings]
+  );
+
+  const topRated = useMemo(
+    () =>
+      [...liveListings]
+        .sort((a, b) => (b.sellerRating ?? 0) - (a.sellerRating ?? 0))
+        .slice(0, RAIL_LIMIT),
+    [liveListings]
+  );
+
+  const routePoints = useMemo(() => getRoutePoints(user), [user]);
+  const detourMeters = user?.detourPreference ?? DEFAULT_DETOUR_METERS;
+  const alongRoute = useMemo(
+    () =>
+      routePoints.length > 0
+        ? liveListings.filter((l) => isAlongRoute(l, routePoints, detourMeters)).slice(0, RAIL_LIMIT)
+        : [],
+    [liveListings, routePoints, detourMeters]
+  );
+
+  const myListings = useMemo(
+    () => (user ? listings.filter((l) => l.sellerId === user.id) : []),
+    [listings, user]
+  );
 
   useEffect(() => {
-    if (isInitialized) {
-      fetchListings();
-      loadTopSellingItems();
-      loadTopChefs();
-      loadRecentReviews();
-    }
+    if (!isInitialized) return;
+    fetchListings();
+    fetchTopChefs(RAIL_LIMIT).then(setTopChefs).catch((error) => console.error('Error loading top chefs:', error));
   }, [isInitialized]);
 
-  // Keep the bell badge live: fetch on mount, subscribe for real-time updates
   useEffect(() => {
     if (!user?.id) return;
-
     fetchNotifications(user.id);
-
     const unsubscribe = subscribeToNotifications(user.id);
     return () => unsubscribe();
   }, [user?.id]);
 
   if (!isInitialized) {
     return (
-      <ScrollView style={styles.container} contentContainerStyle={styles.skeletonContent}>
-        <SkeletonLoader width="50%" height={24} style={styles.skeletonGap} />
-        <SkeletonLoader height={44} borderRadius={designTokens.radius.lg} style={styles.skeletonGap} />
-        <SkeletonLoader height={180} borderRadius={designTokens.radius.xl} style={styles.skeletonGap} />
+      <ScrollView style={styles.container} contentContainerStyle={styles.loadingContent}>
+        <SkeletonLoader width="60%" height={24} style={styles.gap} />
+        <SkeletonLoader height={44} borderRadius={designTokens.radius.full} style={styles.gap} />
         <SkeletonGrid count={2} />
       </ScrollView>
     );
   }
-  
+
   const onRefresh = async () => {
     setRefreshing(true);
-    await fetchListings();
-    await loadTopSellingItems();
-    await loadRecentReviews();
-    await loadTopChefs();
-    if (user?.id) {
-      await fetchNotifications(user.id);
-    }
+    await Promise.all([
+      fetchListings(),
+      fetchTopChefs(RAIL_LIMIT).then(setTopChefs).catch(() => {}),
+      user?.id ? fetchNotifications(user.id) : Promise.resolve(),
+    ]);
     setRefreshing(false);
   };
-  
-  const handleListingPress = (listing: FoodListing) => {
-    router.push(`/listing/${listing.id}` as never);
-  };
 
-  const handleChefPress = (chefId: string) => {
-    router.push(`/profile/${chefId}` as never);
-  };
+  const openListing = (listing: FoodListing) => router.push(`/listing/${listing.id}` as never);
+  const openLocation = () => router.push('/setup-location' as never);
+  const openNotifications = () => router.push('/(tabs)/notifications' as never);
+  const openSearch = () => router.push('/(tabs)/search' as never);
 
-  const handleRouteSettingsPress = () => {
-    router.push('/(tabs)/route-settings' as never);
-  };
-
-  const handleSearchPress = () => {
-    router.push('/(tabs)/search' as never);
-  };
-
-  const handleExploreNowPress = () => {
-    try {
-      router.push('/(tabs)/search' as never);
-    } catch (e) {
-      router.navigate('/(tabs)/search');
-    }
-  };
-  
-  const getTimeOfDay = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'morning';
-    if (hour < 17) return 'afternoon';
-    return 'evening';
-  };
-  
-  return (
-    <ScrollView 
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <View>
-            <AppText style={styles.greeting}>
-              {isChef ? '👨‍🍳' : '👋'} {user?.name ? user.name.split(' ')[0] : 'Guest'}
-            </AppText>
-            <View style={styles.locationContainer}>
-              <MapPin size={16} color={colors.primary} />
-              <AppText style={styles.locationText}>{user?.address || 'Set your location'}</AppText>
-            </View>
-          </View>
-          
-          <View style={styles.headerActions}>
-            <PressableScale 
-              style={styles.notifyButton}
-              onPress={() => router.push('/(tabs)/notifications' as never)}
-            >
-              <Bell size={20} color={colors.primary} />
-              {unreadCount > 0 && (
-                <View style={styles.notificationBadge}>
-                  <AppText style={styles.notificationBadgeText}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </AppText>
-                </View>
-              )}
-            </PressableScale>
-            
-            <PressableScale onPress={() => router.push('/(tabs)/profile' as never)}>
-              <Image
-                source={{ uri: user?.profileImage || 'https://images.unsplash.com/photo-1511367461989-f85a21fda167' }}
-                style={styles.profileImage}
-                resizeMode="cover"
-              />
-            </PressableScale>
-          </View>
-        </View>
-        
-        <PressableScale 
-          style={styles.searchBar}
-          onPress={handleSearchPress}
+  const header = (
+    <View style={styles.header}>
+      <View style={styles.headerRow}>
+        <PressableScale
+          style={styles.locationPill}
+          onPress={openLocation}
+          accessibilityRole="button"
+          accessibilityLabel="Change location"
         >
-          <View style={styles.searchIcon}>
-            <Search size={18} color={colors.textLight} />
-          </View>
-          <AppText style={styles.searchPlaceholder}>Search for dishes, cuisines...</AppText>
+          <MapPin size={16} color={colors.primary} />
+          <AppText style={styles.locationText} numberOfLines={1}>
+            {user?.address || 'Set your location'}
+          </AppText>
+          <ChevronDown size={16} color={colors.textLight} />
+        </PressableScale>
+        <PressableScale
+          style={styles.bellButton}
+          onPress={openNotifications}
+          accessibilityRole="button"
+          accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+        >
+          <Bell size={20} color={colors.text} />
+          {unreadCount > 0 && (
+            <View style={styles.badge}>
+              <AppText style={styles.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</AppText>
+            </View>
+          )}
         </PressableScale>
       </View>
-      
-      {/* Hero section - different content for buyer vs seller */}
-      <View style={styles.heroCard}>
-        <ImageBackground
-          source={{ uri: isChef 
-            ? 'https://images.unsplash.com/photo-1556910103-1c02745aae4d' 
-            : 'https://images.unsplash.com/photo-1627662168223-7df99068099a' 
-          }}
-          style={styles.heroImage}
-          imageStyle={styles.heroImageStyle}
+      {!isChef && (
+        <PressableScale
+          style={styles.searchField}
+          onPress={openSearch}
+          accessibilityRole="search"
+          accessibilityLabel="Search dishes and cuisines"
         >
-          <View style={styles.heroOverlay}>
-            <View style={styles.heroContent}>
-              <AppText style={styles.heroTitle}>
-                {isChef ? 'Share Your Food' : 'Homemade Food'}
-              </AppText>
-              <AppText style={styles.heroSubtitle}>
-                {isChef ? 'Cook, share, and earn from your kitchen' : 'From local kitchens to your plate'}
-              </AppText>
-              <PressableScale 
-                style={styles.exploreButton}
-                onPress={() => {
-                  if (isChef) {
-                    router.push('/create-listing' as never);
-                  } else {
-                    handleExploreNowPress();
-                  }
-                }}
-              >
-                <AppText style={styles.exploreButtonText}>
-                  {isChef ? 'Create Listing' : 'Explore Now'}
-                </AppText>
-              </PressableScale>
-            </View>
-          </View>
-        </ImageBackground>
-      </View>
-
-      {(!user?.officeAddress) && (
-        <View style={styles.bannerSection}>
-          <PressableScale 
-            style={styles.routeBanner}
-            onPress={handleRouteSettingsPress}
-          >
-            <View style={styles.routeBannerIconContainer}>
-              <Route size={24} color={colors.white} />
-            </View>
-            <View style={styles.routeBannerContent}>
-              <AppText style={styles.routeBannerTitle}>Set Up Your Route</AppText>
-              <AppText style={styles.routeBannerText}>
-                Find food along your daily commute route (up to 5 locations)
-              </AppText>
-            </View>
-            <MapPin size={20} color={colors.white} />
-          </PressableScale>
-        </View>
+          <Search size={18} color={colors.textLight} />
+          <AppText style={styles.searchPlaceholder}>Search for dishes, cuisines</AppText>
+        </PressableScale>
       )}
-      
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleContainer}>
-            <View style={styles.sectionIconContainer}>
-              <TrendingUp size={20} color={colors.primary} />
-            </View>
-            <View>
-              <AppText style={styles.sectionTitle}>Top Selling Items</AppText>
-              <AppText style={styles.sectionSubtitle}>Most loved dishes this week</AppText>
-            </View>
+    </View>
+  );
+
+  if (isChef) {
+    return (
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        stickyHeaderIndices={[0]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        showsVerticalScrollIndicator={false}
+      >
+        {header}
+        <PressableScale
+          style={styles.createCard}
+          onPress={() => router.push('/create-listing' as never)}
+          accessibilityRole="button"
+          accessibilityLabel="Create a new listing"
+        >
+          <View style={styles.createIcon}>
+            <ChefHat size={22} color={colors.white} />
           </View>
-          <PressableScale 
-            style={styles.seeAllButton}
-            onPress={() => {
-              // Navigate to search with all items sorted by rating
-              const { searchListings } = useListingsStore.getState();
-              searchListings({ sortBy: 'rating' });
-              router.push('/(tabs)/search' as never);
-            }}
-          >
-            <AppText style={styles.seeAllText}>See All</AppText>
-          </PressableScale>
-        </View>
-        
-        {topSellingItems.length === 0 ? (
-          <View style={styles.emptyTopItems}>
-            <AppText style={styles.emptyTopItemsText}>No dishes available right now</AppText>
-            <PressableScale 
-              style={styles.browseButton}
-              onPress={() => router.push('/(tabs)/search' as never)}
-            >
-              <AppText style={styles.browseButtonText}>Browse All Dishes</AppText>
-            </PressableScale>
+          <View style={styles.createText}>
+            <AppText style={styles.createTitle}>Create a listing</AppText>
+            <AppText style={styles.createSubtitle}>Share today's dishes with buyers nearby</AppText>
           </View>
+          <Plus size={22} color={colors.primary} />
+        </PressableScale>
+
+        <SectionHeader title="Your listings" onSeeAll={() => router.push('/(tabs)/profile' as never)} />
+        {myListings.length === 0 ? (
+          <EmptyState
+            title="No listings yet"
+            message="Create your first listing to start getting orders."
+            buttonTitle="Create listing"
+            onButtonPress={() => router.push('/create-listing' as never)}
+          />
         ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.topItemsContainer}
-        >
-          {topSellingItems.map((item) => (
-            <FoodCard
-              key={item.id}
-              listing={item}
-              variant="wide"
-              onPress={handleListingPress}
-              userLocation={user?.location ?? null}
-            />
-          ))}
-        </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+            {myListings.map((listing) => (
+              <FoodCard
+                key={listing.id}
+                listing={listing}
+                variant="wide"
+                onPress={openListing}
+                userLocation={userLocation}
+              />
+            ))}
+          </ScrollView>
         )}
-      </View>
-      
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleContainer}>
-            <View style={styles.sectionIconContainer}>
-              <ChefHat size={20} color={colors.primary} />
-            </View>
-            <View>
-              <AppText style={styles.sectionTitle}>Top Chefs</AppText>
-              <AppText style={styles.sectionSubtitle}>Master chefs in your area</AppText>
-            </View>
-          </View>
-          <PressableScale 
-            style={styles.seeAllButton}
-            onPress={() => router.push('/(tabs)/following' as never)}
-          >
-            <AppText style={styles.seeAllText}>See All</AppText>
-          </PressableScale>
-        </View>
-        
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.topChefsContainer}
-        >
-          {topChefs.map((chef) => (
-            <PressableScale 
-              key={chef.id}
-              style={styles.chefCard}
-              onPress={() => handleChefPress(chef.id)}
+      </ScrollView>
+    );
+  }
+
+  const showLoadingState = listingsLoading && listings.length === 0;
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+        stickyHeaderIndices={[0]}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      showsVerticalScrollIndicator={false}
+    >
+      {header}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRail}>
+        {categories.map((category) => {
+          const selected = selectedCategory === category.id;
+          return (
+            <PressableScale
+              key={category.id}
+              style={styles.categoryItem}
+              onPress={() => setSelectedCategory(category.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`Show ${category.label}`}
             >
-              <View style={styles.chefImageContainer}>
+              <View style={[styles.categoryRing, selected && styles.categoryRingActive]}>
                 <Image
-                  source={{ uri: chef.profileImage || 'https://images.unsplash.com/photo-1511367461989-f85a21fda167' }}
-                  style={styles.chefImage}
-                  resizeMode="cover"
+                  source={{ uri: category.image || AVATAR_FALLBACK }}
+                  style={styles.categoryImage}
+                  contentFit="cover"
                 />
               </View>
-              <AppText style={styles.chefName} numberOfLines={1}>{chef.name}</AppText>
-              <View style={styles.chefRating}>
-                <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
-                <AppText style={styles.chefRatingText}>
-                  {chef.reviewCount ? `${chef.rating?.toFixed(1)} (${chef.reviewCount})` : 'New'}
-                </AppText>
-              </View>
-              <AppText style={styles.chefSpecialty} numberOfLines={1}>
-                {chef.cuisineTypes?.[0] || 'Home chef'}
+              <AppText style={[styles.categoryLabel, selected && styles.categoryLabelActive]} numberOfLines={1}>
+                {category.label}
               </AppText>
             </PressableScale>
-          ))}
-        </ScrollView>
-      </View>
-      
-      <NotifyMeModal
-        visible={notifyModalVisible}
-        onClose={() => setNotifyModalVisible(false)}
-      />
+          );
+        })}
+      </ScrollView>
+
+      <PressableScale
+        style={styles.promo}
+        onPress={openSearch}
+        accessibilityRole="button"
+        accessibilityLabel="Cooked today by chefs near you"
+      >
+        <ImageBackground source={{ uri: HERO_IMAGE }} style={styles.promoImage} imageStyle={styles.promoImageStyle}>
+          <View style={styles.promoOverlay}>
+            <AppText style={styles.promoTitle}>Cooked today by chefs near you</AppText>
+          </View>
+        </ImageBackground>
+      </PressableScale>
+
+      {showLoadingState ? (
+        <View style={styles.loadingRails}>
+          <SkeletonGrid count={2} />
+        </View>
+      ) : liveListings.length === 0 ? (
+        <EmptyState
+          title="No kitchens in range yet"
+          message="Dishes from home cooks near you will appear here. Try another location or check back later."
+          buttonTitle="Change location"
+          onButtonPress={openLocation}
+        />
+      ) : (
+        <>
+          {closingSoon.length > 0 && (
+            <>
+              <SectionHeader title="Closing soon" onSeeAll={openSearch} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+                {closingSoon.map((listing) => (
+                  <FoodCard key={listing.id} listing={listing} variant="wide" onPress={openListing} userLocation={userLocation} />
+                ))}
+              </ScrollView>
+            </>
+          )}
+
+          {fewLeft.length > 0 && (
+            <>
+              <SectionHeader title="Few portions left" onSeeAll={openSearch} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+                {fewLeft.map((listing) => (
+                  <FoodCard key={listing.id} listing={listing} variant="wide" onPress={openListing} userLocation={userLocation} />
+                ))}
+              </ScrollView>
+            </>
+          )}
+
+          {topRated.length > 0 && (
+            <>
+              <SectionHeader title="Top rated near you" onSeeAll={openSearch} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+                {topRated.map((listing) => (
+                  <FoodCard key={listing.id} listing={listing} variant="wide" onPress={openListing} userLocation={userLocation} />
+                ))}
+              </ScrollView>
+            </>
+          )}
+
+          {routePoints.length > 0 && (
+            <>
+              <SectionHeader title="Along your route" onSeeAll={() => router.push('/route-settings' as never)} />
+              {alongRoute.length === 0 ? (
+                <AppText style={styles.emptyRailText}>No dishes on your route right now</AppText>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+                  {alongRoute.map((listing) => (
+                    <FoodCard key={listing.id} listing={listing} variant="wide" onPress={openListing} userLocation={userLocation} />
+                  ))}
+                </ScrollView>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {topChefs.length > 0 && (
+        <>
+          <SectionHeader title="Top chefs" onSeeAll={openSearch} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
+            {topChefs.map((chef) => (
+              <PressableScale
+                key={chef.id}
+                style={styles.chefCard}
+                onPress={() => router.push(`/profile/${chef.id}` as never)}
+                accessibilityRole="button"
+                accessibilityLabel={`View chef ${chef.name}`}
+              >
+                <Image
+                  source={{ uri: chef.profileImage || AVATAR_FALLBACK }}
+                  style={styles.chefAvatar}
+                  contentFit="cover"
+                />
+                <AppText style={styles.chefName} numberOfLines={1}>
+                  {chef.name}
+                </AppText>
+                <AppText style={styles.chefCuisine} numberOfLines={1}>
+                  {chef.cuisineTypes?.[0] || 'Home cook'}
+                </AppText>
+                {chef.reviewCount ? (
+                  <View style={styles.chefRatingRow}>
+                    <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
+                    <AppText style={styles.chefRating}>{(chef.rating ?? 0).toFixed(1)}</AppText>
+                  </View>
+                ) : (
+                  <View style={styles.newTag}>
+                    <AppText style={styles.newTagText}>New</AppText>
+                  </View>
+                )}
+              </PressableScale>
+            ))}
+          </ScrollView>
+        </>
+      )}
+
+      {liveListings.length > 0 && (
+        <>
+          <SectionHeader title="All kitchens" />
+          {filteredListings.length === 0 ? (
+            <AppText style={styles.emptyRailText}>No dishes in this category right now</AppText>
+          ) : (
+            filteredListings.map((listing) => (
+              <View key={listing.id} style={styles.gridItem}>
+                <FoodCard listing={listing} onPress={openListing} userLocation={userLocation} />
+              </View>
+            ))
+          )}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -397,401 +457,252 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  skeletonContent: {
+  content: {
+    paddingBottom: designTokens.spacing['4xl'],
+  },
+  loadingContent: {
     padding: designTokens.spacing.lg,
     paddingTop: designTokens.spacing['2xl'],
   },
-  skeletonGap: {
+  gap: {
     marginBottom: designTokens.spacing.lg,
   },
   header: {
     backgroundColor: colors.white,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 20,
-    ...designTokens.shadows.sm,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingTop: designTokens.spacing.lg,
+    paddingBottom: designTokens.spacing.md,
+    gap: designTokens.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  greeting: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.bold,
-    color: colors.text,
-    marginBottom: 2,
-    letterSpacing: -0.3,
-  },
-  locationContainer: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: designTokens.spacing.md,
+  },
+  locationPill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.xs,
+    backgroundColor: colors.background,
+    borderRadius: designTokens.radius.full,
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.sm,
   },
   locationText: {
-    fontSize: 13,
-    color: colors.textLight,
-    marginLeft: 4,
-    fontWeight: '500',
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
   },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  notifyButton: {
+  bellButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.card,
-    justifyContent: 'center',
+    backgroundColor: colors.background,
     alignItems: 'center',
-    marginRight: 12,
-    position: 'relative',
+    justifyContent: 'center',
   },
-  notificationBadge: {
+  badge: {
     position: 'absolute',
-    top: 0,
-    right: 0,
+    top: 4,
+    right: 4,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 8,
     backgroundColor: colors.error,
-    borderRadius: 10,
-    width: 18,
-    height: 18,
-    justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.white,
+    justifyContent: 'center',
   },
-  notificationBadgeText: {
+  badgeText: {
     color: colors.white,
     fontSize: 10,
     fontWeight: '700',
   },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.border,
-  },
-  heroCard: {
-    marginHorizontal: 20,
-    marginTop: 8,
-    borderRadius: 24,
-    overflow: 'hidden',
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  searchBar: {
+  searchField: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: designTokens.spacing.sm,
     backgroundColor: colors.background,
-    borderRadius: 25,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginTop: 4,
-  },
-  searchIcon: {
-    marginRight: 12,
+    borderRadius: designTokens.radius.full,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.md,
   },
   searchPlaceholder: {
     fontSize: 14,
     color: colors.textLight,
-    fontWeight: '500',
-    flex: 1,
   },
-  heroImage: {
-    height: imageSizes.hero.height,
-    width: imageSizes.hero.width,
-    justifyContent: 'flex-end',
-  },
-  heroImageStyle: {
-    borderRadius: 20,
-  },
-  heroOverlay: {
-    backgroundColor: designTokens.colors.overlayMedium,
-    padding: 24,
-  },
-  heroContent: {
-    alignItems: 'flex-start',
-  },
-  heroTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.white,
-    marginBottom: 4,
-    letterSpacing: -0.5,
-    textShadowColor: designTokens.colors.overlayLight,
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-  },
-  heroSubtitle: {
-    fontSize: 14,
-    color: designTokens.colors.textOnImage,
-    marginBottom: 16,
-    fontWeight: '500',
-    lineHeight: 20,
-  },
-  exploreButton: {
-    backgroundColor: colors.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-    alignSelf: 'flex-start',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  exploreButtonText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-  bannerSection: {
-    paddingHorizontal: 20,
-    marginTop: 24,
-  },
-  routeBanner: {
+  createCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.secondary,
-    padding: 16,
-    borderRadius: 14,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  routeBannerIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: designTokens.colors.glass,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  routeBannerContent: {
-    flex: 1,
-  },
-  routeBannerTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.white,
-    marginBottom: 4,
-    letterSpacing: -0.2,
-  },
-  routeBannerText: {
-    fontSize: 13,
-    color: designTokens.colors.textOnImageMuted,
-    lineHeight: 18,
-    fontWeight: '500',
-  },
-  sectionCard: {
-    marginTop: 24,
-    marginHorizontal: 20,
+    gap: designTokens.spacing.md,
+    margin: designTokens.spacing.lg,
+    padding: designTokens.spacing.lg,
     backgroundColor: colors.white,
-    borderRadius: 24,
-    paddingVertical: 24,
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 6,
+    borderRadius: designTokens.radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  sectionTitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  sectionIconContainer: {
+  createIcon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: `${colors.primary}15`,
-    justifyContent: 'center',
+    backgroundColor: colors.primary,
     alignItems: 'center',
-    marginRight: 16,
+    justifyContent: 'center',
+  },
+  createText: {
+    flex: 1,
+  },
+  createTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  createSubtitle: {
+    fontSize: 13,
+    color: colors.textLight,
+    marginTop: 2,
+  },
+  categoryRail: {
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingVertical: designTokens.spacing.lg,
+    gap: designTokens.spacing.md,
+  },
+  categoryItem: {
+    width: 72,
+    alignItems: 'center',
+    gap: designTokens.spacing.xs,
+  },
+  categoryRing: {
+    padding: 3,
+    borderRadius: 36,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  categoryRingActive: {
+    borderColor: colors.primary,
+  },
+  categoryImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.border,
+  },
+  categoryLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textLight,
+    textAlign: 'center',
+  },
+  categoryLabelActive: {
+    color: colors.primary,
+  },
+  promo: {
+    marginHorizontal: designTokens.spacing.lg,
+    borderRadius: designTokens.radius.xl,
+    overflow: 'hidden',
+  },
+  promoImage: {
+    width: '100%',
+    aspectRatio: 16 / 7,
+    justifyContent: 'flex-end',
+  },
+  promoImageStyle: {
+    borderRadius: designTokens.radius.xl,
+  },
+  promoOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: designTokens.spacing.lg,
+    backgroundColor: designTokens.colors.overlayMedium,
+  },
+  promoTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: colors.white,
+  },
+  loadingRails: {
+    padding: designTokens.spacing.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: designTokens.spacing.lg,
+    marginTop: designTokens.spacing['2xl'],
+    marginBottom: designTokens.spacing.md,
   },
   sectionTitle: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.bold,
-    color: colors.text,
-    marginBottom: 4,
-    letterSpacing: -0.3,
-  },
-  sectionSubtitle: {
-    fontSize: typography.sizes.xs,
-    color: colors.textLight,
-    fontWeight: typography.weights.medium,
-    lineHeight: 18,
-  },
-  seeAllButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    backgroundColor: `${colors.primary}10`,
-  },
-  seeAllText: {
-    fontSize: 14,
-    color: colors.primary,
+    fontSize: 18,
     fontWeight: '700',
-  },
-  topItemsContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 4,
-  },
-  topItemCard: {
-    width: 140,
-    marginRight: 12,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    overflow: 'hidden',
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  topItemImageContainer: {
-    position: 'relative',
-  },
-  topItemImage: {
-    width: imageSizes.listingCard.width,
-    height: imageSizes.listingCard.height,
-    backgroundColor: colors.border,
-  },
-  vegIndicator: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.vegetarian,
-    borderWidth: 1,
-    borderColor: colors.white,
-  },
-  nonVegIndicator: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.nonVegetarian,
-    borderWidth: 1,
-    borderColor: colors.white,
-  },
-  topItemInfo: {
-    padding: 14,
-  },
-  topItemName: {
-    fontSize: 13,
-    fontWeight: typography.weights.bold,
     color: colors.text,
-    marginBottom: 4,
-    lineHeight: 18,
   },
-  topItemPrice: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
+  seeAll: {
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.primary,
-    marginBottom: 6,
   },
-  topItemRating: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  railContent: {
+    paddingHorizontal: designTokens.spacing.lg,
+    gap: designTokens.spacing.md,
   },
-  topItemRatingText: {
-    fontSize: 12,
+  emptyRailText: {
+    fontSize: 14,
     color: colors.textLight,
-    marginLeft: 4,
+    paddingHorizontal: designTokens.spacing.lg,
   },
-  topChefsContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 4,
+  gridItem: {
+    paddingHorizontal: designTokens.spacing.lg,
+    marginBottom: designTokens.spacing.lg,
   },
   chefCard: {
-    width: 80,
-    marginRight: 14,
+    width: 120,
     alignItems: 'center',
+    padding: designTokens.spacing.md,
+    backgroundColor: colors.white,
+    borderRadius: designTokens.radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: designTokens.spacing.xs,
   },
-  chefImageContainer: {
-    shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-    borderRadius: 45,
-    marginBottom: 12,
-  },
-  chefImage: {
-    width: imageSizes.chefProfile.width,
-    height: imageSizes.chefProfile.height,
-    borderRadius: imageSizes.chefProfile.borderRadius,
+  chefAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: colors.border,
-    borderWidth: 3,
-    borderColor: colors.white,
   },
   chefName: {
-    fontSize: 15,
-    fontWeight: typography.weights.bold,
+    fontSize: 14,
+    fontWeight: '700',
     color: colors.text,
-    textAlign: 'center',
-    marginBottom: 6,
-    lineHeight: 20,
   },
-  chefRating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  chefRatingText: {
+  chefCuisine: {
     fontSize: 12,
     color: colors.textLight,
-    marginLeft: 4,
   },
-  chefSpecialty: {
-    fontSize: 13,
-    color: colors.textLight,
-    textAlign: 'center',
-  },
-  scrollContent: {
-    paddingBottom: 140,
-  },
-  emptyTopItems: {
-    paddingHorizontal: 20,
-    paddingVertical: 30,
+  chefRatingRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
-  emptyTopItemsText: {
-    fontSize: 14,
-    color: colors.textLight,
-    fontWeight: '500',
-    marginBottom: 12,
-  },
-  browseButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-  },
-  browseButtonText: {
-    color: colors.white,
-    fontSize: 13,
+  chefRating: {
+    fontSize: 12,
     fontWeight: '600',
+    color: colors.text,
+  },
+  newTag: {
+    paddingHorizontal: designTokens.spacing.sm,
+    paddingVertical: 2,
+    borderRadius: designTokens.radius.full,
+    backgroundColor: designTokens.colors.primarySoft,
+  },
+  newTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.primary,
   },
 });
