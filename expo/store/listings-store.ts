@@ -114,7 +114,22 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
         return;
       }
 
-      const listings = (data || []).map(rowToListing);
+      const rows = data || [];
+      const sellerIds = [...new Set(rows.map((row) => row.seller_id as string))];
+      const verifiedSellerIds = new Set<string>();
+      if (sellerIds.length > 0) {
+        const { data: approvedSellers } = await supabase
+          .from('profiles')
+          .select('id')
+          .in('id', sellerIds)
+          .eq('fssai_status', 'approved');
+        approvedSellers?.forEach((seller) => verifiedSellerIds.add(seller.id as string));
+      }
+
+      const listings = rows.map((row) => ({
+        ...rowToListing(row),
+        sellerVerified: verifiedSellerIds.has(row.seller_id as string),
+      }));
       set({ listings, filteredListings: listings, isLoading: false });
     } catch (error) {
       console.error('Error fetching listings:', error);
