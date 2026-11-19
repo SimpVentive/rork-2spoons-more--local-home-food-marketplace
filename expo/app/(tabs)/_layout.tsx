@@ -137,9 +137,6 @@ export default function TabLayout(): React.ReactElement {
             height: tabBarHeight,
           },
         ],
-        sceneContainerStyle: {
-          paddingBottom: tabBarHeight,
-        },
         tabBarLabelStyle: styles.tabBarLabel,
         headerStyle: {
           backgroundColor: colors.white,

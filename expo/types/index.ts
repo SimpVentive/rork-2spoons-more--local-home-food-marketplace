@@ -182,6 +182,24 @@ export interface RouteSearchParams {
   foodType: 'vegetarian' | 'non-vegetarian' | 'both';
 }
 
+export type DeliveryMethod = 'pickup' | 'delivery';
+
+export type PaymentMethod = 'cash' | 'upi' | 'online';
+
+export type OrderStatus =
+  | 'pending'
+  | 'accepted'
+  | 'confirmed'
+  | 'preparing'
+  | 'ready'
+  | 'in_delivery'
+  | 'delivered'
+  | 'completed'
+  | 'canceled'
+  | 'cancelled'
+  | 'refund_requested'
+  | 'refunded';
+
 export interface Order {
   id: string;
   listingId: string;
@@ -190,7 +208,7 @@ export interface Order {
   dishName: string;
   quantity: number;
   totalPrice: number;
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'completed' | 'cancelled';
+  status: OrderStatus;
   pickupTime: string;
   createdAt: string;
   updatedAt: string;

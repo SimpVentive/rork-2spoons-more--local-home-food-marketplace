@@ -1,9 +1,15 @@
+import { designTokens } from './design-tokens';
+
+const family = designTokens.typography.family;
+
 export const typography = {
-  // Font families
+  // Font families (Plus Jakarta Sans, loaded in app/_layout.tsx)
   fontFamily: {
-    regular: 'System',
-    medium: 'System',
-    bold: 'System',
+    regular: family.default,
+    medium: family.medium,
+    semibold: family.semibold,
+    bold: family.bold,
+    extrabold: family.extrabold,
   },
 
   // Font sizes
@@ -39,47 +45,55 @@ export const typography = {
   // Common text styles
   styles: {
     h1: {
+      fontFamily: family.extrabold,
       fontSize: 32,
-      fontWeight: '700' as const,
-      lineHeight: 1.2,
+      fontWeight: '800' as const,
+      lineHeight: 38,
       letterSpacing: -0.5,
     },
     h2: {
+      fontFamily: family.bold,
       fontSize: 24,
       fontWeight: '700' as const,
-      lineHeight: 1.2,
+      lineHeight: 29,
       letterSpacing: -0.3,
     },
     h3: {
+      fontFamily: family.semibold,
       fontSize: 20,
       fontWeight: '600' as const,
-      lineHeight: 1.3,
+      lineHeight: 26,
       letterSpacing: -0.2,
     },
     h4: {
+      fontFamily: family.semibold,
       fontSize: 18,
       fontWeight: '600' as const,
-      lineHeight: 1.3,
+      lineHeight: 23,
     },
     body: {
+      fontFamily: family.default,
       fontSize: 16,
       fontWeight: '400' as const,
-      lineHeight: 1.5,
+      lineHeight: 24,
     },
     bodySmall: {
+      fontFamily: family.default,
       fontSize: 14,
       fontWeight: '400' as const,
-      lineHeight: 1.5,
+      lineHeight: 21,
     },
     label: {
+      fontFamily: family.medium,
       fontSize: 12,
       fontWeight: '500' as const,
-      lineHeight: 1.5,
+      lineHeight: 18,
     },
     caption: {
+      fontFamily: family.default,
       fontSize: 11,
       fontWeight: '400' as const,
-      lineHeight: 1.4,
+      lineHeight: 15,
     },
   },
 };

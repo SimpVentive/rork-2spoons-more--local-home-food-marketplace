@@ -1,19 +1,59 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { TouchableOpacity, Platform } from 'react-native';
+import { Text, TouchableOpacity, Platform } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+import {
+  useFonts,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { ArrowLeft } from 'lucide-react-native';
 import colors from '@/constants/colors';
+import { fontFamilies } from '@/constants/design-tokens';
 import { ErrorBoundary } from './error-boundary';
 import { AuthProvider } from '@/hooks/useAuth';
+import { ToastProvider } from '@/components/ui/Toast';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const router = useRouter();
-  
+  const [fontsLoaded, fontError] = useFonts({
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsLoaded, fontError]);
+
+  useEffect(() => {
+    if (!fontsLoaded) return;
+    const TextWithDefaults = Text as unknown as { defaultProps?: { style?: unknown } };
+    TextWithDefaults.defaultProps = {
+      ...TextWithDefaults.defaultProps,
+      style: [{ fontFamily: fontFamilies.regular }, TextWithDefaults.defaultProps?.style],
+    };
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <ErrorBoundary>
       <AuthProvider>
         <SafeAreaProvider>
+          <ToastProvider>
           <Stack
             screenOptions={{
               headerStyle: {
@@ -89,6 +129,7 @@ export default function RootLayout() {
             <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
             <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
           </Stack>
+          </ToastProvider>
         </SafeAreaProvider>
       </AuthProvider>
     </ErrorBoundary>

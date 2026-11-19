@@ -4,7 +4,6 @@ import {
   Text, 
   StyleSheet, 
   FlatList, 
-  TouchableOpacity,
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +11,8 @@ import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
 import OrderCard from '@/components/OrderCard';
 import EmptyState from '@/components/EmptyState';
+import { SkeletonGrid } from '@/components/SkeletonLoader';
+import { PressableScale } from '@/components/ui/PressableScale';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -75,7 +76,7 @@ export default function OrdersScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.tabsContainer}>
-        <TouchableOpacity
+        <PressableScale
           style={[
             styles.tab,
             activeTab === 'buying' && styles.activeTab,
@@ -90,9 +91,9 @@ export default function OrdersScreen() {
           >
             Orders Placed
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
         
-        <TouchableOpacity
+        <PressableScale
           style={[
             styles.tab,
             activeTab === 'selling' && styles.activeTab,
@@ -107,10 +108,14 @@ export default function OrdersScreen() {
           >
             Orders Received
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       
-      {displayOrders.length === 0 ? (
+      {isLoading && displayOrders.length === 0 ? (
+        <View style={styles.listContent}>
+          <SkeletonGrid count={3} />
+        </View>
+      ) : displayOrders.length === 0 ? (
         <EmptyState
           title={`No ${activeTab === 'buying' ? 'orders placed' : 'orders received'} yet`}
           message={

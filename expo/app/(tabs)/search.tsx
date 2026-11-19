@@ -4,10 +4,8 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   TextInput,
   RefreshControl,
-  ActivityIndicator,
   ScrollView,
   Dimensions,
   Platform,
@@ -21,7 +19,10 @@ import { useListingsStore } from '@/store/listings-store';
 import { FilterModal } from '@/components/FilterModal';
 import { RouteSearchModal } from '@/components/RouteSearchModal';
 import EmptyState from '@/components/EmptyState';
+import { SkeletonGrid } from '@/components/SkeletonLoader';
+import { PressableScale } from '@/components/ui/PressableScale';
 import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
 import { FoodListing, FilterOptions } from '@/types';
@@ -148,7 +149,7 @@ export default function SearchScreen() {
     switch (iconName) {
       case 'leaf': return <Leaf size={size} color={isActive ? colors.white : colors.vegetarian} />;
       case 'flame': return <Flame size={size} color={isActive ? colors.white : colors.nonVegetarian} />;
-      case 'star': return <Star size={size} color={isActive ? colors.white : '#FFB800'} />;
+      case 'star': return <Star size={size} color={isActive ? colors.white : designTokens.colors.ratingAmber} />;
       case 'clock': return <Clock size={size} color={iconColor} />;
       default: return null;
     }
@@ -172,13 +173,12 @@ export default function SearchScreen() {
     };
 
     return (
-      <TouchableOpacity
+      <PressableScale
         style={[
           styles.foodCard,
           { marginRight: isLeft ? 8 : 0, marginLeft: isLeft ? 0 : 8 },
         ]}
         onPress={() => handleListingPress(item)}
-        activeOpacity={0.85}
         testID={`food-card-${item.id}`}
       >
         <View style={styles.cardImageContainer}>
@@ -231,7 +231,7 @@ export default function SearchScreen() {
             />
             <Text style={styles.cardSellerName} numberOfLines={1}>{item.sellerName}</Text>
             <View style={styles.cardSellerRating}>
-              <Star size={11} color="#FFB800" fill="#FFB800" />
+              <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
               <Text style={styles.cardRatingText}>
                 {item.sellerRating > 0 ? item.sellerRating.toFixed(1) : 'New'}
               </Text>
@@ -240,7 +240,7 @@ export default function SearchScreen() {
 
           <View style={styles.cardFooter}>
             <View style={styles.cardRating}>
-              <Star size={11} color="#FFB800" fill="#FFB800" />
+              <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
               <Text style={styles.cardRatingText}>
                 {item.reviewCount ? `${item.rating?.toFixed(1)} (${item.reviewCount})` : 'New dish'}
               </Text>
@@ -253,7 +253,7 @@ export default function SearchScreen() {
             </View>
           </View>
         </View>
-      </TouchableOpacity>
+      </PressableScale>
     );
   }, [handleListingPress]);
 
@@ -268,16 +268,15 @@ export default function SearchScreen() {
         {ALL_CUISINES.map((cuisine) => {
           const isActive = selectedCuisine === cuisine;
           return (
-            <TouchableOpacity
+            <PressableScale
               key={cuisine}
               style={[styles.cuisineChip, isActive && styles.cuisineChipActive]}
               onPress={() => handleCuisinePress(cuisine)}
-              activeOpacity={0.7}
             >
               <Text style={[styles.cuisineChipText, isActive && styles.cuisineChipTextActive]}>
                 {cuisine}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </ScrollView>
@@ -291,11 +290,10 @@ export default function SearchScreen() {
         {QUICK_FILTERS.map((filter) => {
           const isActive = activeQuickFilter === filter.id;
           return (
-            <TouchableOpacity
+            <PressableScale
               key={filter.id}
               style={[styles.quickFilterChip, isActive && styles.quickFilterChipActive]}
               onPress={() => handleQuickFilter(filter.id)}
-              activeOpacity={0.7}
             >
               {filter.icon && (
                 <View style={styles.quickFilterIconWrap}>
@@ -305,7 +303,7 @@ export default function SearchScreen() {
               <Text style={[styles.quickFilterText, isActive && styles.quickFilterTextActive]}>
                 {filter.label}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </ScrollView>
@@ -315,9 +313,9 @@ export default function SearchScreen() {
           <Text style={styles.activeFiltersText}>
             {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
           </Text>
-          <TouchableOpacity onPress={handleClearFilters} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <PressableScale onPress={handleClearFilters} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.clearFiltersText}>Clear all</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       )}
 
@@ -331,12 +329,7 @@ export default function SearchScreen() {
 
   const renderEmpty = () => {
     if (isLoading) {
-      return (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Finding delicious food...</Text>
-        </View>
-      );
+      return <SkeletonGrid count={4} />;
     }
 
     return (
@@ -369,13 +362,13 @@ export default function SearchScreen() {
               testID="search-input"
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <PressableScale onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                 <X size={18} color={colors.textLight} />
-              </TouchableOpacity>
+              </PressableScale>
             )}
           </View>
 
-          <TouchableOpacity
+          <PressableScale
             style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}
             onPress={() => setFilterModalVisible(true)}
             testID="filter-button"
@@ -386,7 +379,7 @@ export default function SearchScreen() {
                 <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
               </View>
             )}
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       </View>
 
@@ -609,20 +602,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     marginBottom: 16,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 3,
-      },
-      web: {
-        boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
-      },
-    }),
+    ...designTokens.shadows.md,
   },
   cardImageContainer: {
     position: 'relative',
@@ -634,7 +614,7 @@ const styles = StyleSheet.create({
   },
   cardOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: designTokens.colors.overlayStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -652,20 +632,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.15,
-        shadowRadius: 2,
-      },
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
-      },
-    }),
+    ...designTokens.shadows.sm,
   },
   cardPriceText: {
     fontSize: 13,

@@ -4,29 +4,31 @@ import {
   Text, 
   StyleSheet, 
   RefreshControl,
-  TouchableOpacity,
   ScrollView,
   ImageBackground,
   Image,
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { 
-  MapPin, 
-  Bell, 
-  ChefHat, 
-  TrendingUp, 
+import {
+  MapPin,
+  Bell,
+  ChefHat,
+  TrendingUp,
   Star,
   Route,
+  Search,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useListingsStore } from '@/store/listings-store';
 import { useReviewsStore } from '@/store/reviews-store';
 import { useNotificationsStore } from '@/store/notifications-store';
-import { LoadingState } from '@/components/LoadingState';
+import { SkeletonGrid, SkeletonLoader } from '@/components/SkeletonLoader';
 import { NotifyMeModal } from '@/components/NotifyMeModal';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { FoodListing, User, Review } from '@/types';
 import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
 import { typography } from '@/constants/typography';
 import { imageSizes } from '@/constants/images';
 import { fetchTopChefs } from '@/lib/supabase';
@@ -110,10 +112,12 @@ export default function HomeScreen() {
 
   if (!isInitialized) {
     return (
-      <LoadingState
-        message="Welcome back! Loading your personalized feed..."
-        size="large"
-      />
+      <ScrollView style={styles.container} contentContainerStyle={styles.skeletonContent}>
+        <SkeletonLoader width="50%" height={24} style={styles.skeletonGap} />
+        <SkeletonLoader height={44} borderRadius={designTokens.radius.lg} style={styles.skeletonGap} />
+        <SkeletonLoader height={180} borderRadius={designTokens.radius.xl} style={styles.skeletonGap} />
+        <SkeletonGrid count={2} />
+      </ScrollView>
     );
   }
   
@@ -182,7 +186,7 @@ export default function HomeScreen() {
           </View>
           
           <View style={styles.headerActions}>
-            <TouchableOpacity 
+            <PressableScale 
               style={styles.notifyButton}
               onPress={() => router.push('/(tabs)/notifications' as never)}
             >
@@ -194,27 +198,27 @@ export default function HomeScreen() {
                   </Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </PressableScale>
             
-            <TouchableOpacity onPress={() => router.push('/(tabs)/profile' as never)}>
+            <PressableScale onPress={() => router.push('/(tabs)/profile' as never)}>
               <Image
                 source={{ uri: user?.profileImage || 'https://images.unsplash.com/photo-1511367461989-f85a21fda167' }}
                 style={styles.profileImage}
                 resizeMode="cover"
               />
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         </View>
         
-        <TouchableOpacity 
+        <PressableScale 
           style={styles.searchBar}
           onPress={handleSearchPress}
         >
           <View style={styles.searchIcon}>
-            <Text style={styles.searchEmoji}>🔍</Text>
+            <Search size={18} color={colors.textLight} />
           </View>
           <Text style={styles.searchPlaceholder}>Search for dishes, cuisines...</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       
       {/* Hero section - different content for buyer vs seller */}
@@ -235,7 +239,7 @@ export default function HomeScreen() {
               <Text style={styles.heroSubtitle}>
                 {isChef ? 'Cook, share, and earn from your kitchen' : 'From local kitchens to your plate'}
               </Text>
-              <TouchableOpacity 
+              <PressableScale 
                 style={styles.exploreButton}
                 onPress={() => {
                   if (isChef) {
@@ -248,7 +252,7 @@ export default function HomeScreen() {
                 <Text style={styles.exploreButtonText}>
                   {isChef ? 'Create Listing' : 'Explore Now'}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           </View>
         </ImageBackground>
@@ -256,7 +260,7 @@ export default function HomeScreen() {
 
       {(!user?.officeAddress) && (
         <View style={styles.bannerSection}>
-          <TouchableOpacity 
+          <PressableScale 
             style={styles.routeBanner}
             onPress={handleRouteSettingsPress}
           >
@@ -270,7 +274,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <MapPin size={20} color={colors.white} />
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       )}
       
@@ -285,7 +289,7 @@ export default function HomeScreen() {
               <Text style={styles.sectionSubtitle}>Most loved dishes this week</Text>
             </View>
           </View>
-          <TouchableOpacity 
+          <PressableScale 
             style={styles.seeAllButton}
             onPress={() => {
               // Navigate to search with all items sorted by rating
@@ -295,18 +299,18 @@ export default function HomeScreen() {
             }}
           >
             <Text style={styles.seeAllText}>See All</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
         
         {topSellingItems.length === 0 ? (
           <View style={styles.emptyTopItems}>
             <Text style={styles.emptyTopItemsText}>No dishes available right now</Text>
-            <TouchableOpacity 
+            <PressableScale 
               style={styles.browseButton}
               onPress={() => router.push('/(tabs)/search' as never)}
             >
               <Text style={styles.browseButtonText}>Browse All Dishes</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         ) : (
         <ScrollView
@@ -315,7 +319,7 @@ export default function HomeScreen() {
           contentContainerStyle={styles.topItemsContainer}
         >
           {topSellingItems.map((item) => (
-            <TouchableOpacity 
+            <PressableScale 
               key={item.id}
               style={styles.topItemCard}
               onPress={() => handleListingPress(item)}
@@ -332,11 +336,11 @@ export default function HomeScreen() {
                 <Text style={styles.topItemName} numberOfLines={1}>{item.dishName}</Text>
                 <Text style={styles.topItemPrice}>₹{item.price}</Text>
                 <View style={styles.topItemRating}>
-                  <Star size={12} color="#FFD700" fill="#FFD700" />
+                  <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
                   <Text style={styles.topItemRatingText}>{item.rating?.toFixed(1) || '4.5'}</Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </ScrollView>
         )}
@@ -353,12 +357,12 @@ export default function HomeScreen() {
               <Text style={styles.sectionSubtitle}>Master chefs in your area</Text>
             </View>
           </View>
-          <TouchableOpacity 
+          <PressableScale 
             style={styles.seeAllButton}
             onPress={() => router.push('/(tabs)/following' as never)}
           >
             <Text style={styles.seeAllText}>See All</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
         
         <ScrollView
@@ -367,7 +371,7 @@ export default function HomeScreen() {
           contentContainerStyle={styles.topChefsContainer}
         >
           {topChefs.map((chef) => (
-            <TouchableOpacity 
+            <PressableScale 
               key={chef.id}
               style={styles.chefCard}
               onPress={() => handleChefPress(chef.id)}
@@ -381,7 +385,7 @@ export default function HomeScreen() {
               </View>
               <Text style={styles.chefName} numberOfLines={1}>{chef.name}</Text>
               <View style={styles.chefRating}>
-                <Star size={12} color="#FFD700" fill="#FFD700" />
+                <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
                 <Text style={styles.chefRatingText}>
                   {chef.reviewCount ? `${chef.rating?.toFixed(1)} (${chef.reviewCount})` : 'New'}
                 </Text>
@@ -389,7 +393,7 @@ export default function HomeScreen() {
               <Text style={styles.chefSpecialty} numberOfLines={1}>
                 {chef.cuisineTypes?.[0] || 'Home chef'}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </ScrollView>
       </View>
@@ -407,25 +411,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  skeletonContent: {
+    padding: designTokens.spacing.lg,
+    paddingTop: designTokens.spacing['2xl'],
+  },
+  skeletonGap: {
+    marginBottom: designTokens.spacing.lg,
+  },
   header: {
     backgroundColor: colors.white,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
-      },
-    }),
+    ...designTokens.shadows.sm,
   },
   headerTop: {
     flexDirection: 'row',
@@ -511,9 +509,6 @@ const styles = StyleSheet.create({
   searchIcon: {
     marginRight: 12,
   },
-  searchEmoji: {
-    fontSize: 18,
-  },
   searchPlaceholder: {
     fontSize: 14,
     color: colors.textLight,
@@ -529,7 +524,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   heroOverlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: designTokens.colors.overlayMedium,
     padding: 24,
   },
   heroContent: {
@@ -541,13 +536,13 @@ const styles = StyleSheet.create({
     color: colors.white,
     marginBottom: 4,
     letterSpacing: -0.5,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowColor: designTokens.colors.overlayLight,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
   heroSubtitle: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.9)',
+    color: designTokens.colors.textOnImage,
     marginBottom: 16,
     fontWeight: '500',
     lineHeight: 20,
@@ -590,7 +585,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: designTokens.colors.glass,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -607,7 +602,7 @@ const styles = StyleSheet.create({
   },
   routeBannerText: {
     fontSize: 13,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: designTokens.colors.textOnImageMuted,
     lineHeight: 18,
     fontWeight: '500',
   },

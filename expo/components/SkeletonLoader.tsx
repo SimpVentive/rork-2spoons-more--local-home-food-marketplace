@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -9,7 +9,7 @@ import {
 import designTokens from '@/constants/design-tokens';
 
 interface SkeletonProps {
-  width?: number | string;
+  width?: ViewStyle['width'];
   height?: number;
   borderRadius?: number;
   style?: ViewStyle;
@@ -23,12 +23,12 @@ export const SkeletonLoader: React.FC<SkeletonProps> = ({
   style,
   animated = true,
 }) => {
-  const shimmerAnimation = new Animated.Value(0);
+  const shimmerAnimation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!animated) return;
 
-    Animated.loop(
+    const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(shimmerAnimation, {
           toValue: 1,
@@ -41,13 +41,18 @@ export const SkeletonLoader: React.FC<SkeletonProps> = ({
           useNativeDriver: true,
         }),
       ])
-    ).start();
+    );
+    loop.start();
+    return () => loop.stop();
   }, [animated, shimmerAnimation]);
 
-  const opacity = shimmerAnimation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.5, 0.8],
-  });
+  const staticOpacity = useRef(new Animated.Value(1)).current;
+  const opacity = animated
+    ? shimmerAnimation.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.5, 0.8],
+      })
+    : staticOpacity;
 
   return (
     <Animated.View
@@ -57,7 +62,7 @@ export const SkeletonLoader: React.FC<SkeletonProps> = ({
           width,
           height,
           borderRadius,
-          opacity: animated ? opacity : 1,
+          opacity,
           backgroundColor: designTokens.colors.border,
         },
         style,

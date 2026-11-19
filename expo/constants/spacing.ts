@@ -1,55 +1,61 @@
+import { designTokens } from './design-tokens';
+
+const s = designTokens.spacing;
+const r = designTokens.radius;
+const sh = designTokens.shadows;
+
 export const spacing = {
   // Base spacing unit (4px)
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  '2xl': 24,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
+  xs: s.xs,
+  sm: s.sm,
+  md: s.md,
+  lg: s.lg,
+  xl: s.xl,
+  '2xl': s['2xl'],
+  '3xl': s['3xl'],
+  '4xl': s['4xl'],
+  '5xl': s['5xl'],
 
   // Common combinations
   padding: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
-    '2xl': 24,
+    xs: s.xs,
+    sm: s.sm,
+    md: s.md,
+    lg: s.lg,
+    xl: s.xl,
+    '2xl': s['2xl'],
   },
   margin: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
-    '2xl': 24,
+    xs: s.xs,
+    sm: s.sm,
+    md: s.md,
+    lg: s.lg,
+    xl: s.xl,
+    '2xl': s['2xl'],
   },
   gap: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
+    xs: s.xs,
+    sm: s.sm,
+    md: s.md,
+    lg: s.lg,
+    xl: s.xl,
   },
 
-  // Border radius
+  // Border radius (values from tokens)
   radius: {
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
+    sm: r.md,
+    md: r.lg,
+    lg: r.xl,
+    xl: r['2xl'],
     full: 24,
-    circle: 999,
+    circle: r.full,
   },
 
-  // Shadows (opacity, radius)
+  // Shadows (opacity, radius) — flat scale from tokens
   shadow: {
-    sm: { shadowOpacity: 0.08, shadowRadius: 8 },
-    md: { shadowOpacity: 0.12, shadowRadius: 12 },
-    lg: { shadowOpacity: 0.15, shadowRadius: 16 },
-    xl: { shadowOpacity: 0.2, shadowRadius: 20 },
+    sm: { shadowOpacity: sh.sm.shadowOpacity, shadowRadius: sh.sm.shadowRadius },
+    md: { shadowOpacity: sh.md.shadowOpacity, shadowRadius: sh.md.shadowRadius },
+    lg: { shadowOpacity: sh.lg.shadowOpacity, shadowRadius: sh.lg.shadowRadius },
+    xl: { shadowOpacity: sh.xl.shadowOpacity, shadowRadius: sh.xl.shadowRadius },
   },
 };

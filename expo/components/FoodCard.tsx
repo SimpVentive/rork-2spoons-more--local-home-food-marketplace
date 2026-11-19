@@ -3,9 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Dimensions,
-  Platform,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,6 +13,7 @@ import designTokens from '@/constants/design-tokens';
 import { FoodListing } from '@/types';
 import { generatePlaceholder, optimizeImageUrl } from '@/utils/imageOptimization';
 import ImagePlaceholder from './ImagePlaceholder';
+import { PressableScale } from './ui/PressableScale';
 
 interface FoodCardProps {
   listing: FoodListing;
@@ -54,10 +53,9 @@ export const FoodCard: React.FC<FoodCardProps> = ({
   };
   
   return (
-    <TouchableOpacity
+    <PressableScale
       style={styles.container}
       onPress={() => onPress(listing)}
-      activeOpacity={0.8}
       accessible={true}
       accessibilityLabel={`${listing.dishName} by ${listing.sellerName}`}
       accessibilityHint={`Price ₹${listing.price}, ${listing.isVegetarian ? 'Vegetarian' : 'Non-vegetarian'}, Available for ${getTimeRemaining()}`}
@@ -74,7 +72,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({
             />
             {/* Gradient overlay for better text contrast on images */}
             <LinearGradient
-              colors={['transparent', 'rgba(0, 0, 0, 0.3)']}
+              colors={['transparent', designTokens.colors.overlayLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
               style={styles.gradient}
@@ -151,7 +149,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({
           <Text style={styles.price}>starts at ₹{listing.price}</Text>
         </View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 };
 
@@ -187,7 +185,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: designTokens.colors.overlayDark,
     justifyContent: 'center',
     alignItems: 'center',
   },

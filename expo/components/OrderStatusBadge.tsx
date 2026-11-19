@@ -1,140 +1,52 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { OrderStatus } from '@/types';
-import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
 
 interface OrderStatusBadgeProps {
   status: OrderStatus;
   size?: 'small' | 'medium' | 'large';
 }
 
-const OrderStatusBadge: React.FC<OrderStatusBadgeProps> = ({ 
-  status, 
-  size = 'medium' 
-}) => {
-  const getStatusColor = () => {
-    switch (status) {
-      case 'pending':
-        return '#FFA726'; // Orange
-      case 'accepted':
-      case 'confirmed':
-        return '#42A5F5'; // Blue
-      case 'preparing':
-        return '#7E57C2'; // Purple
-      case 'ready':
-      case 'in_delivery':
-        return '#26A69A'; // Teal
-      case 'delivered':
-      case 'completed':
-        return colors.success; // Green
-      case 'canceled':
-      case 'refund_requested':
-      case 'refunded':
-        return colors.error; // Red
-      default:
-        return colors.textLight;
-    }
-  };
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: 'Pending',
+  accepted: 'Accepted',
+  confirmed: 'Confirmed',
+  preparing: 'Preparing',
+  ready: 'Ready',
+  in_delivery: 'In Delivery',
+  delivered: 'Delivered',
+  completed: 'Completed',
+  canceled: 'Canceled',
+  cancelled: 'Canceled',
+  refund_requested: 'Refund Requested',
+  refunded: 'Refunded',
+};
 
-  const getStatusText = () => {
-    switch (status) {
-      case 'pending':
-        return 'Pending';
-      case 'accepted':
-        return 'Accepted';
-      case 'confirmed':
-        return 'Confirmed';
-      case 'preparing':
-        return 'Preparing';
-      case 'ready':
-        return 'Ready';
-      case 'in_delivery':
-        return 'In Delivery';
-      case 'delivered':
-        return 'Delivered';
-      case 'completed':
-        return 'Completed';
-      case 'canceled':
-        return 'Canceled';
-      case 'refund_requested':
-        return 'Refund Requested';
-      case 'refunded':
-        return 'Refunded';
-      default:
-        return status;
-    }
-  };
+const SIZE_STYLES = {
+  small: { container: { paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }, text: { fontSize: 10 } },
+  medium: { container: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 6 }, text: { fontSize: 12 } },
+  large: { container: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8 }, text: { fontSize: 14 } },
+} as const;
 
-  const getSizeStyles = () => {
-    switch (size) {
-      case 'small':
-        return {
-          container: {
-            paddingVertical: 2,
-            paddingHorizontal: 6,
-            borderRadius: 4,
-          },
-          text: {
-            fontSize: 10,
-          },
-        };
-      case 'large':
-        return {
-          container: {
-            paddingVertical: 6,
-            paddingHorizontal: 12,
-            borderRadius: 8,
-          },
-          text: {
-            fontSize: 14,
-          },
-        };
-      default:
-        return {
-          container: {
-            paddingVertical: 4,
-            paddingHorizontal: 8,
-            borderRadius: 6,
-          },
-          text: {
-            fontSize: 12,
-          },
-        };
-    }
+const OrderStatusBadge: React.FC<OrderStatusBadgeProps> = ({ status, size = 'medium' }) => {
+  const palette = designTokens.orderStatus[status] ?? {
+    color: designTokens.colors.textLight,
+    soft: designTokens.colors.surfaceMuted,
   };
-
-  const sizeStyles = getSizeStyles();
-  const backgroundColor = getStatusColor();
+  const sizeStyle = SIZE_STYLES[size];
+  const label = STATUS_LABELS[status] ?? status;
 
   return (
-    <View 
-      style={[
-        styles.container, 
-        { backgroundColor: backgroundColor + '20' }, // 20% opacity
-        sizeStyles.container
-      ]}
-    >
-      <Text 
-        style={[
-          styles.text, 
-          { color: backgroundColor },
-          sizeStyles.text
-        ]}
-      >
-        {getStatusText()}
-      </Text>
+    <View style={[{ backgroundColor: palette.soft }, sizeStyle.container]}>
+      <Text style={[styles.text, { color: palette.color }, sizeStyle.text]}>{label}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-  },
   text: {
-    fontWeight: '600',
+    fontFamily: designTokens.typography.family.semibold,
     textAlign: 'center',
   },
 });

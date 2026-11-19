@@ -1,6 +1,29 @@
 import { Platform } from 'react-native';
 
-// Design Tokens - Comprehensive system for all UI properties
+export const fontFamilies = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
+} as const;
+
+const orderStatusColors = {
+  pending: { color: '#D68910', soft: '#FDF3E1' },
+  accepted: { color: '#2E86C1', soft: '#E8F3FB' },
+  confirmed: { color: '#2E86C1', soft: '#E8F3FB' },
+  preparing: { color: '#7D3C98', soft: '#F4ECF7' },
+  ready: { color: '#17A589', soft: '#E8F8F5' },
+  in_delivery: { color: '#17A589', soft: '#E8F8F5' },
+  delivered: { color: '#27AE60', soft: '#E8F7EE' },
+  completed: { color: '#27AE60', soft: '#E8F7EE' },
+  canceled: { color: '#E74C3C', soft: '#FDECEA' },
+  cancelled: { color: '#E74C3C', soft: '#FDECEA' },
+  refund_requested: { color: '#CA6F1E', soft: '#FDF2E9' },
+  refunded: { color: '#5D6D7E', soft: '#EEF1F4' },
+} as const;
+
+// Design Tokens - single source for colours, type, spacing, radius and elevation
 export const designTokens = {
   // ========== COLORS ==========
   colors: {
@@ -8,21 +31,35 @@ export const designTokens = {
     primary: '#FF6B35',
     primaryLight: '#FF8C5A',
     primaryDark: '#E55A24',
+    primarySoft: '#FFF1EB',
 
     // Secondary Brand
     secondary: '#4ECDC4',
     secondaryLight: '#7FE1DD',
     secondaryDark: '#2AA89D',
 
+    // Admin palette (admin screens only)
+    adminPrimary: '#6C5CE7',
+    adminAccent: '#A29BFE',
+    adminSuccess: '#00B894',
+    adminWarning: '#FDCB6E',
+    adminError: '#E17055',
+    adminInfo: '#74B9FF',
+
     // Semantic Colors
     success: '#27AE60',
     successLight: '#52C96D',
+    successSoft: '#E8F7EE',
+    danger: '#E74C3C',
     error: '#E74C3C',
     errorLight: '#EC7063',
+    dangerSoft: '#FDECEA',
     warning: '#F39C12',
     warningLight: '#F8B739',
+    warningSoft: '#FEF4E4',
     info: '#3498DB',
     infoLight: '#5DADE2',
+    infoSoft: '#E8F3FB',
 
     // Dietary Indicators
     vegetarian: '#27AE60',
@@ -35,27 +72,50 @@ export const designTokens = {
     // Text Colors
     text: '#2C3E50',
     textLight: '#7F8C8D',
+    textMuted: '#95A5A6',
     textLighter: '#95A5A6',
     textInverse: '#FFFFFF',
 
-    // Backgrounds
+    // Surfaces
     background: '#F8F9FA',
+    surface: '#FFFFFF',
+    surfaceMuted: '#F3F5F7',
     card: '#FFFFFF',
 
     // Borders & Dividers
     border: '#E9ECEF',
     borderLight: '#F2F3F5',
 
-    // Shadow
+    // Shadow & overlays
     shadow: '#000000',
+    overlayLight: 'rgba(0, 0, 0, 0.3)',
+    overlayMedium: 'rgba(0, 0, 0, 0.45)',
+    overlayStrong: 'rgba(0, 0, 0, 0.55)',
+    overlayModal: 'rgba(0, 0, 0, 0.5)',
+    overlayDark: 'rgba(0, 0, 0, 0.6)',
+    overlayHeavy: 'rgba(0, 0, 0, 0.7)',
+    textOnImage: 'rgba(255, 255, 255, 0.9)',
+    textOnImageMuted: 'rgba(255, 255, 255, 0.85)',
+    glass: 'rgba(255, 255, 255, 0.2)',
+
+    // Ratings
+    rating: '#FFD700',
+    ratingAmber: '#FFB800',
   },
+
+  // Status colours for every OrderStatus: `color` for text/icons, `soft` for badge backgrounds
+  orderStatus: orderStatusColors,
 
   // ========== TYPOGRAPHY ==========
   typography: {
-    // Font Families
+    // Font Families (Plus Jakarta Sans, loaded in app/_layout.tsx)
     family: {
-      default: Platform.OS === 'ios' ? 'System' : 'Roboto',
-      mono: Platform.OS === 'ios' ? 'Menlo' : 'RobotoMono',
+      default: fontFamilies.regular,
+      medium: fontFamilies.medium,
+      semibold: fontFamilies.semibold,
+      bold: fontFamilies.bold,
+      extrabold: fontFamilies.extrabold,
+      mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     },
 
     // Font Sizes (consistent scale)
@@ -79,7 +139,7 @@ export const designTokens = {
       semibold: '600',
       bold: '700',
       extrabold: '800',
-    },
+    } as const,
 
     // Line Heights
     lineHeight: {
@@ -91,89 +151,45 @@ export const designTokens = {
 
     // Predefined Text Styles
     styles: {
-      // Page Titles
-      h1: {
-        fontSize: 32,
-        fontWeight: '800',
-        lineHeight: 1.2,
-      },
-      // Section Headers
-      h2: {
-        fontSize: 28,
-        fontWeight: '700',
-        lineHeight: 1.2,
-      },
-      // Card Titles
-      h3: {
-        fontSize: 24,
-        fontWeight: '700',
-        lineHeight: 1.3,
-      },
-      // Subsection Headers
-      h4: {
-        fontSize: 20,
-        fontWeight: '600',
-        lineHeight: 1.3,
-      },
-      // Large body text
-      h5: {
-        fontSize: 18,
-        fontWeight: '600',
-        lineHeight: 1.4,
-      },
-      // Regular body text
-      body: {
-        fontSize: 16,
-        fontWeight: '400',
-        lineHeight: 1.5,
-      },
-      // Smaller body text
-      bodySmall: {
-        fontSize: 14,
-        fontWeight: '400',
-        lineHeight: 1.5,
-      },
-      // Caption/Meta text
-      caption: {
-        fontSize: 12,
-        fontWeight: '500',
-        lineHeight: 1.4,
-      },
-      // Small labels
-      label: {
-        fontSize: 11,
-        fontWeight: '600',
-        lineHeight: 1.3,
-      },
+      h1: { fontSize: 32, fontWeight: '800', lineHeight: 1.2 },
+      h2: { fontSize: 28, fontWeight: '700', lineHeight: 1.2 },
+      h3: { fontSize: 24, fontWeight: '700', lineHeight: 1.3 },
+      h4: { fontSize: 20, fontWeight: '600', lineHeight: 1.3 },
+      h5: { fontSize: 18, fontWeight: '600', lineHeight: 1.4 },
+      body: { fontSize: 16, fontWeight: '400', lineHeight: 1.5 },
+      bodySmall: { fontSize: 14, fontWeight: '400', lineHeight: 1.5 },
+      caption: { fontSize: 12, fontWeight: '500', lineHeight: 1.4 },
+      label: { fontSize: 11, fontWeight: '600', lineHeight: 1.3 },
     },
   },
 
   // ========== SPACING ==========
   spacing: {
     // 8px base unit grid
-    xs: 4,      // 0.5 * base
-    sm: 8,      // 1 * base
-    md: 12,     // 1.5 * base
-    lg: 16,     // 2 * base
-    xl: 20,     // 2.5 * base
-    '2xl': 24,  // 3 * base
-    '3xl': 32,  // 4 * base
-    '4xl': 40,  // 5 * base
-    '5xl': 48,  // 6 * base
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 20,
+    '2xl': 24,
+    '3xl': 32,
+    '4xl': 40,
+    '5xl': 48,
   },
 
   // ========== BORDER RADIUS ==========
   radius: {
     none: 0,
-    sm: 4,      // Slight rounding
-    md: 8,      // Default components
-    lg: 12,     // Cards, large elements
-    xl: 16,     // Modal corners
-    '2xl': 20,  // Bottom sheets
-    full: 9999, // Fully rounded (circles)
+    sm: 4,
+    md: 8,
+    lg: 12,
+    xl: 16,
+    '2xl': 20,
+    full: 9999,
   },
 
   // ========== SHADOWS & ELEVATION ==========
+  // Flat scale: no shadow opacity above 0.08
   shadows: {
     none: {
       shadowColor: 'transparent',
@@ -185,50 +201,49 @@ export const designTokens = {
     sm: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.04,
       shadowRadius: 2,
       elevation: 1,
     },
     base: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.12,
+      shadowOpacity: 0.06,
       shadowRadius: 4,
       elevation: 2,
     },
     md: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.15,
+      shadowOpacity: 0.08,
       shadowRadius: 8,
-      elevation: 4,
+      elevation: 3,
     },
     lg: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
+      shadowOpacity: 0.08,
       shadowRadius: 16,
-      elevation: 6,
+      elevation: 4,
     },
     xl: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 16 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.08,
+      shadowRadius: 20,
+      elevation: 5,
     },
     '2xl': {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 20 },
-      shadowOpacity: 0.15,
-      shadowRadius: 32,
-      elevation: 10,
+      shadowOffset: { width: 0, height: 16 },
+      shadowOpacity: 0.08,
+      shadowRadius: 24,
+      elevation: 6,
     },
   },
 
   // ========== SIZES ==========
   size: {
-    // Icon sizes
     icon: {
       xs: 12,
       sm: 16,
@@ -237,15 +252,11 @@ export const designTokens = {
       lg: 32,
       xl: 48,
     },
-
-    // Touch target sizes (min 48x48)
     touch: {
       sm: 40,
       base: 48,
       lg: 56,
     },
-
-    // Image sizes
     image: {
       avatar: 32,
       avatarLarge: 48,
@@ -258,12 +269,11 @@ export const designTokens = {
   // ========== ANIMATION/TRANSITIONS ==========
   animation: {
     duration: {
-      fast: 150,      // Quick interactions
-      base: 250,      // Standard animations
-      slow: 350,      // Smooth transitions
-      slower: 500,    // Deliberate animations
+      fast: 150,
+      base: 250,
+      slow: 350,
+      slower: 500,
     },
-
     easing: {
       linear: 'linear',
       easeIn: 'ease-in',
@@ -285,23 +295,14 @@ export const designTokens = {
 
   // ========== COMMON PATTERNS ==========
   common: {
-    // Button heights by size
     buttonHeight: {
       small: 40,
       medium: 48,
       large: 56,
     },
-
-    // Search bar height
     searchBarHeight: 44,
-
-    // Tab bar height
     tabBarHeight: Platform.OS === 'ios' ? 85 : 60,
-
-    // Header height
     headerHeight: 56,
-
-    // Safe area padding (bottom sheet, modals)
     safeAreaPadding: Platform.OS === 'ios' ? 40 : 20,
   },
 };

@@ -4,7 +4,6 @@ import {
   Text, 
   StyleSheet, 
   ScrollView, 
-  TouchableOpacity,
   Alert,
   Platform,
   Modal,
@@ -24,6 +23,10 @@ import {
   Leaf,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { useToast } from '@/hooks/useToast';
+import designTokens from '@/constants/design-tokens';
 import { useListingsStore } from '@/store/listings-store';
 import { useReviewsStore } from '@/store/reviews-store';
 import { useAuthStore } from '@/store/auth-store';
@@ -37,13 +40,31 @@ import colors from '@/constants/colors';
 
 export default function ListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getListingById, updateListingQuantity } = useListingsStore();
+  const { getListingById, updateListingQuantity, listings, fetchListings, isLoading: listingsLoading } = useListingsStore();
+  const toast = useToast();
   const { fetchSellerReviews } = useReviewsStore();
   const { user } = useAuthStore();
   const { isFollowing, followSeller, unfollowSeller, isLoading: followLoading } = useFollowsStore();
   const { placeOrder, isLoading: orderLoading } = useOrdersStore();
   
   const [listing, setListing] = useState(getListingById(id));
+  const [loadAttempted, setLoadAttempted] = useState(false);
+
+  useEffect(() => {
+    if (listing) return;
+    const found = getListingById(id);
+    if (found) {
+      setListing(found);
+      return;
+    }
+    fetchListings().finally(() => setLoadAttempted(true));
+  }, [id]);
+
+  useEffect(() => {
+    if (listing) return;
+    const found = getListingById(id);
+    if (found) setListing(found);
+  }, [listings]);
   const [sellerReviews, setSellerReviews] = useState<any[]>([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -84,7 +105,7 @@ export default function ListingDetailScreen() {
     try {
       const { Share } = require('react-native');
       await Share.share({
-        message: `Check out ${listing?.dishName} on HomeCook! 🍳 Only ₹${listing?.price} - homemade with love.`,
+        message: `Check out ${listing?.dishName} on 2Spoons More! 🍳 Only ₹${listing?.price} - homemade with love.`,
         title: listing?.dishName,
       });
     } catch (error) {
@@ -114,7 +135,7 @@ export default function ListingDetailScreen() {
         router.push(`/profile/${listing.sellerId}` as never);
       } catch (e) {
         console.error('Navigation error:', e);
-        Alert.alert('Error', 'Could not open seller profile');
+        toast.show('Could not open seller profile', 'error');
       }
     }
   };
@@ -133,12 +154,12 @@ export default function ListingDetailScreen() {
     }
     
     if (isListingExpired()) {
-      Alert.alert('Expired', 'This listing is no longer available');
+      toast.show('This listing is no longer available', 'error');
       return;
     }
-    
+
     if (listing && listing.remainingQuantity <= 0) {
-      Alert.alert('Sold Out', 'This item is sold out');
+      toast.show('This item is sold out', 'error');
       return;
     }
     
@@ -150,7 +171,7 @@ export default function ListingDetailScreen() {
     
     // Check if requested quantity is available
     if (quantity > listing.remainingQuantity) {
-      Alert.alert('Not enough available', `Only ${listing.remainingQuantity} portions available`);
+      toast.show(`Only ${listing.remainingQuantity} portions available`, 'error');
       return;
     }
     
@@ -180,17 +201,10 @@ export default function ListingDetailScreen() {
       setListing(getListingById(id));
       
       setOrderModalVisible(false);
-      
-      Alert.alert(
-        'Order Placed Successfully',
-        'Your order has been sent to the seller',
-        [
-          { text: 'View Order', onPress: () => router.push(`/order/${newOrder.id}` as any) },
-          { text: 'OK' }
-        ]
-      );
+      toast.show('Order placed! The seller has been notified.', 'success');
+      router.push(`/order/${newOrder.id}` as any);
     } catch (error) {
-      Alert.alert('Error', 'Failed to place order. Please try again.');
+      toast.show('Failed to place order. Please try again.', 'error');
     }
   };
   
@@ -198,7 +212,7 @@ export default function ListingDetailScreen() {
     if (listing && quantity < listing.remainingQuantity) {
       setQuantity(prev => prev + 1);
     } else {
-      Alert.alert('Maximum Reached', `Only ${listing?.remainingQuantity} portions available`);
+      toast.show(`Only ${listing?.remainingQuantity} portions available`, 'error');
     }
   };
   
@@ -238,6 +252,19 @@ export default function ListingDetailScreen() {
   };
   
   if (!listing) {
+    if (!loadAttempted || listingsLoading) {
+      return (
+        <ScrollView style={styles.container} contentContainerStyle={styles.skeletonContent}>
+          <SkeletonLoader height={240} borderRadius={0} />
+          <View style={styles.skeletonBody}>
+            <SkeletonLoader width="70%" height={24} style={styles.skeletonGap} />
+            <SkeletonLoader width="45%" height={16} style={styles.skeletonGap} />
+            <SkeletonLoader height={88} borderRadius={designTokens.radius.lg} style={styles.skeletonGap} />
+            <SkeletonLoader height={120} borderRadius={designTokens.radius.lg} />
+          </View>
+        </ScrollView>
+      );
+    }
     return (
       <View style={styles.container}>
         <Text style={styles.errorText}>Listing not found</Text>
@@ -358,7 +385,7 @@ export default function ListingDetailScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Seller</Text>
         
-        <TouchableOpacity style={styles.sellerContainer} onPress={handleViewProfile}>
+        <PressableScale style={styles.sellerContainer} onPress={handleViewProfile}>
           <Image
             source={{ uri: listing.sellerImage }}
             style={styles.sellerImage}
@@ -389,7 +416,7 @@ export default function ListingDetailScreen() {
               size="small"
             />
           )}
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       
       {sellerReviews.length > 0 && (
@@ -420,21 +447,21 @@ export default function ListingDetailScreen() {
           ))}
           
           {sellerReviews.length > 2 && (
-            <TouchableOpacity 
+            <PressableScale 
               style={styles.viewAllButton}
               onPress={handleViewProfile}
             >
               <Text style={styles.viewAllText}>
                 View all {sellerReviews.length} reviews
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           )}
         </View>
       )}
       
       <View style={styles.actionContainer}>
         <View style={styles.actionButtons}>
-          <TouchableOpacity 
+          <PressableScale 
             style={styles.iconButton}
             onPress={handleFavoriteToggle}
           >
@@ -443,14 +470,14 @@ export default function ListingDetailScreen() {
               color={isFavorite ? colors.primary : colors.text}
               fill={isFavorite ? colors.primary : 'transparent'}
             />
-          </TouchableOpacity>
+          </PressableScale>
           
-          <TouchableOpacity 
+          <PressableScale 
             style={styles.iconButton}
             onPress={handleShare}
           >
             <Share2 size={24} color={colors.text} />
-          </TouchableOpacity>
+          </PressableScale>
         </View>
         
         {!isOwnListing ? (
@@ -484,21 +511,21 @@ export default function ListingDetailScreen() {
             <View style={styles.modalSection}>
               <Text style={styles.modalSectionTitle}>Quantity</Text>
               <View style={styles.quantitySelector}>
-                <TouchableOpacity 
+                <PressableScale 
                   style={styles.quantityButton}
                   onPress={decrementQuantity}
                 >
                   <Minus size={20} color={colors.text} />
-                </TouchableOpacity>
+                </PressableScale>
                 
                 <Text style={styles.quantityText}>{quantity}</Text>
                 
-                <TouchableOpacity 
+                <PressableScale 
                   style={styles.quantityButton}
                   onPress={incrementQuantity}
                 >
                   <Plus size={20} color={colors.text} />
-                </TouchableOpacity>
+                </PressableScale>
               </View>
               <Text style={styles.availabilityNote}>
                 {listing.remainingQuantity} portions available
@@ -508,7 +535,7 @@ export default function ListingDetailScreen() {
             <View style={styles.modalSection}>
               <Text style={styles.modalSectionTitle}>Delivery Method</Text>
               <View style={styles.optionsContainer}>
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.optionButton,
                     deliveryMethod === 'pickup' && styles.selectedOption,
@@ -521,9 +548,9 @@ export default function ListingDetailScreen() {
                   ]}>
                     Self Pickup
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
                 
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.optionButton,
                     deliveryMethod === 'delivery' && styles.selectedOption,
@@ -536,14 +563,14 @@ export default function ListingDetailScreen() {
                   ]}>
                     Delivery
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               </View>
             </View>
             
             <View style={styles.modalSection}>
               <Text style={styles.modalSectionTitle}>Payment Method</Text>
               <View style={styles.optionsContainer}>
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.optionButton,
                     paymentMethod === 'cash' && styles.selectedOption,
@@ -556,9 +583,9 @@ export default function ListingDetailScreen() {
                   ]}>
                     Cash
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
                 
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.optionButton,
                     paymentMethod === 'upi' && styles.selectedOption,
@@ -571,9 +598,9 @@ export default function ListingDetailScreen() {
                   ]}>
                     UPI
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
                 
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.optionButton,
                     paymentMethod === 'online' && styles.selectedOption,
@@ -586,7 +613,7 @@ export default function ListingDetailScreen() {
                   ]}>
                     Online
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               </View>
             </View>
             
@@ -637,6 +664,15 @@ export default function ListingDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  skeletonContent: {
+    paddingBottom: designTokens.spacing['2xl'],
+  },
+  skeletonBody: {
+    padding: designTokens.spacing.lg,
+  },
+  skeletonGap: {
+    marginBottom: designTokens.spacing.md,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -655,7 +691,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 250,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: designTokens.colors.overlayHeavy,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -903,7 +939,7 @@ const styles = StyleSheet.create({
   // Modal styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: designTokens.colors.overlayModal,
     justifyContent: 'flex-end',
   },
   modalContent: {
