@@ -6,6 +6,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { useCartBarInset } from '@/hooks/useCartBarInset';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
@@ -20,6 +21,7 @@ import { Order } from '@/types';
 
 export default function OrdersScreen() {
   const { user } = useAuthStore();
+  const cartInset = useCartBarInset();
   const { 
     orders, 
     getBuyerOrders, 
@@ -138,7 +140,7 @@ export default function OrdersScreen() {
             <OrderCard order={item} onPress={handleOrderPress} />
           )}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: 32 + cartInset }]}
           extraData={displayOrders}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

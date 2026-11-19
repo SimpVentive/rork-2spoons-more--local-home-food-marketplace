@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
+import { useCartBarInset } from '@/hooks/useCartBarInset';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Search, SlidersHorizontal, X, Leaf, Flame, Clock, Star, Route } from 'lucide-react-native';
@@ -48,6 +49,7 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const userLocation = user?.location ?? null;
+  const cartInset = useCartBarInset();
   const { listings, filteredListings, searchListings, fetchListings, isLoading } = useListingsStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -319,7 +321,7 @@ export default function SearchScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.gridContent,
-          { paddingBottom: insets.bottom + 40 }
+          { paddingBottom: insets.bottom + 40 + cartInset }
         ]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={renderListHeader}

@@ -9,6 +9,7 @@ import {
   Modal,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { useCartBarInset } from '@/hooks/useCartBarInset';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import {
@@ -50,6 +51,7 @@ interface MenuItem {
 export default function AccountScreen() {
   const router = useRouter();
   const { user, userPreference, logout } = useAuthStore();
+  const cartInset = useCartBarInset();
   const isSeller = userPreference?.type === 'seller';
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('month');
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -279,7 +281,7 @@ export default function AccountScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 32 + cartInset }} showsVerticalScrollIndicator={false}>
       {/* Profile Header */}
       <View style={styles.profileHeader}>
         <Image

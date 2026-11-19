@@ -6,6 +6,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { useCartBarInset } from '@/hooks/useCartBarInset';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -23,6 +24,7 @@ import { User, FoodListing } from '@/types';
 
 export default function FavouritesScreen() {
   const { user } = useAuthStore();
+  const cartInset = useCartBarInset();
   const { getFollowedSellers } = useFollowsStore();
   const { listings, fetchListings } = useListingsStore();
   const favourites = useFavouritesStore((state) => state.favourites);
@@ -218,7 +220,7 @@ export default function FavouritesScreen() {
           </View>
         ) : null
       }
-      contentContainerStyle={styles.listContent}
+      contentContainerStyle={[styles.listContent, { paddingBottom: 32 + cartInset }]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }

@@ -16,6 +16,7 @@ import { useListingsStore } from '@/store/listings-store';
 import { useNotificationsStore } from '@/store/notifications-store';
 import { SkeletonGrid, SkeletonLoader } from '@/components/SkeletonLoader';
 import FoodCard from '@/components/FoodCard';
+import { useCartBarInset } from '@/hooks/useCartBarInset';
 import EmptyState from '@/components/EmptyState';
 import { fetchTopChefs } from '@/lib/supabase';
 import { calculateDistance } from '@/utils/helpers';
@@ -79,6 +80,7 @@ export default function HomeScreen() {
   const { fetchNotifications, subscribeToNotifications, getUnreadCount } = useNotificationsStore();
   const unreadCount = user?.id ? getUnreadCount(user.id) : 0;
   const userLocation = user?.location ?? null;
+  const cartInset = useCartBarInset();
 
   const [refreshing, setRefreshing] = useState(false);
   const [topChefs, setTopChefs] = useState<User[]>([]);
@@ -244,7 +246,7 @@ export default function HomeScreen() {
     return (
       <ScrollView
         style={styles.container}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: designTokens.spacing['4xl'] + cartInset }]}
         stickyHeaderIndices={[0]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         showsVerticalScrollIndicator={false}
@@ -296,7 +298,7 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: designTokens.spacing['4xl'] + cartInset }]}
         stickyHeaderIndices={[0]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       showsVerticalScrollIndicator={false}
