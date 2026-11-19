@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Text } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/auth-store';
@@ -53,13 +54,13 @@ export default function AppIndex() {
       backgroundColor: colors.background,
     }}>
       <ActivityIndicator size="large" color={colors.primary} />
-      <Text style={{ 
+      <AppText style={{ 
         marginTop: 16, 
         color: colors.textLight,
         fontSize: 16 
       }}>
         Loading...
-      </Text>
+      </AppText>
     </View>
   );
 }

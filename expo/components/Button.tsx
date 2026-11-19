@@ -1,7 +1,6 @@
 import React, { forwardRef } from 'react';
 import {
   TouchableOpacity,
-  Text,
   ActivityIndicator,
   ViewStyle,
   TextStyle,
@@ -10,6 +9,7 @@ import {
   View,
   Pressable,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -172,7 +172,7 @@ const Button = forwardRef<any, ButtonProps>(({
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           {icon && <View style={{ marginRight: spacing.sm }}>{icon}</View>}
-          <Text style={[getTextStyle(), textStyle]}>{title}</Text>
+          <AppText style={[getTextStyle(), textStyle]}>{title}</AppText>
         </View>
       )}
     </ButtonComponent>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { MapPin } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -123,7 +124,7 @@ const OptimizedMapView: React.FC<OptimizedMapViewProps> = ({
       <View style={[styles.container, style]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading map...</Text>
+          <AppText style={styles.loadingText}>Loading map...</AppText>
         </View>
       </View>
     );
@@ -134,13 +135,13 @@ const OptimizedMapView: React.FC<OptimizedMapViewProps> = ({
     return (
       <View style={[styles.container, styles.fallbackContainer, style]}>
         <MapPin size={48} color={colors.textLight} />
-        <Text style={styles.fallbackTitle}>Map Unavailable</Text>
-        <Text style={styles.fallbackSubtitle}>
+        <AppText style={styles.fallbackTitle}>Map Unavailable</AppText>
+        <AppText style={styles.fallbackSubtitle}>
           {error || 'Interactive map not available on this platform'}
-        </Text>
-        <Text style={styles.fallbackInfo}>
+        </AppText>
+        <AppText style={styles.fallbackInfo}>
           Showing {points.length} locations
-        </Text>
+        </AppText>
       </View>
     );
   }
@@ -150,14 +151,14 @@ const OptimizedMapView: React.FC<OptimizedMapViewProps> = ({
     return (
       <View style={[styles.container, styles.fallbackContainer, style]}>
         <MapPin size={48} color={colors.textLight} />
-        <Text style={styles.fallbackTitle}>Interactive Map</Text>
-        <Text style={styles.fallbackSubtitle}>
+        <AppText style={styles.fallbackTitle}>Interactive Map</AppText>
+        <AppText style={styles.fallbackSubtitle}>
           Map view optimized for mobile devices
-        </Text>
-        <Text style={styles.fallbackInfo}>
+        </AppText>
+        <AppText style={styles.fallbackInfo}>
           Showing {points.length} locations
           {routePoints.length > 0 && ` • ${routePoints.length} route points`}
-        </Text>
+        </AppText>
       </View>
     );
   }
@@ -220,9 +221,9 @@ const OptimizedMapView: React.FC<OptimizedMapViewProps> = ({
               index === 0 && styles.startMarker,
               index === routePoints.length - 1 && styles.endMarker,
             ]}>
-              <Text style={styles.routeMarkerText}>
+              <AppText style={styles.routeMarkerText}>
                 {index === 0 ? '🏠' : index === routePoints.length - 1 ? '🏢' : index + 1}
-              </Text>
+              </AppText>
             </View>
           </Marker>
         ))}

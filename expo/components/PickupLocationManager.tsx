@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { MapPin, Clock, Plus, Edit3, Trash2, CheckCircle, MapIcon } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
@@ -79,10 +79,10 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>📍 Pickup Locations</Text>
-        <Text style={[styles.subtitle, { color: colors.textLight }]}>
+        <AppText style={[styles.title, { color: colors.text }]}>📍 Pickup Locations</AppText>
+        <AppText style={[styles.subtitle, { color: colors.textLight }]}>
           Add multiple pickup points for your listing
-        </Text>
+        </AppText>
       </View>
 
       {/* Locations List */}
@@ -105,43 +105,43 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
               {primaryLocationId === location.id && (
                 <View style={styles.primaryBadge}>
                   <CheckCircle size={14} color={designTokens.colors.white} />
-                  <Text style={styles.primaryBadgeText}>Primary</Text>
+                  <AppText style={styles.primaryBadgeText}>Primary</AppText>
                 </View>
               )}
 
               {/* Location Type & Name */}
               <View style={styles.locationHeader}>
-                <Text style={[styles.locationType, { color: getTypeColor(location.type) }]}>
+                <AppText style={[styles.locationType, { color: getTypeColor(location.type) }]}>
                   {getTypeLabel(location.type)}
-                </Text>
-                <Text style={[styles.locationName, { color: colors.text }]}>{location.name}</Text>
+                </AppText>
+                <AppText style={[styles.locationName, { color: colors.text }]}>{location.name}</AppText>
               </View>
 
               {/* Address */}
               <View style={styles.infoRow}>
                 <MapPin size={16} color={colors.textLight} />
-                <Text style={[styles.infoText, { color: colors.text }]}>
+                <AppText style={[styles.infoText, { color: colors.text }]}>
                   {location.address.fullAddress}
-                </Text>
+                </AppText>
               </View>
 
               {/* Time Window */}
               <View style={styles.infoRow}>
                 <Clock size={16} color={colors.textLight} />
-                <Text style={[styles.infoText, { color: colors.text }]}>
+                <AppText style={[styles.infoText, { color: colors.text }]}>
                   {location.pickupTimeStart} - {location.pickupTimeEnd}
-                </Text>
+                </AppText>
               </View>
 
               {/* Instructions (if any) */}
               {location.instructions && (
                 <View style={styles.instructionsBox}>
-                  <Text style={[styles.instructionsLabel, { color: colors.textLight }]}>
+                  <AppText style={[styles.instructionsLabel, { color: colors.textLight }]}>
                     Instructions:
-                  </Text>
-                  <Text style={[styles.instructionsText, { color: colors.text }]}>
+                  </AppText>
+                  <AppText style={[styles.instructionsText, { color: colors.text }]}>
                     {location.instructions}
-                  </Text>
+                  </AppText>
                 </View>
               )}
 
@@ -154,7 +154,7 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
                     accessible={true}
                     accessibilityLabel={`Set ${location.name} as primary`}
                   >
-                    <Text style={styles.setAsPrimaryText}>Set as Primary</Text>
+                    <AppText style={styles.setAsPrimaryText}>Set as Primary</AppText>
                   </TouchableOpacity>
                 )}
 
@@ -165,9 +165,9 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
                   accessibilityLabel={`Edit ${location.name}`}
                 >
                   <Edit3 size={16} color={designTokens.colors.primary} />
-                  <Text style={[styles.actionButtonText, { color: designTokens.colors.primary }]}>
+                  <AppText style={[styles.actionButtonText, { color: designTokens.colors.primary }]}>
                     Edit
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -177,9 +177,9 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
                   accessibilityLabel={`Delete ${location.name}`}
                 >
                   <Trash2 size={16} color={designTokens.colors.error} />
-                  <Text style={[styles.actionButtonText, { color: designTokens.colors.error }]}>
+                  <AppText style={[styles.actionButtonText, { color: designTokens.colors.error }]}>
                     Delete
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -188,12 +188,12 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
       ) : (
         <View style={[styles.emptyState, { backgroundColor: colors.background }]}>
           <MapIcon size={48} color={colors.textLight} />
-          <Text style={[styles.emptyStateText, { color: colors.text }]}>
+          <AppText style={[styles.emptyStateText, { color: colors.text }]}>
             No pickup locations added yet
-          </Text>
-          <Text style={[styles.emptyStateSubtext, { color: colors.textLight }]}>
+          </AppText>
+          <AppText style={[styles.emptyStateSubtext, { color: colors.textLight }]}>
             Add at least one location to enable orders
-          </Text>
+          </AppText>
         </View>
       )}
 
@@ -209,7 +209,7 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
         accessibilityRole="button"
       >
         <Plus size={20} color={designTokens.colors.white} />
-        <Text style={styles.addButtonText}>Add Pickup Location</Text>
+        <AppText style={styles.addButtonText}>Add Pickup Location</AppText>
       </TouchableOpacity>
 
       {/* Form Modal (will be implemented separately) */}
@@ -226,19 +226,19 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
           >
             <View style={[styles.formContainer, { backgroundColor: colors.background }]}>
               <View style={styles.formHeader}>
-                <Text style={[styles.formTitle, { color: colors.text }]}>
+                <AppText style={[styles.formTitle, { color: colors.text }]}>
                   {editingLocation ? 'Edit Pickup Location' : 'Add Pickup Location'}
-                </Text>
+                </AppText>
                 <TouchableOpacity onPress={() => setShowForm(false)}>
-                  <Text style={{ fontSize: 24, color: colors.text }}>×</Text>
+                  <AppText style={{ fontSize: 24, color: colors.text }}>×</AppText>
                 </TouchableOpacity>
               </View>
 
               {/* Form content will go here - using PickupLocationForm component */}
               <View style={styles.formPlaceholder}>
-                <Text style={[styles.placeholderText, { color: colors.textLight }]}>
+                <AppText style={[styles.placeholderText, { color: colors.textLight }]}>
                   Form component will be rendered here
-                </Text>
+                </AppText>
               </View>
             </View>
           </Pressable>

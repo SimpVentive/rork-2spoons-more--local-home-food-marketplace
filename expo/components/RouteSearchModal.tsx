@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Search, MapPin, X, Route, Clock } from 'lucide-react-native';
 import Input from '@/components/Input';
 import Button from '@/components/Button';
@@ -82,7 +82,7 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
           <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
             <View style={styles.modalContainer}>
               <View style={styles.header}>
-                <Text style={styles.title}>Search on My Route</Text>
+                <AppText style={styles.title}>Search on My Route</AppText>
                 <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
                   <X size={24} color={colors.text} />
                 </TouchableOpacity>
@@ -91,7 +91,7 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
               <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
                 {/* Route Type Selection */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Route Type</Text>
+                  <AppText style={styles.sectionTitle}>Route Type</AppText>
                   <View style={styles.routeTypeContainer}>
                     <TouchableOpacity
                       style={[
@@ -101,12 +101,12 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                       onPress={() => setRouteType('homeToOffice')}
                     >
                       <Route size={20} color={routeType === 'homeToOffice' ? colors.white : colors.primary} />
-                      <Text style={[
+                      <AppText style={[
                         styles.routeTypeText,
                         routeType === 'homeToOffice' && styles.activeRouteTypeText,
                       ]}>
                         Home to Office
-                      </Text>
+                      </AppText>
                     </TouchableOpacity>
                     
                     <TouchableOpacity
@@ -117,22 +117,22 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                       onPress={() => setRouteType('officeToHome')}
                     >
                       <Route size={20} color={routeType === 'officeToHome' ? colors.white : colors.primary} />
-                      <Text style={[
+                      <AppText style={[
                         styles.routeTypeText,
                         routeType === 'officeToHome' && styles.activeRouteTypeText,
                       ]}>
                         Office to Home
-                      </Text>
+                      </AppText>
                     </TouchableOpacity>
                   </View>
                 </View>
 
                 {/* Max Detour Selection */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Maximum Detour</Text>
-                  <Text style={styles.sectionSubtitle}>
+                  <AppText style={styles.sectionTitle}>Maximum Detour</AppText>
+                  <AppText style={styles.sectionSubtitle}>
                     How far are you willing to go off your route?
-                  </Text>
+                  </AppText>
                   <View style={styles.detourContainer}>
                     {detourOptions.map((option) => (
                       <TouchableOpacity
@@ -143,12 +143,12 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                         ]}
                         onPress={() => setMaxDetour(option.value)}
                       >
-                        <Text style={[
+                        <AppText style={[
                           styles.detourText,
                           maxDetour === option.value && styles.activeDetourText,
                         ]}>
                           {option.label}
-                        </Text>
+                        </AppText>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -156,7 +156,7 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
 
                 {/* Dish Search */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Specific Dish (Optional)</Text>
+                  <AppText style={styles.sectionTitle}>Specific Dish (Optional)</AppText>
                   <Input
                     value={dishName}
                     onChangeText={setDishName}
@@ -168,7 +168,7 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
 
                 {/* Food Type Selection */}
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Food Preference</Text>
+                  <AppText style={styles.sectionTitle}>Food Preference</AppText>
                   <View style={styles.foodTypeContainer}>
                     <TouchableOpacity
                       style={[
@@ -177,12 +177,12 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                       ]}
                       onPress={() => setFoodType('both')}
                     >
-                      <Text style={[
+                      <AppText style={[
                         styles.foodTypeText,
                         foodType === 'both' && styles.activeFoodTypeText,
                       ]}>
                         Both
-                      </Text>
+                      </AppText>
                     </TouchableOpacity>
                     
                     <TouchableOpacity
@@ -192,12 +192,12 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                       ]}
                       onPress={() => setFoodType('vegetarian')}
                     >
-                      <Text style={[
+                      <AppText style={[
                         styles.foodTypeText,
                         foodType === 'vegetarian' && styles.activeFoodTypeText,
                       ]}>
                         Vegetarian
-                      </Text>
+                      </AppText>
                     </TouchableOpacity>
                     
                     <TouchableOpacity
@@ -207,12 +207,12 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                       ]}
                       onPress={() => setFoodType('non-vegetarian')}
                     >
-                      <Text style={[
+                      <AppText style={[
                         styles.foodTypeText,
                         foodType === 'non-vegetarian' && styles.activeFoodTypeText,
                       ]}>
                         Non-Vegetarian
-                      </Text>
+                      </AppText>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -220,9 +220,9 @@ export const RouteSearchModal: React.FC<RouteSearchModalProps> = ({
                 {/* Info Box */}
                 <View style={styles.infoBox}>
                   <Clock size={16} color={colors.info} />
-                  <Text style={styles.infoText}>
+                  <AppText style={styles.infoText}>
                     We'll search for food available along your {routeType === 'homeToOffice' ? 'home to office' : 'office to home'} route within {maxDetour}m detour.
-                  </Text>
+                  </AppText>
                 </View>
               </ScrollView>
 

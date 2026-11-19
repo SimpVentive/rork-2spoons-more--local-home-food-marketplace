@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
   TouchableOpacity,
   Alert,
   Dimensions,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Stack } from 'expo-router';
 import { 
@@ -124,7 +124,7 @@ export default function AnalyticsScreen() {
         {data.map((item: any, index: number) => (
           <View key={index} style={styles.barContainer}>
             <View style={styles.barLabelContainer}>
-              <Text style={styles.barLabel}>{item.month}</Text>
+              <AppText style={styles.barLabel}>{item.month}</AppText>
             </View>
             <View style={styles.barWrapper}>
               <View 
@@ -136,9 +136,9 @@ export default function AnalyticsScreen() {
                   }
                 ]} 
               />
-              <Text style={styles.barValue}>
+              <AppText style={styles.barValue}>
                 {valueKey === 'amount' ? `₹${item[valueKey]}` : item[valueKey]}
-              </Text>
+              </AppText>
             </View>
           </View>
         ))}
@@ -164,12 +164,12 @@ export default function AnalyticsScreen() {
             ]}
             onPress={() => setTimeRange('week')}
           >
-            <Text style={[
+            <AppText style={[
               styles.timeRangeText,
               timeRange === 'week' && styles.activeTimeRangeText,
             ]}>
               Week
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -179,12 +179,12 @@ export default function AnalyticsScreen() {
             ]}
             onPress={() => setTimeRange('month')}
           >
-            <Text style={[
+            <AppText style={[
               styles.timeRangeText,
               timeRange === 'month' && styles.activeTimeRangeText,
             ]}>
               Month
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -194,12 +194,12 @@ export default function AnalyticsScreen() {
             ]}
             onPress={() => setTimeRange('year')}
           >
-            <Text style={[
+            <AppText style={[
               styles.timeRangeText,
               timeRange === 'year' && styles.activeTimeRangeText,
             ]}>
               Year
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
         
@@ -208,16 +208,16 @@ export default function AnalyticsScreen() {
             <View style={[styles.metricIconContainer, { backgroundColor: '#E3F2FD' }]}>
               <Wallet size={24} color="#1976D2" />
             </View>
-            <Text style={styles.metricValue}>₹{totalRevenue}</Text>
-            <Text style={styles.metricLabel}>Revenue</Text>
+            <AppText style={styles.metricValue}>₹{totalRevenue}</AppText>
+            <AppText style={styles.metricLabel}>Revenue</AppText>
           </View>
           
           <View style={styles.metricCard}>
             <View style={[styles.metricIconContainer, { backgroundColor: '#E8F5E9' }]}>
               <BarChart size={24} color="#43A047" />
             </View>
-            <Text style={styles.metricValue}>{completedOrders}</Text>
-            <Text style={styles.metricLabel}>Orders</Text>
+            <AppText style={styles.metricValue}>{completedOrders}</AppText>
+            <AppText style={styles.metricLabel}>Orders</AppText>
           </View>
         </View>
 
@@ -226,22 +226,22 @@ export default function AnalyticsScreen() {
             <View style={[styles.metricIconContainer, { backgroundColor: '#FFF3E0' }]}>
               <Star size={24} color="#FF9800" />
             </View>
-            <Text style={styles.metricValue}>{averageRating.toFixed(1)}</Text>
-            <Text style={styles.metricLabel}>Rating</Text>
+            <AppText style={styles.metricValue}>{averageRating.toFixed(1)}</AppText>
+            <AppText style={styles.metricLabel}>Rating</AppText>
           </View>
           
           <View style={styles.metricCard}>
             <View style={[styles.metricIconContainer, { backgroundColor: '#F3E5F5' }]}>
               <Users size={24} color="#9C27B0" />
             </View>
-            <Text style={styles.metricValue}>{followerCount}</Text>
-            <Text style={styles.metricLabel}>Followers</Text>
+            <AppText style={styles.metricValue}>{followerCount}</AppText>
+            <AppText style={styles.metricLabel}>Followers</AppText>
           </View>
         </View>
         
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Revenue</Text>
+            <AppText style={styles.sectionTitle}>Revenue</AppText>
             <TrendingUp size={20} color={colors.primary} />
           </View>
           
@@ -254,7 +254,7 @@ export default function AnalyticsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Orders</Text>
+            <AppText style={styles.sectionTitle}>Orders</AppText>
             <BarChart size={20} color={colors.primary} />
           </View>
 
@@ -267,15 +267,15 @@ export default function AnalyticsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Popular Dishes</Text>
+            <AppText style={styles.sectionTitle}>Popular Dishes</AppText>
             <PieChart size={20} color={colors.primary} />
           </View>
 
           {popularDishes.map((dish, index) => (
             <View key={index} style={styles.popularDishItem}>
-              <Text style={styles.popularDishName}>{dish.name}</Text>
+              <AppText style={styles.popularDishName}>{dish.name}</AppText>
               <View style={styles.popularDishCount}>
-                <Text style={styles.popularDishCountText}>{dish.count} orders</Text>
+                <AppText style={styles.popularDishCountText}>{dish.count} orders</AppText>
               </View>
             </View>
           ))}
@@ -285,7 +285,7 @@ export default function AnalyticsScreen() {
           style={styles.viewMoreButton}
           onPress={() => Alert.alert('Coming Soon', 'Detailed analytics will be available in a future update.')}
         >
-          <Text style={styles.viewMoreText}>View Detailed Analytics</Text>
+          <AppText style={styles.viewMoreText}>View Detailed Analytics</AppText>
           <ChevronRight size={20} color={colors.primary} />
         </TouchableOpacity>
       </ScrollView>

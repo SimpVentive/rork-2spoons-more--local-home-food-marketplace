@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -193,9 +193,9 @@ export default function ProfileScreen() {
         <View style={[styles.subscriptionContainer, styles.verificationApproved]}>
           <View style={styles.verificationBadge}>
             <Shield size={16} color={colors.success} />
-            <Text style={styles.verificationBadgeText}>✅ Verified</Text>
+            <AppText style={styles.verificationBadgeText}>✅ Verified</AppText>
           </View>
-          <Text style={styles.verificationText}>Your FSSAI certificate has been approved</Text>
+          <AppText style={styles.verificationText}>Your FSSAI certificate has been approved</AppText>
         </View>
       );
     } else if (user.fssaiStatus === 'rejected') {
@@ -203,14 +203,14 @@ export default function ProfileScreen() {
         <View style={[styles.subscriptionContainer, styles.verificationRejected]}>
           <View style={styles.verificationBadge}>
             <AlertTriangle size={16} color={colors.error} />
-            <Text style={styles.verificationBadgeText}>❌ Rejected</Text>
+            <AppText style={styles.verificationBadgeText}>❌ Rejected</AppText>
           </View>
-          <Text style={styles.verificationText}>Your FSSAI certificate was rejected. Complete your profile to re-upload.</Text>
+          <AppText style={styles.verificationText}>Your FSSAI certificate was rejected. Complete your profile to re-upload.</AppText>
           <TouchableOpacity
             style={styles.verifyButton}
             onPress={handleEditProfile}
           >
-            <Text style={styles.verifyButtonText}>Re-upload Certificate</Text>
+            <AppText style={styles.verifyButtonText}>Re-upload Certificate</AppText>
           </TouchableOpacity>
         </View>
       );
@@ -219,9 +219,9 @@ export default function ProfileScreen() {
         <View style={[styles.subscriptionContainer, styles.verificationPending]}>
           <View style={styles.verificationBadge}>
             <Clock size={16} color={colors.warning} />
-            <Text style={styles.verificationBadgeText}>⏳ Pending Review</Text>
+            <AppText style={styles.verificationBadgeText}>⏳ Pending Review</AppText>
           </View>
-          <Text style={styles.verificationText}>Admin is reviewing your FSSAI certificate. You'll be notified once it's approved.</Text>
+          <AppText style={styles.verificationText}>Admin is reviewing your FSSAI certificate. You'll be notified once it's approved.</AppText>
         </View>
       );
     }
@@ -236,21 +236,21 @@ export default function ProfileScreen() {
       return (
         <View style={styles.subscriptionContainer}>
           <View style={styles.subscriptionBadge}>
-            <Text style={styles.subscriptionBadgeText}>
+            <AppText style={styles.subscriptionBadgeText}>
               {user.subscriptionPlan.charAt(0).toUpperCase() + user.subscriptionPlan.slice(1)} Plan
-            </Text>
+            </AppText>
           </View>
-          <Text style={styles.subscriptionText}>
+          <AppText style={styles.subscriptionText}>
             {eligibility.message}
-          </Text>
+          </AppText>
         </View>
       );
     } else if (user.freePostsRemaining && user.freePostsRemaining > 0) {
       return (
         <View style={styles.subscriptionContainer}>
-          <Text style={styles.subscriptionText}>
+          <AppText style={styles.subscriptionText}>
             {eligibility.message}
-          </Text>
+          </AppText>
         </View>
       );
     } else if (user.firstPostDate) {
@@ -263,22 +263,22 @@ export default function ProfileScreen() {
       if (now < trialEndDate) {
         return (
           <View style={styles.subscriptionContainer}>
-            <Text style={styles.subscriptionText}>
+            <AppText style={styles.subscriptionText}>
               {eligibility.message}
-            </Text>
+            </AppText>
           </View>
         );
       } else {
         return (
           <View style={styles.subscriptionContainer}>
-            <Text style={styles.subscriptionText}>
+            <AppText style={styles.subscriptionText}>
               Your free trial has ended. Subscribe to continue posting.
-            </Text>
+            </AppText>
             <TouchableOpacity 
               style={styles.subscribeButton}
               onPress={handleSubscribe}
             >
-              <Text style={styles.subscribeButtonText}>Subscribe Now</Text>
+              <AppText style={styles.subscribeButtonText}>Subscribe Now</AppText>
             </TouchableOpacity>
           </View>
         );
@@ -308,33 +308,33 @@ export default function ProfileScreen() {
           />
           
           <View style={styles.profileInfo}>
-            <Text style={styles.name}>{user.name}</Text>
+            <AppText style={styles.name}>{user.name}</AppText>
             
             <View style={styles.ratingContainer}>
               <Star size={16} color={colors.primary} fill={colors.primary} />
-              <Text style={styles.rating}>
+              <AppText style={styles.rating}>
                 {user.rating?.toFixed(1) || '0.0'} ({user.reviewCount || 0} reviews)
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.locationContainer}>
               <MapPin size={16} color={colors.textLight} />
-              <Text style={styles.locationText} numberOfLines={1}>
+              <AppText style={styles.locationText} numberOfLines={1}>
                 {user.address}
-              </Text>
+              </AppText>
             </View>
 
             {user.isAdmin && (
               <View style={styles.adminBadge}>
                 <Shield size={12} color="#FFFFFF" />
-                <Text style={styles.adminBadgeText}>Admin</Text>
+                <AppText style={styles.adminBadgeText}>Admin</AppText>
               </View>
             )}
 
             {user.isChef && (
               <View style={styles.chefBadge}>
                 <ChefHat size={12} color="#FFFFFF" />
-                <Text style={styles.chefBadgeText}>Chef</Text>
+                <AppText style={styles.chefBadgeText}>Chef</AppText>
               </View>
             )}
           </View>
@@ -348,9 +348,9 @@ export default function ProfileScreen() {
           )}
         </View>
         
-        <Text style={styles.bio} numberOfLines={3}>
+        <AppText style={styles.bio} numberOfLines={3}>
           {user.experience || "No bio provided yet"}
-        </Text>
+        </AppText>
 
         {user.isChef && getVerificationStatus()}
         {getSubscriptionStatus()}
@@ -358,16 +358,16 @@ export default function ProfileScreen() {
         <View style={styles.detailsContainer}>
           <View style={styles.detailItem}>
             <ChefHat size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               {user.cuisineTypes && user.cuisineTypes.length > 0 ? user.cuisineTypes.join(', ') : 'No cuisines specified'}
-            </Text>
+            </AppText>
           </View>
           
           <View style={styles.detailItem}>
             <CreditCard size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               {user.paymentMethods && user.paymentMethods.length > 0 ? user.paymentMethods.join(', ') : 'No payment methods specified'}
-            </Text>
+            </AppText>
           </View>
         </View>
         
@@ -377,7 +377,7 @@ export default function ProfileScreen() {
             onPress={handleEditProfile}
           >
             <Edit size={16} color={colors.white} />
-            <Text style={styles.editProfileText}>Edit Profile</Text>
+            <AppText style={styles.editProfileText}>Edit Profile</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -385,9 +385,9 @@ export default function ProfileScreen() {
             onPress={handleCreateListing}
           >
             <PlusCircle size={16} color={colors.white} />
-            <Text style={styles.createListingText}>
+            <AppText style={styles.createListingText}>
               {user.isChef ? 'Create Listing' : 'Become a Chef'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
 
@@ -396,9 +396,9 @@ export default function ProfileScreen() {
           onPress={handleSwitchRole}
         >
           <RefreshCw size={16} color={colors.white} />
-          <Text style={styles.switchRoleText}>
+          <AppText style={styles.switchRoleText}>
             Switch to {user.isChef ? 'Buyer' : 'Chef'} Mode
-          </Text>
+          </AppText>
         </TouchableOpacity>
 
         {user.isAdmin && (
@@ -407,7 +407,7 @@ export default function ProfileScreen() {
             onPress={handleAdminDashboard}
           >
             <Shield size={16} color={colors.white} />
-            <Text style={styles.adminDashboardText}>Admin Dashboard</Text>
+            <AppText style={styles.adminDashboardText}>Admin Dashboard</AppText>
           </TouchableOpacity>
         )}
       </View>
@@ -420,8 +420,8 @@ export default function ProfileScreen() {
           <View style={[styles.statIconContainer, { backgroundColor: '#E3F2FD' }]}>
             <ShoppingBag size={24} color="#1976D2" />
           </View>
-          <Text style={styles.statValue}>{buyerOrders.length + sellerOrders.length}</Text>
-          <Text style={styles.statLabel}>Orders</Text>
+          <AppText style={styles.statValue}>{buyerOrders.length + sellerOrders.length}</AppText>
+          <AppText style={styles.statLabel}>Orders</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -431,8 +431,8 @@ export default function ProfileScreen() {
           <View style={[styles.statIconContainer, { backgroundColor: '#F3E5F5' }]}>
             <Users size={24} color="#9C27B0" />
           </View>
-          <Text style={styles.statValue}>{followerCount}</Text>
-          <Text style={styles.statLabel}>Followers</Text>
+          <AppText style={styles.statValue}>{followerCount}</AppText>
+          <AppText style={styles.statLabel}>Followers</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -442,25 +442,25 @@ export default function ProfileScreen() {
           <View style={[styles.statIconContainer, { backgroundColor: '#E8F5E9' }]}>
             <BarChart3 size={24} color="#43A047" />
           </View>
-          <Text style={styles.statValue}>{userListings.length}</Text>
-          <Text style={styles.statLabel}>Listings</Text>
+          <AppText style={styles.statValue}>{userListings.length}</AppText>
+          <AppText style={styles.statLabel}>Listings</AppText>
         </TouchableOpacity>
       </View>
       
       {user.isChef && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Your Food Listings</Text>
+            <AppText style={styles.sectionTitle}>Your Food Listings</AppText>
             <TouchableOpacity onPress={handleViewAnalytics}>
-              <Text style={styles.viewAllText}>View Analytics</Text>
+              <AppText style={styles.viewAllText}>View Analytics</AppText>
             </TouchableOpacity>
           </View>
           
           {userListings.length === 0 ? (
             <View style={styles.emptyListingsContainer}>
-              <Text style={styles.emptyListingsText}>
+              <AppText style={styles.emptyListingsText}>
                 You haven't added any food listings yet
-              </Text>
+              </AppText>
               <Button
                 title="Add New Listing"
                 onPress={handleCreateListing}
@@ -488,10 +488,10 @@ export default function ProfileScreen() {
                     contentFit="cover"
                   />
                   <View style={styles.listingInfo}>
-                    <Text style={styles.listingName} numberOfLines={1}>
+                    <AppText style={styles.listingName} numberOfLines={1}>
                       {listing.dishName}
-                    </Text>
-                    <Text style={styles.listingPrice}>₹{listing.price}</Text>
+                    </AppText>
+                    <AppText style={styles.listingPrice}>₹{listing.price}</AppText>
                   </View>
                 </TouchableOpacity>
               ))}
@@ -500,7 +500,7 @@ export default function ProfileScreen() {
                 style={getAddListingCardStyle()}
                 onPress={handleCreateListing}
               >
-                <Text style={styles.addListingText}>+ Add New</Text>
+                <AppText style={styles.addListingText}>+ Add New</AppText>
               </TouchableOpacity>
             </ScrollView>
           )}
@@ -509,17 +509,17 @@ export default function ProfileScreen() {
       
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Orders</Text>
+          <AppText style={styles.sectionTitle}>Recent Orders</AppText>
           <TouchableOpacity onPress={() => router.push('/(tabs)/orders' as any)}>
-            <Text style={styles.viewAllText}>View All</Text>
+            <AppText style={styles.viewAllText}>View All</AppText>
           </TouchableOpacity>
         </View>
         
         {buyerOrders.length === 0 ? (
           <View style={styles.emptyOrdersContainer}>
-            <Text style={styles.emptyOrdersText}>
+            <AppText style={styles.emptyOrdersText}>
               You haven't placed any orders yet
-            </Text>
+            </AppText>
             <Button
               title="Browse Food"
               onPress={() => router.push('/(tabs)/home' as any)}
@@ -540,12 +540,12 @@ export default function ProfileScreen() {
                   contentFit="cover"
                 />
                 <View style={styles.orderInfo}>
-                  <Text style={styles.orderName} numberOfLines={1}>
+                  <AppText style={styles.orderName} numberOfLines={1}>
                     {order.listingSnapshot?.dishName}
-                  </Text>
-                  <Text style={styles.orderDetails}>
+                  </AppText>
+                  <AppText style={styles.orderDetails}>
                     {order.quantity} x ₹{order.listingSnapshot?.price} = ₹{order.totalPrice}
-                  </Text>
+                  </AppText>
                   <View style={[
                     styles.orderStatus,
                     { 
@@ -556,7 +556,7 @@ export default function ProfileScreen() {
                           : `${colors.primary}20` 
                     }
                   ]}>
-                    <Text style={[
+                    <AppText style={[
                       styles.orderStatusText,
                       { 
                         color: order.status === 'completed' 
@@ -567,7 +567,7 @@ export default function ProfileScreen() {
                       }
                     ]}>
                       {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                    </Text>
+                    </AppText>
                   </View>
                 </View>
               </TouchableOpacity>

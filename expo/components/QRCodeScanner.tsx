@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform, Alert, AppState, AppStateStatus } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Platform, Alert, AppState, AppStateStatus } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Scan } from 'lucide-react-native';
@@ -150,14 +151,14 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
           <TouchableOpacity style={styles.backButton} onPress={handleClose}>
             <ArrowLeft size={24} color={colors.white} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>QR Scanner</Text>
+          <AppText style={styles.headerText}>QR Scanner</AppText>
         </View>
         <View style={styles.centerContent}>
-          <Text style={styles.text}>Initializing camera...</Text>
+          <AppText style={styles.text}>Initializing camera...</AppText>
           {Platform.OS === 'android' && (
-            <Text style={styles.subText}>
+            <AppText style={styles.subText}>
               Please wait while we prepare the camera
-            </Text>
+            </AppText>
           )}
         </View>
       </View>
@@ -172,21 +173,21 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
           <TouchableOpacity style={styles.backButton} onPress={handleClose}>
             <ArrowLeft size={24} color={colors.white} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Camera Error</Text>
+          <AppText style={styles.headerText}>Camera Error</AppText>
         </View>
         
         <View style={styles.centerContent}>
-          <Text style={styles.text}>{error}</Text>
-          <Text style={styles.subText}>
+          <AppText style={styles.text}>{error}</AppText>
+          <AppText style={styles.subText}>
             {error.includes('permission') 
               ? "Camera access is required to scan QR codes"
               : "Please try again or restart the app"
             }
-          </Text>
+          </AppText>
           <TouchableOpacity style={styles.button} onPress={handleRetryPermission}>
-            <Text style={styles.buttonText}>
+            <AppText style={styles.buttonText}>
               {error.includes('permission') ? 'Grant Permission' : 'Try Again'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
       </View>
@@ -201,16 +202,16 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
           <TouchableOpacity style={styles.backButton} onPress={handleClose}>
             <ArrowLeft size={24} color={colors.white} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Camera Permission</Text>
+          <AppText style={styles.headerText}>Camera Permission</AppText>
         </View>
         
         <View style={styles.centerContent}>
-          <Text style={styles.text}>Camera access is required to scan QR codes</Text>
-          <Text style={styles.subText}>
+          <AppText style={styles.text}>Camera access is required to scan QR codes</AppText>
+          <AppText style={styles.subText}>
             The camera is used only to scan QR codes and is not stored or shared.
-          </Text>
+          </AppText>
           <TouchableOpacity style={styles.button} onPress={handleRetryPermission}>
-            <Text style={styles.buttonText}>Grant Camera Permission</Text>
+            <AppText style={styles.buttonText}>Grant Camera Permission</AppText>
           </TouchableOpacity>
         </View>
       </View>
@@ -237,7 +238,7 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
             <TouchableOpacity style={styles.backButton} onPress={handleClose}>
               <ArrowLeft size={24} color={colors.white} />
             </TouchableOpacity>
-            <Text style={styles.headerText}>Scan QR Code</Text>
+            <AppText style={styles.headerText}>Scan QR Code</AppText>
           </View>
           
           <View style={styles.scanArea}>
@@ -252,24 +253,24 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
             {/* Scanning indicator */}
             {!scanned && cameraReady && (
               <View style={styles.scanningIndicator}>
-                <Text style={styles.scanningText}>Looking for QR code...</Text>
+                <AppText style={styles.scanningText}>Looking for QR code...</AppText>
               </View>
             )}
             
             {!cameraReady && (
               <View style={styles.scanningIndicator}>
-                <Text style={styles.scanningText}>Preparing camera...</Text>
+                <AppText style={styles.scanningText}>Preparing camera...</AppText>
               </View>
             )}
           </View>
           
           <View style={styles.instructionsContainer}>
-            <Text style={styles.instructions}>
+            <AppText style={styles.instructions}>
               {scanned 
                 ? "QR code detected! Processing..." 
                 : "Position the QR code within the frame to scan"
               }
-            </Text>
+            </AppText>
             
             {scanned && (
               <TouchableOpacity 
@@ -277,22 +278,22 @@ const QRCodeScanner: React.FC<QRCodeScannerProps> = ({ onScan, onClose }) => {
                 onPress={handleScanAgain}
               >
                 <Scan size={20} color={colors.white} />
-                <Text style={styles.scanAgainText}>Scan Again</Text>
+                <AppText style={styles.scanAgainText}>Scan Again</AppText>
               </TouchableOpacity>
             )}
             
             {/* Debug info for development */}
             {__DEV__ && (
               <View style={styles.debugInfo}>
-                <Text style={styles.debugText}>
+                <AppText style={styles.debugText}>
                   Platform: {Platform.OS} | Ready: {cameraReady ? 'Yes' : 'No'} | Scanned: {scanned ? 'Yes' : 'No'}
-                </Text>
-                <Text style={styles.debugText}>
+                </AppText>
+                <AppText style={styles.debugText}>
                   Permission: {permission?.granted ? 'Granted' : 'Denied'} | Loading: {isLoading ? 'Yes' : 'No'}
-                </Text>
-                <Text style={styles.debugText}>
+                </AppText>
+                <AppText style={styles.debugText}>
                   Error: {error || 'None'}
-                </Text>
+                </AppText>
               </View>
             )}
           </View>

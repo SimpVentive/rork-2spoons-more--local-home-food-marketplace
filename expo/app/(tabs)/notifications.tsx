@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  FlatList, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
   RefreshControl,
   Alert,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { 
   Bell, 
@@ -148,9 +148,9 @@ export default function NotificationsScreen() {
       </View>
       
       <View style={styles.notificationContent}>
-        <Text style={styles.notificationTitle}>{item.title}</Text>
-        <Text style={styles.notificationMessage}>{item.message}</Text>
-        <Text style={styles.notificationTime}>{getTimeAgo(item.createdAt)}</Text>
+        <AppText style={styles.notificationTitle}>{item.title}</AppText>
+        <AppText style={styles.notificationMessage}>{item.message}</AppText>
+        <AppText style={styles.notificationTime}>{getTimeAgo(item.createdAt)}</AppText>
       </View>
       
       <ChevronRight size={20} color={colors.textLight} />
@@ -168,12 +168,12 @@ export default function NotificationsScreen() {
             ]}
             onPress={() => setActiveTab('all')}
           >
-            <Text style={[
+            <AppText style={[
               styles.tabText,
               activeTab === 'all' && styles.activeTabText,
             ]}>
               All
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -183,15 +183,15 @@ export default function NotificationsScreen() {
             ]}
             onPress={() => setActiveTab('unread')}
           >
-            <Text style={[
+            <AppText style={[
               styles.tabText,
               activeTab === 'unread' && styles.activeTabText,
             ]}>
               Unread
-            </Text>
+            </AppText>
             {unreadCount > 0 && (
               <View style={styles.unreadBadge}>
-                <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
+                <AppText style={styles.unreadBadgeText}>{unreadCount}</AppText>
               </View>
             )}
           </TouchableOpacity>
@@ -203,7 +203,7 @@ export default function NotificationsScreen() {
             onPress={() => user?.id && markAllAsRead(user.id)}
           >
             <Check size={16} color={colors.primary} />
-            <Text style={styles.markAllReadText}>Mark all as read</Text>
+            <AppText style={styles.markAllReadText}>Mark all as read</AppText>
           </TouchableOpacity>
         )}
       </View>

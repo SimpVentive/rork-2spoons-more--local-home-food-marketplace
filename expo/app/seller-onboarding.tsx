@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
   Linking,
   SafeAreaView,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { FileText, ExternalLink, ChefHat, Shield } from 'lucide-react-native';
@@ -39,41 +39,41 @@ export default function SellerOnboardingScreen() {
           <View style={styles.content}>
             <View style={styles.header}>
               <ChefHat size={40} color={colors.primary} />
-              <Text style={styles.title}>Become a Home Chef</Text>
+              <AppText style={styles.title}>Become a Home Chef</AppText>
             </View>
             
             <View style={styles.card}>
-              <Text style={styles.congratsText}>
+              <AppText style={styles.congratsText}>
                 Congratulations on embarking on a Journey to Share your food with the world!
-              </Text>
+              </AppText>
               
               <View style={styles.divider} />
               
-              <Text style={styles.infoText}>
+              <AppText style={styles.infoText}>
                 In order to register as a Home Cook on the platform, there is a statutory requirement that you would have to fulfil. Not to worry, our agents will walk you and ensure that you comply with it.
-              </Text>
+              </AppText>
               
-              <Text style={styles.infoText}>
+              <AppText style={styles.infoText}>
                 You will have to get a basic Food Safety & Standards Authority of India, license the cost of getting this license will be borne by 2Spoons More.
-              </Text>
+              </AppText>
               
               <View style={styles.requirementsContainer}>
-                <Text style={styles.requirementsTitle}>
+                <AppText style={styles.requirementsTitle}>
                   Kindly keep the following information ready to give our agents the same to apply and process your application:
-                </Text>
+                </AppText>
                 
                 <View style={styles.requirementItem}>
                   <Shield size={20} color={colors.primary} />
-                  <Text style={styles.requirementText}>
+                  <AppText style={styles.requirementText}>
                     Address Proof (the place where you will be cooking)
-                  </Text>
+                  </AppText>
                 </View>
                 
                 <View style={styles.requirementItem}>
                   <FileText size={20} color={colors.primary} />
-                  <Text style={styles.requirementText}>
+                  <AppText style={styles.requirementText}>
                     Aadhar Card (front and back, in case you are carrying the pocket version)
-                  </Text>
+                  </AppText>
                 </View>
               </View>
               
@@ -81,16 +81,16 @@ export default function SellerOnboardingScreen() {
                 style={styles.linkContainer}
                 onPress={handleOpenFssaiLink}
               >
-                <Text style={styles.linkText}>
+                <AppText style={styles.linkText}>
                   While we will support you to get your required licenses and registration, we strongly recommend that you go through the FSSAI guidelines
-                </Text>
+                </AppText>
                 <ExternalLink size={16} color={colors.primary} />
               </TouchableOpacity>
               
               <View style={styles.signatureContainer}>
-                <Text style={styles.signatureText}>Regards,</Text>
-                <Text style={styles.signatureText}>Team</Text>
-                <Text style={styles.brandText}>2SpoonsMore</Text>
+                <AppText style={styles.signatureText}>Regards,</AppText>
+                <AppText style={styles.signatureText}>Team</AppText>
+                <AppText style={styles.brandText}>2SpoonsMore</AppText>
               </View>
             </View>
             
@@ -104,7 +104,7 @@ export default function SellerOnboardingScreen() {
           <View style={styles.content}>
             <View style={styles.header}>
               <ChefHat size={40} color={colors.primary} />
-              <Text style={styles.title}>How 2SpoonsMore Works</Text>
+              <AppText style={styles.title}>How 2SpoonsMore Works</AppText>
             </View>
             
             <View style={styles.videoContainer}>
@@ -114,46 +114,46 @@ export default function SellerOnboardingScreen() {
                 contentFit="cover"
               />
               <View style={styles.playButton}>
-                <Text style={styles.playButtonText}>▶</Text>
+                <AppText style={styles.playButtonText}>▶</AppText>
               </View>
             </View>
             
             <View style={styles.stepsContainer}>
-              <Text style={styles.stepsTitle}>Getting Started in 3 Simple Steps</Text>
+              <AppText style={styles.stepsTitle}>Getting Started in 3 Simple Steps</AppText>
               
               <View style={styles.stepItem}>
                 <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>1</Text>
+                  <AppText style={styles.stepNumberText}>1</AppText>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={styles.stepTitle}>Create Your Profile</Text>
-                  <Text style={styles.stepDescription}>
+                  <AppText style={styles.stepTitle}>Create Your Profile</AppText>
+                  <AppText style={styles.stepDescription}>
                     Complete your chef profile with your specialties, cuisine types, and cooking experience.
-                  </Text>
+                  </AppText>
                 </View>
               </View>
               
               <View style={styles.stepItem}>
                 <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>2</Text>
+                  <AppText style={styles.stepNumberText}>2</AppText>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={styles.stepTitle}>Add Your Dishes</Text>
-                  <Text style={styles.stepDescription}>
+                  <AppText style={styles.stepTitle}>Add Your Dishes</AppText>
+                  <AppText style={styles.stepDescription}>
                     Create listings for your signature dishes with photos, descriptions, and pricing.
-                  </Text>
+                  </AppText>
                 </View>
               </View>
               
               <View style={styles.stepItem}>
                 <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>3</Text>
+                  <AppText style={styles.stepNumberText}>3</AppText>
                 </View>
                 <View style={styles.stepContent}>
-                  <Text style={styles.stepTitle}>Start Selling</Text>
-                  <Text style={styles.stepDescription}>
+                  <AppText style={styles.stepTitle}>Start Selling</AppText>
+                  <AppText style={styles.stepDescription}>
                     Receive orders, prepare delicious food, and grow your home cooking business.
-                  </Text>
+                  </AppText>
                 </View>
               </View>
             </View>

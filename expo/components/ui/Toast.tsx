@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertTriangle, CheckCircle, Info } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
@@ -82,7 +83,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             style={[styles.toast, { backgroundColor: palette.bg, opacity }]}
           >
             <Icon size={18} color={palette.fg} />
-            <Text style={[styles.message, { color: palette.fg }]}>{toast.message}</Text>
+            <AppText style={[styles.message, { color: palette.fg }]}>{toast.message}</AppText>
           </Animated.View>
         </View>
       )}

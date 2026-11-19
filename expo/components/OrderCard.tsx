@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
+import {
+  View,
+  StyleSheet,
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Clock, MapPin } from 'lucide-react-native';
 import { Order } from '@/types';
@@ -33,7 +33,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onPress }) => {
       activeOpacity={0.8}
     >
       <View style={styles.header}>
-        <Text style={styles.orderId}>Order #{order.id.slice(0, 8)}</Text>
+        <AppText style={styles.orderId}>Order #{order.id.slice(0, 8)}</AppText>
         <OrderStatusBadge status={order.status} />
       </View>
       
@@ -56,21 +56,21 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onPress }) => {
         />
         
         <View style={styles.details}>
-          <Text style={styles.dishName}>{order.listingSnapshot?.dishName || order.dishName}</Text>
+          <AppText style={styles.dishName}>{order.listingSnapshot?.dishName || order.dishName}</AppText>
           
           <View style={styles.sellerInfo}>
-            <Text style={styles.label}>Seller: </Text>
-            <Text style={styles.value}>{order.listingSnapshot?.sellerName || order.sellerName}</Text>
+            <AppText style={styles.label}>Seller: </AppText>
+            <AppText style={styles.value}>{order.listingSnapshot?.sellerName || order.sellerName}</AppText>
           </View>
           
           <View style={styles.quantityInfo}>
-            <Text style={styles.label}>Quantity: </Text>
-            <Text style={styles.value}>{order.quantity} portions</Text>
+            <AppText style={styles.label}>Quantity: </AppText>
+            <AppText style={styles.value}>{order.quantity} portions</AppText>
           </View>
           
           <View style={styles.priceInfo}>
-            <Text style={styles.label}>Total: </Text>
-            <Text style={styles.price}>₹{order.totalPrice}</Text>
+            <AppText style={styles.label}>Total: </AppText>
+            <AppText style={styles.price}>₹{order.totalPrice}</AppText>
           </View>
         </View>
       </View>
@@ -78,16 +78,16 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onPress }) => {
       <View style={styles.footer}>
         <View style={styles.infoItem}>
           <Clock size={14} color={colors.textLight} />
-          <Text style={styles.infoText}>{formatDate(order.createdAt)}</Text>
+          <AppText style={styles.infoText}>{formatDate(order.createdAt)}</AppText>
         </View>
         
         <View style={styles.infoItem}>
           <MapPin size={14} color={colors.textLight} />
-          <Text style={styles.infoText} numberOfLines={1}>
+          <AppText style={styles.infoText} numberOfLines={1}>
             {order.deliveryMethod === 'pickup' 
               ? 'Pickup at seller location' 
               : `Delivery to ${order.deliveryAddress}`}
-          </Text>
+          </AppText>
         </View>
       </View>
     </TouchableOpacity>

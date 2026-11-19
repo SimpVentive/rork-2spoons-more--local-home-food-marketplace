@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import {
@@ -274,8 +274,8 @@ export default function AccountScreen() {
           contentFit="cover"
         />
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>{user?.name || 'User'}</Text>
-          <Text style={styles.profileEmail}>{user?.email || ''}</Text>
+          <AppText style={styles.profileName}>{user?.name || 'User'}</AppText>
+          <AppText style={styles.profileEmail}>{user?.email || ''}</AppText>
           <View style={styles.badgeContainer}>
             <View
               style={[
@@ -285,9 +285,9 @@ export default function AccountScreen() {
                 },
               ]}
             >
-              <Text style={styles.badgeText}>
+              <AppText style={styles.badgeText}>
                 {isSeller ? '👨‍🍳 Chef' : '🛒 Buyer'}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -310,7 +310,7 @@ export default function AccountScreen() {
       {/* Menu Sections */}
       {sections.map((section) => (
         <View key={section.title}>
-          <Text style={styles.sectionTitle}>{section.title}</Text>
+          <AppText style={styles.sectionTitle}>{section.title}</AppText>
           <View style={styles.menuSection}>
             {section.data.map((item, index) => (
               <TouchableOpacity
@@ -324,14 +324,14 @@ export default function AccountScreen() {
               >
                 <View style={styles.menuItemLeft}>
                   <View style={styles.iconContainer}>{item.icon}</View>
-                  <Text
+                  <AppText
                     style={[
                       styles.menuItemLabel,
                       item.danger && styles.dangerText,
                     ]}
                   >
                     {item.label}
-                  </Text>
+                  </AppText>
                 </View>
                 <ChevronRight
                   size={20}
@@ -352,22 +352,22 @@ export default function AccountScreen() {
         >
           <View style={styles.modalOverlay}>
             <View style={styles.modalCard}>
-              <Text style={styles.modalTitle}>Logout</Text>
-              <Text style={styles.modalText}>Are you sure you want to logout?</Text>
+              <AppText style={styles.modalTitle}>Logout</AppText>
+              <AppText style={styles.modalText}>Are you sure you want to logout?</AppText>
 
               <View style={styles.modalActions}>
                 <TouchableOpacity
                   style={[styles.modalButton, styles.cancelButton]}
                   onPress={() => setShowLogoutModal(false)}
                 >
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                  <AppText style={styles.cancelButtonText}>Cancel</AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[styles.modalButton, styles.logoutButton]}
                   onPress={confirmLogout}
                 >
-                  <Text style={styles.logoutButtonText}>Logout</Text>
+                  <AppText style={styles.logoutButtonText}>Logout</AppText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -377,8 +377,8 @@ export default function AccountScreen() {
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text style={styles.footerText}>2Spoons v1.0.0</Text>
-        <Text style={styles.footerSubText}>Local Home Food Marketplace</Text>
+        <AppText style={styles.footerText}>2Spoons v1.0.0</AppText>
+        <AppText style={styles.footerSubText}>Local Home Food Marketplace</AppText>
       </View>
     </ScrollView>
   );

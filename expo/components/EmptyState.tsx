@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { View, StyleSheet, ViewStyle } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import Button from './Button';
 import colors from '@/constants/colors';
@@ -33,8 +34,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({
           contentFit="cover"
         />
       )}
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <AppText style={styles.title}>{title}</AppText>
+      <AppText style={styles.message}>{message}</AppText>
       {buttonTitle && onButtonPress && (
         <Button
           title={buttonTitle}

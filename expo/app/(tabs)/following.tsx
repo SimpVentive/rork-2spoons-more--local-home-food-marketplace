@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Star, MapPin } from 'lucide-react-native';
@@ -136,7 +136,7 @@ export default function FollowingScreen() {
       )}
       ListHeaderComponent={
         <View>
-          <Text style={styles.sectionTitle}>Followed Sellers</Text>
+          <AppText style={styles.sectionTitle}>Followed Sellers</AppText>
           <FlatList
             horizontal
             data={followedSellers}
@@ -151,20 +151,20 @@ export default function FollowingScreen() {
                   style={styles.sellerImage}
                   contentFit="cover"
                 />
-                <Text style={styles.sellerName} numberOfLines={1}>
+                <AppText style={styles.sellerName} numberOfLines={1}>
                   {item.name}
-                </Text>
+                </AppText>
                 <View style={styles.ratingContainer}>
                   <Star size={12} color={colors.primary} fill={colors.primary} />
-                  <Text style={styles.ratingText}>
+                  <AppText style={styles.ratingText}>
                     {item.rating?.toFixed(1) || '0.0'}
-                  </Text>
+                  </AppText>
                 </View>
                 <View style={styles.locationContainer}>
                   <MapPin size={10} color={colors.textLight} />
-                  <Text style={styles.locationText} numberOfLines={1}>
+                  <AppText style={styles.locationText} numberOfLines={1}>
                     {item.address.split(',').pop()?.trim()}
-                  </Text>
+                  </AppText>
                 </View>
               </TouchableOpacity>
             )}
@@ -172,11 +172,11 @@ export default function FollowingScreen() {
             contentContainerStyle={styles.sellersListContent}
           />
           
-          <Text style={styles.sectionTitle}>Recent Listings</Text>
+          <AppText style={styles.sectionTitle}>Recent Listings</AppText>
           {followedListings.length === 0 && (
-            <Text style={styles.emptyText}>
+            <AppText style={styles.emptyText}>
               No recent listings from followed sellers
-            </Text>
+            </AppText>
           )}
         </View>
       }

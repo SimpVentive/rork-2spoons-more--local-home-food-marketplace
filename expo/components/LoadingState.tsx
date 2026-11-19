@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Animated,
   Dimensions,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { ChefHat, Utensils, Coffee } from 'lucide-react-native';
 import colors from '@/constants/colors';
 

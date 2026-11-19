@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import Button from '@/components/Button';
 import Input from '@/components/Input';
 import { RapidAPIClient } from '@/utils/rapidapi';
@@ -66,7 +67,7 @@ export function RapidAPIExample() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>RapidAPI Integration Examples</Text>
+      <AppText style={styles.title}>RapidAPI Integration Examples</AppText>
       
       <Input
         label="Location"
@@ -78,46 +79,46 @@ export function RapidAPIExample() {
 
       {/* Method 1: Custom Hook */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Method 1: Custom Hook</Text>
+        <AppText style={styles.sectionTitle}>Method 1: Custom Hook</AppText>
         {hookLoading && <ActivityIndicator />}
-        {hookError && <Text style={styles.error}>Error: {hookError}</Text>}
+        {hookError && <AppText style={styles.error}>Error: {hookError}</AppText>}
         {hookWeather && (
           <View style={styles.weatherCard}>
-            <Text style={styles.weatherLocation}>
+            <AppText style={styles.weatherLocation}>
               {hookWeather.location?.name}, {hookWeather.location?.country}
-            </Text>
-            <Text style={styles.weatherTemp}>
+            </AppText>
+            <AppText style={styles.weatherTemp}>
               {hookWeather.current?.temp_c}°C
-            </Text>
-            <Text style={styles.weatherCondition}>
+            </AppText>
+            <AppText style={styles.weatherCondition}>
               {hookWeather.current?.condition?.text}
-            </Text>
+            </AppText>
           </View>
         )}
       </View>
 
       {/* Method 2: tRPC */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Method 2: tRPC Backend</Text>
+        <AppText style={styles.sectionTitle}>Method 2: tRPC Backend</AppText>
         {weatherQuery.isLoading && <ActivityIndicator />}
         {weatherQuery.error && (
-          <Text style={styles.error}>Error: {weatherQuery.error.message}</Text>
+          <AppText style={styles.error}>Error: {weatherQuery.error.message}</AppText>
         )}
         {weatherQuery.data && (
           <View style={styles.weatherCard}>
-            <Text style={styles.weatherLocation}>
+            <AppText style={styles.weatherLocation}>
               {weatherQuery.data.location?.name}
-            </Text>
-            <Text style={styles.weatherTemp}>
+            </AppText>
+            <AppText style={styles.weatherTemp}>
               {weatherQuery.data.current?.temp_c}°C
-            </Text>
+            </AppText>
           </View>
         )}
       </View>
 
       {/* Method 3: Manual Client */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Method 3: Manual Client</Text>
+        <AppText style={styles.sectionTitle}>Method 3: Manual Client</AppText>
         <Button
           title="Fetch Weather Manually"
           onPress={handleManualFetch}
@@ -126,15 +127,15 @@ export function RapidAPIExample() {
         {manualLoading && <ActivityIndicator style={styles.loader} />}
         {manualWeather && (
           <View style={styles.weatherCard}>
-            <Text style={styles.weatherLocation}>
+            <AppText style={styles.weatherLocation}>
               {manualWeather.location?.name}, {manualWeather.location?.country}
-            </Text>
-            <Text style={styles.weatherTemp}>
+            </AppText>
+            <AppText style={styles.weatherTemp}>
               {manualWeather.current?.temp_c}°C
-            </Text>
-            <Text style={styles.weatherCondition}>
+            </AppText>
+            <AppText style={styles.weatherCondition}>
               {manualWeather.current?.condition?.text}
-            </Text>
+            </AppText>
           </View>
         )}
       </View>

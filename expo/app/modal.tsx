@@ -1,5 +1,6 @@
 import { StatusBar } from "expo-status-bar";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from "expo-router";
 import { TouchableOpacity } from "react-native";
 import { X } from "lucide-react-native";
@@ -11,16 +12,16 @@ export default function ModalScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Modal</Text>
+        <AppText style={styles.title}>Modal</AppText>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
           <X size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
       
       <View style={styles.content}>
-        <Text style={styles.description}>
+        <AppText style={styles.description}>
           This is an example modal. You can edit it in app/modal.tsx.
-        </Text>
+        </AppText>
       </View>
 
       {/* Use a light status bar on iOS to account for the black space above the modal */}

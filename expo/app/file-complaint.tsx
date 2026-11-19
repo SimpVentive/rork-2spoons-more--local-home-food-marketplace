@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
   TouchableOpacity,
   TextInput,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { X, AlertTriangle, Check } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
@@ -96,7 +96,7 @@ export default function FileComplaintScreen() {
   if (!user) {
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>Please log in to file a complaint</Text>
+        <AppText style={styles.errorText}>Please log in to file a complaint</AppText>
         <Button
           title="Go Back"
           onPress={() => router.back()}
@@ -109,7 +109,7 @@ export default function FileComplaintScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <View style={styles.header}>
-        <Text style={styles.title}>File a Complaint</Text>
+        <AppText style={styles.title}>File a Complaint</AppText>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
           <X size={24} color={colors.text} />
         </TouchableOpacity>
@@ -117,41 +117,41 @@ export default function FileComplaintScreen() {
       
       {order && (
         <View style={styles.orderInfoContainer}>
-          <Text style={styles.orderInfoTitle}>Order Information</Text>
+          <AppText style={styles.orderInfoTitle}>Order Information</AppText>
           <View style={styles.orderInfo}>
-            <Text style={styles.orderInfoLabel}>Order ID:</Text>
-            <Text style={styles.orderInfoValue}>{order.id}</Text>
+            <AppText style={styles.orderInfoLabel}>Order ID:</AppText>
+            <AppText style={styles.orderInfoValue}>{order.id}</AppText>
           </View>
           <View style={styles.orderInfo}>
-            <Text style={styles.orderInfoLabel}>Dish:</Text>
-            <Text style={styles.orderInfoValue}>{order.listingSnapshot?.dishName || 'N/A'}</Text>
+            <AppText style={styles.orderInfoLabel}>Dish:</AppText>
+            <AppText style={styles.orderInfoValue}>{order.listingSnapshot?.dishName || 'N/A'}</AppText>
           </View>
           <View style={styles.orderInfo}>
-            <Text style={styles.orderInfoLabel}>Seller:</Text>
-            <Text style={styles.orderInfoValue}>{order.listingSnapshot?.sellerName || 'N/A'}</Text>
+            <AppText style={styles.orderInfoLabel}>Seller:</AppText>
+            <AppText style={styles.orderInfoValue}>{order.listingSnapshot?.sellerName || 'N/A'}</AppText>
           </View>
           <View style={styles.orderInfo}>
-            <Text style={styles.orderInfoLabel}>Date:</Text>
-            <Text style={styles.orderInfoValue}>{new Date(order.createdAt).toLocaleDateString()}</Text>
+            <AppText style={styles.orderInfoLabel}>Date:</AppText>
+            <AppText style={styles.orderInfoValue}>{new Date(order.createdAt).toLocaleDateString()}</AppText>
           </View>
         </View>
       )}
       
       {!order && (
         <View style={styles.orderInfoContainer}>
-          <Text style={styles.orderInfoTitle}>General Complaint</Text>
-          <Text style={styles.generalComplaintText}>
+          <AppText style={styles.orderInfoTitle}>General Complaint</AppText>
+          <AppText style={styles.generalComplaintText}>
             You are filing a general complaint. Please provide details about your issue below.
-          </Text>
+          </AppText>
         </View>
       )}
       
       <View style={styles.formContainer}>
-        <Text style={styles.formTitle}>Complaint Details</Text>
+        <AppText style={styles.formTitle}>Complaint Details</AppText>
         
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Reason for Complaint</Text>
-          {errors.reason && <Text style={styles.errorText}>{errors.reason}</Text>}
+          <AppText style={styles.label}>Reason for Complaint</AppText>
+          {errors.reason && <AppText style={styles.errorText}>{errors.reason}</AppText>}
           <View style={styles.reasonsContainer}>
             {COMPLAINT_REASONS.map((item) => (
               <TouchableOpacity
@@ -162,14 +162,14 @@ export default function FileComplaintScreen() {
                 ]}
                 onPress={() => setReason(item)}
               >
-                <Text 
+                <AppText 
                   style={[
                     styles.reasonText,
                     reason === item && styles.selectedReasonText,
                   ]}
                 >
                   {item}
-                </Text>
+                </AppText>
                 {reason === item && (
                   <Check size={16} color={colors.white} style={styles.checkIcon} />
                 )}
@@ -179,8 +179,8 @@ export default function FileComplaintScreen() {
         </View>
         
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Description</Text>
-          {errors.description && <Text style={styles.errorText}>{errors.description}</Text>}
+          <AppText style={styles.label}>Description</AppText>
+          {errors.description && <AppText style={styles.errorText}>{errors.description}</AppText>}
           <TextInput
             style={styles.descriptionInput}
             placeholder="Please provide details about your complaint..."
@@ -190,16 +190,16 @@ export default function FileComplaintScreen() {
             numberOfLines={6}
             textAlignVertical="top"
           />
-          <Text style={styles.helperText}>
+          <AppText style={styles.helperText}>
             Please include specific details about the issue to help us resolve it quickly.
-          </Text>
+          </AppText>
         </View>
         
         <View style={styles.warningContainer}>
           <AlertTriangle size={20} color={colors.warning} />
-          <Text style={styles.warningText}>
+          <AppText style={styles.warningText}>
             Filing false complaints may result in account restrictions. Please ensure all information is accurate.
-          </Text>
+          </AppText>
         </View>
       </View>
       

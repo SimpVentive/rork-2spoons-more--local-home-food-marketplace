@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { CheckCircle } from 'lucide-react-native';
 import colors from '@/constants/colors';
@@ -22,11 +23,11 @@ export default function ThankYouScreen() {
       <View style={styles.content}>
         <CheckCircle size={80} color={colors.success} strokeWidth={1.5} />
 
-        <Text style={styles.title}>Thank You!</Text>
+        <AppText style={styles.title}>Thank You!</AppText>
 
-        <Text style={styles.subtitle}>
+        <AppText style={styles.subtitle}>
           We're glad you used our app. See you soon!
-        </Text>
+        </AppText>
       </View>
     </View>
   );

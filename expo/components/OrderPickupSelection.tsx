@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Linking,
   FlatList,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { MapPin, Clock, Navigation, ChevronRight } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
@@ -36,12 +36,12 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.emptyState}>
           <MapPin size={48} color={colors.textLight} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          <AppText style={[styles.emptyTitle, { color: colors.text }]}>
             No Pickup Locations Available
-          </Text>
-          <Text style={[styles.emptyDescription, { color: colors.textLight }]}>
+          </AppText>
+          <AppText style={[styles.emptyDescription, { color: colors.textLight }]}>
             The seller hasn't added any pickup locations yet
-          </Text>
+          </AppText>
         </View>
       </View>
     );
@@ -100,9 +100,9 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
             </View>
             <View style={{ flex: 1 }}>
               <View style={styles.nameRow}>
-                <Text style={[styles.locationName, { color: colors.text }]}>
+                <AppText style={[styles.locationName, { color: colors.text }]}>
                   {location.name}
-                </Text>
+                </AppText>
                 {isPrimary && (
                   <View
                     style={[
@@ -110,13 +110,13 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
                       { backgroundColor: designTokens.colors.success },
                     ]}
                   >
-                    <Text style={styles.badgeText}>Primary</Text>
+                    <AppText style={styles.badgeText}>Primary</AppText>
                   </View>
                 )}
               </View>
-              <Text style={[styles.locationType, { color: colors.textLight }]}>
+              <AppText style={[styles.locationType, { color: colors.textLight }]}>
                 {location.type.charAt(0).toUpperCase() + location.type.slice(1)} Location
-              </Text>
+              </AppText>
             </View>
           </View>
           <ChevronRight
@@ -133,36 +133,36 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
           <View style={[styles.cardDetails, { borderTopColor: colors.border }]}>
             {/* Address */}
             <View style={styles.detailSection}>
-              <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+              <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                 Address
-              </Text>
-              <Text style={[styles.detailValue, { color: colors.text }]}>
+              </AppText>
+              <AppText style={[styles.detailValue, { color: colors.text }]}>
                 {location.address.fullAddress}
-              </Text>
+              </AppText>
             </View>
 
             {/* Pickup Time Window */}
             <View style={styles.detailSection}>
               <View style={styles.labelRow}>
                 <Clock size={14} color={colors.textLight} />
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Pickup Time Window
-                </Text>
+                </AppText>
               </View>
-              <Text style={[styles.detailValue, { color: colors.text }]}>
+              <AppText style={[styles.detailValue, { color: colors.text }]}>
                 {location.pickupTimeStart} - {location.pickupTimeEnd}
-              </Text>
+              </AppText>
             </View>
 
             {/* Special Instructions */}
             {location.instructions && (
               <View style={styles.detailSection}>
-                <Text style={[styles.detailLabel, { color: colors.textLight }]}>
+                <AppText style={[styles.detailLabel, { color: colors.textLight }]}>
                   Special Instructions
-                </Text>
-                <Text style={[styles.detailValue, { color: colors.text }]}>
+                </AppText>
+                <AppText style={[styles.detailValue, { color: colors.text }]}>
                   {location.instructions}
-                </Text>
+                </AppText>
               </View>
             )}
 
@@ -179,7 +179,7 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
                 accessibilityRole="button"
               >
                 <Navigation size={16} color={designTokens.colors.white} />
-                <Text style={styles.mapButtonText}>View Map</Text>
+                <AppText style={styles.mapButtonText}>View Map</AppText>
               </TouchableOpacity>
 
               <Button
@@ -200,12 +200,12 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>
+        <AppText style={[styles.headerTitle, { color: colors.text }]}>
           Choose Pickup Location
-        </Text>
-        <Text style={[styles.headerSubtitle, { color: colors.textLight }]}>
+        </AppText>
+        <AppText style={[styles.headerSubtitle, { color: colors.textLight }]}>
           {locations.length} location{locations.length !== 1 ? 's' : ''} available
-        </Text>
+        </AppText>
       </View>
 
       {/* Locations List */}
@@ -231,12 +231,12 @@ export const OrderPickupSelection: React.FC<OrderPickupSelectionProps> = ({
           ]}
         >
           <View style={styles.summaryContent}>
-            <Text style={[styles.summaryLabel, { color: colors.text }]}>
+            <AppText style={[styles.summaryLabel, { color: colors.text }]}>
               ✓ Location Selected
-            </Text>
-            <Text style={[styles.summaryLocation, { color: designTokens.colors.success }]}>
+            </AppText>
+            <AppText style={[styles.summaryLocation, { color: designTokens.colors.success }]}>
               {locations.find((l) => l.id === selectedLocationId)?.name}
-            </Text>
+            </AppText>
           </View>
         </View>
       )}

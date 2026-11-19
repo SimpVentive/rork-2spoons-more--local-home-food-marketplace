@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Alert, Platform, SafeAreaView, ScrollView, BackHandler } from 'react-native';
+import { View, StyleSheet, Alert, Platform, SafeAreaView, ScrollView, BackHandler } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Stack } from 'expo-router';
 import QRCodeScanner from '@/components/QRCodeScanner';
@@ -172,10 +173,10 @@ This app only supports scanning order and listing QR codes.`,
       <View style={styles.container}>
         {Platform.OS === 'web' ? (
           <SafeAreaView style={styles.webFallback}>
-            <Text style={styles.webFallbackTitle}>QR Code Scanning</Text>
-            <Text style={styles.webFallbackText}>
+            <AppText style={styles.webFallbackTitle}>QR Code Scanning</AppText>
+            <AppText style={styles.webFallbackText}>
               QR code scanning is currently only available on mobile devices.
-            </Text>
+            </AppText>
             <Button
               title="Go Back"
               onPress={handleGoBack}
@@ -191,22 +192,22 @@ This app only supports scanning order and listing QR codes.`,
           ) : (
             <SafeAreaView style={styles.resultContainer}>
               <ScrollView contentContainerStyle={styles.resultContent}>
-                <Text style={styles.resultTitle}>
+                <AppText style={styles.resultTitle}>
                   {processing ? 'Processing...' : error ? 'Scan Error' : 'Scan Complete'}
-                </Text>
+                </AppText>
                 
                 {processing ? (
                   <View style={styles.processingContainer}>
-                    <Text style={styles.processingText}>Processing QR code...</Text>
+                    <AppText style={styles.processingText}>Processing QR code...</AppText>
                   </View>
                 ) : error ? (
                   <View style={styles.errorContainer}>
-                    <Text style={styles.errorText}>{error}</Text>
+                    <AppText style={styles.errorText}>{error}</AppText>
                   </View>
                 ) : (
                   <View style={styles.resultTextContainer}>
-                    <Text style={styles.resultLabel}>Scanned Data:</Text>
-                    <Text style={styles.resultText}>{result}</Text>
+                    <AppText style={styles.resultLabel}>Scanned Data:</AppText>
+                    <AppText style={styles.resultText}>{result}</AppText>
                   </View>
                 )}
                 

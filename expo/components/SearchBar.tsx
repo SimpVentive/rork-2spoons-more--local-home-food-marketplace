@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  TextInput, 
-  StyleSheet, 
-  TouchableOpacity, 
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
   ViewStyle,
-  Text,
   FlatList,
   Platform,
   Animated,
-  Dimensions
+  Dimensions,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Search, Sliders, Mic, Clock, TrendingUp } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -166,9 +166,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
           <TrendingUp size={16} color={colors.primary} />
         )}
       </View>
-      <Text style={styles.suggestionText}>{item.text}</Text>
+      <AppText style={styles.suggestionText}>{item.text}</AppText>
       {item.count && (
-        <Text style={styles.suggestionCount}>{item.count}</Text>
+        <AppText style={styles.suggestionCount}>{item.count}</AppText>
       )}
     </TouchableOpacity>
   );
@@ -234,7 +234,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         >
           {recentSearches.length > 0 && (
             <View style={styles.suggestionSection}>
-              <Text style={styles.sectionTitle}>Recent Searches</Text>
+              <AppText style={styles.sectionTitle}>Recent Searches</AppText>
               <FlatList
                 data={recentSearches}
                 keyExtractor={(item) => item.id}
@@ -246,7 +246,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           
           {trendingSearches.length > 0 && (
             <View style={styles.suggestionSection}>
-              <Text style={styles.sectionTitle}>Trending Now</Text>
+              <AppText style={styles.sectionTitle}>Trending Now</AppText>
               <FlatList
                 data={trendingSearches}
                 keyExtractor={(item) => item.id}

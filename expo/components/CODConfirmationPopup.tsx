@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
   TextInput,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { CheckCircle, AlertCircle, DollarSign } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
@@ -79,14 +79,14 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
               </View>
 
               {/* Title */}
-              <Text style={[styles.title, { color: colors.text }]}>
+              <AppText style={[styles.title, { color: colors.text }]}>
                 Pickup Complete?
-              </Text>
+              </AppText>
 
               {/* Description */}
-              <Text style={[styles.description, { color: colors.textLight }]}>
+              <AppText style={[styles.description, { color: colors.textLight }]}>
                 Has the dish been picked up and payment received?
-              </Text>
+              </AppText>
 
               {/* Order Details */}
               <View
@@ -125,9 +125,9 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                   accessibilityLabel="Dish was not sold"
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.denyButtonText, { color: designTokens.colors.error }]}>
+                  <AppText style={[styles.denyButtonText, { color: designTokens.colors.error }]}>
                     ✕ Not Sold
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <Button
@@ -148,13 +148,13 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                 <CheckCircle size={48} color={designTokens.colors.success} />
               </View>
 
-              <Text style={[styles.title, { color: colors.text }]}>
+              <AppText style={[styles.title, { color: colors.text }]}>
                 Confirm Payment
-              </Text>
+              </AppText>
 
-              <Text style={[styles.description, { color: colors.textLight }]}>
+              <AppText style={[styles.description, { color: colors.textLight }]}>
                 Please review the amount before confirming
-              </Text>
+              </AppText>
 
               {/* Amount Display */}
               <View
@@ -167,7 +167,7 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                 ]}
               >
                 <DollarSign size={24} color={designTokens.colors.success} />
-                <Text
+                <AppText
                   style={[
                     styles.amountText,
                     {
@@ -176,12 +176,12 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                   ]}
                 >
                   ₹{amount}
-                </Text>
+                </AppText>
               </View>
 
-              <Text style={[styles.confirmNote, { color: colors.textLight }]}>
+              <AppText style={[styles.confirmNote, { color: colors.textLight }]}>
                 This amount will be credited to your wallet upon confirmation.
-              </Text>
+              </AppText>
 
               {/* Action Buttons */}
               <View style={styles.buttonContainer}>
@@ -196,9 +196,9 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                   ]}
                   onPress={() => setStage('question')}
                 >
-                  <Text style={[styles.cancelButtonText, { color: colors.text }]}>
+                  <AppText style={[styles.cancelButtonText, { color: colors.text }]}>
                     Go Back
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <Button
@@ -219,13 +219,13 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                 <AlertCircle size={48} color={designTokens.colors.error} />
               </View>
 
-              <Text style={[styles.title, { color: colors.text }]}>
+              <AppText style={[styles.title, { color: colors.text }]}>
                 Why Wasn't It Sold?
-              </Text>
+              </AppText>
 
-              <Text style={[styles.description, { color: colors.textLight }]}>
+              <AppText style={[styles.description, { color: colors.textLight }]}>
                 Please let us know why the dish wasn't sold
-              </Text>
+              </AppText>
 
               {/* Reason Input */}
               <TextInput
@@ -262,9 +262,9 @@ export const CODConfirmationPopup: React.FC<CODConfirmationPopupProps> = ({
                   ]}
                   onPress={() => setStage('question')}
                 >
-                  <Text style={[styles.cancelButtonText, { color: colors.text }]}>
+                  <AppText style={[styles.cancelButtonText, { color: colors.text }]}>
                     Go Back
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <Button
@@ -292,8 +292,8 @@ interface DetailRowProps {
 
 const DetailRow: React.FC<DetailRowProps> = ({ label, value, colors, highlight }) => (
   <View style={styles.detailRow}>
-    <Text style={[styles.detailLabel, { color: colors.textLight }]}>{label}</Text>
-    <Text
+    <AppText style={[styles.detailLabel, { color: colors.textLight }]}>{label}</AppText>
+    <AppText
       style={[
         styles.detailValue,
         {
@@ -303,7 +303,7 @@ const DetailRow: React.FC<DetailRowProps> = ({ label, value, colors, highlight }
       ]}
     >
       {value}
-    </Text>
+    </AppText>
   </View>
 );
 

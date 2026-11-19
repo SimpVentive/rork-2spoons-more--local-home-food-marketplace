@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
   Image,
   SafeAreaView,
   Platform,
-  ScrollView
+  ScrollView,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { ShoppingBag, ChefHat } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
@@ -44,8 +44,8 @@ export default function UserPreferenceScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          <Text style={styles.title}>How will you use HomeCook?</Text>
-          <Text style={styles.subtitle}>You can change this later in your profile settings</Text>
+          <AppText style={styles.title}>How will you use HomeCook?</AppText>
+          <AppText style={styles.subtitle}>You can change this later in your profile settings</AppText>
           
           <View style={styles.optionsContainer}>
             <TouchableOpacity
@@ -64,10 +64,10 @@ export default function UserPreferenceScreen() {
                   color={selectedOption === 'buyer' ? colors.white : colors.primary} 
                 />
               </View>
-              <Text style={styles.optionTitle}>I Buy Home Cooked Food</Text>
-              <Text style={styles.optionDescription}>
+              <AppText style={styles.optionTitle}>I Buy Home Cooked Food</AppText>
+              <AppText style={styles.optionDescription}>
                 Browse and order delicious homemade food from local chefs
-              </Text>
+              </AppText>
             </TouchableOpacity>
             
             <TouchableOpacity
@@ -86,10 +86,10 @@ export default function UserPreferenceScreen() {
                   color={selectedOption === 'seller' ? colors.white : colors.primary} 
                 />
               </View>
-              <Text style={styles.optionTitle}>I Sell Home Cooked Food</Text>
-              <Text style={styles.optionDescription}>
+              <AppText style={styles.optionTitle}>I Sell Home Cooked Food</AppText>
+              <AppText style={styles.optionDescription}>
                 Share your culinary creations and earn by selling homemade food
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
           

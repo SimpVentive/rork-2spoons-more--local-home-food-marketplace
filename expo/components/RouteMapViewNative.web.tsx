@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { MapPin, Navigation, Clock, Utensils, Route } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -30,11 +30,11 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
     <View style={styles.container}>
       <View style={styles.header}>
         <Route size={20} color={colors.primary} />
-        <Text style={styles.headerTitle}>Your Route Overview (Web)</Text>
+        <AppText style={styles.headerTitle}>Your Route Overview (Web)</AppText>
         <View style={styles.routeStats}>
-          <Text style={styles.routeStatsText}>
+          <AppText style={styles.routeStatsText}>
             {routePoints.length} stops • {dishesOnRoute.length} dishes available
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -42,17 +42,17 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
         {/* Map Placeholder */}
         <View style={styles.mapPlaceholder}>
           <MapPin size={48} color={colors.textLight} />
-          <Text style={styles.mapPlaceholderText}>
+          <AppText style={styles.mapPlaceholderText}>
             Interactive map not available on web
-          </Text>
-          <Text style={styles.mapPlaceholderSubtext}>
+          </AppText>
+          <AppText style={styles.mapPlaceholderSubtext}>
             Google Maps integration coming soon for web platform
-          </Text>
+          </AppText>
         </View>
 
         {/* Route Visualization */}
         <View style={styles.routeVisualization}>
-          <Text style={styles.sectionTitle}>Route Points</Text>
+          <AppText style={styles.sectionTitle}>Route Points</AppText>
           {routePoints.map((point, index) => (
             <View key={index} style={styles.routePointContainer}>
               <View style={styles.routePointLeft}>
@@ -61,18 +61,18 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
                   index === 0 && styles.startPoint,
                   index === routePoints.length - 1 && styles.endPoint
                 ]}>
-                  <Text style={styles.routePointNumber}>
+                  <AppText style={styles.routePointNumber}>
                     {index === 0 ? '🏠' : index === routePoints.length - 1 ? '🏢' : index}
-                  </Text>
+                  </AppText>
                 </View>
                 {index < routePoints.length - 1 && <View style={styles.routeLine} />}
               </View>
               
               <View style={styles.routePointInfo}>
-                <Text style={styles.routePointName}>{point.name}</Text>
-                <Text style={styles.routePointCoords}>
+                <AppText style={styles.routePointName}>{point.name}</AppText>
+                <AppText style={styles.routePointCoords}>
                   {point.latitude.toFixed(4)}, {point.longitude.toFixed(4)}
-                </Text>
+                </AppText>
                 
                 {/* Show dishes near this point */}
                 {dishesOnRoute.filter(dish => {
@@ -90,8 +90,8 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
                     onPress={() => onDishPress?.(dish)}
                   >
                     <Utensils size={14} color={colors.secondary} />
-                    <Text style={styles.nearbyDishText}>{dish.dishName}</Text>
-                    <Text style={styles.nearbyDishSeller}>by {dish.sellerName}</Text>
+                    <AppText style={styles.nearbyDishText}>{dish.dishName}</AppText>
+                    <AppText style={styles.nearbyDishSeller}>by {dish.sellerName}</AppText>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -102,7 +102,7 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
         {/* All Dishes on Route */}
         {dishesOnRoute.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>All Available Dishes on Route</Text>
+            <AppText style={styles.sectionTitle}>All Available Dishes on Route</AppText>
             {dishesOnRoute.map((dish, index) => (
               <TouchableOpacity
                 key={index}
@@ -113,22 +113,22 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
                   <Utensils size={16} color={colors.white} />
                 </View>
                 <View style={styles.dishInfo}>
-                  <Text style={styles.dishName}>{dish.dishName}</Text>
-                  <Text style={styles.dishSeller}>by {dish.sellerName}</Text>
+                  <AppText style={styles.dishName}>{dish.dishName}</AppText>
+                  <AppText style={styles.dishSeller}>by {dish.sellerName}</AppText>
                   <View style={styles.dishTime}>
                     <Clock size={12} color={colors.textLight} />
-                    <Text style={styles.dishTimeText}>
+                    <AppText style={styles.dishTimeText}>
                       Until {new Date(dish.availableUntil).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit'
                       })}
-                    </Text>
+                    </AppText>
                   </View>
                   <View style={styles.dishLocation}>
                     <MapPin size={12} color={colors.textLight} />
-                    <Text style={styles.dishLocationText}>
+                    <AppText style={styles.dishLocationText}>
                       {dish.latitude.toFixed(4)}, {dish.longitude.toFixed(4)}
-                    </Text>
+                    </AppText>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -139,29 +139,29 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
         {dishesOnRoute.length === 0 && (
           <View style={styles.emptyState}>
             <Utensils size={48} color={colors.textLight} />
-            <Text style={styles.emptyStateTitle}>No dishes found on your route</Text>
-            <Text style={styles.emptyStateText}>
+            <AppText style={styles.emptyStateTitle}>No dishes found on your route</AppText>
+            <AppText style={styles.emptyStateText}>
               Set up your route preferences to discover food along your daily commute
-            </Text>
+            </AppText>
           </View>
         )}
 
         {/* Route Summary */}
         <View style={styles.routeSummary}>
-          <Text style={styles.routeSummaryTitle}>Route Summary</Text>
+          <AppText style={styles.routeSummaryTitle}>Route Summary</AppText>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Total Stops:</Text>
-            <Text style={styles.summaryValue}>{routePoints.length}</Text>
+            <AppText style={styles.summaryLabel}>Total Stops:</AppText>
+            <AppText style={styles.summaryValue}>{routePoints.length}</AppText>
           </View>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Available Dishes:</Text>
-            <Text style={styles.summaryValue}>{dishesOnRoute.length}</Text>
+            <AppText style={styles.summaryLabel}>Available Dishes:</AppText>
+            <AppText style={styles.summaryValue}>{dishesOnRoute.length}</AppText>
           </View>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Estimated Distance:</Text>
-            <Text style={styles.summaryValue}>
+            <AppText style={styles.summaryLabel}>Estimated Distance:</AppText>
+            <AppText style={styles.summaryValue}>
               {calculateTotalDistance(routePoints).toFixed(1)} km
-            </Text>
+            </AppText>
           </View>
         </View>
       </ScrollView>

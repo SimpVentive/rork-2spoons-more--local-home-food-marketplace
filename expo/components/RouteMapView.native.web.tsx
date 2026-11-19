@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 
 import { Route } from 'lucide-react-native';
 import colors from '@/constants/colors';
@@ -363,15 +363,15 @@ export default function RouteMapViewNativeWeb({
           }
         >
 
-          <Text
+          <AppText
             style={
               styles.headerTitle
             }
           >
             Your Route Map
-          </Text>
+          </AppText>
 
-          <Text
+          <AppText
             style={
               styles.routeStatsText
             }
@@ -383,7 +383,7 @@ export default function RouteMapViewNativeWeb({
             {dishesOnRoute.length}
             {' '}dishes available
 
-          </Text>
+          </AppText>
 
         </View>
 
@@ -422,13 +422,13 @@ export default function RouteMapViewNativeWeb({
         }
       >
 
-        <Text
+        <AppText
           style={
             styles.routeSummaryTitle
           }
         >
           Route Summary
-        </Text>
+        </AppText>
 
 
         <View
@@ -437,21 +437,21 @@ export default function RouteMapViewNativeWeb({
           }
         >
 
-          <Text
+          <AppText
             style={
               styles.summaryLabel
             }
           >
             Total Stops:
-          </Text>
+          </AppText>
 
-          <Text
+          <AppText
             style={
               styles.summaryValue
             }
           >
             {routePoints.length}
-          </Text>
+          </AppText>
 
         </View>
 
@@ -462,21 +462,21 @@ export default function RouteMapViewNativeWeb({
           }
         >
 
-          <Text
+          <AppText
             style={
               styles.summaryLabel
             }
           >
             Available Dishes:
-          </Text>
+          </AppText>
 
-          <Text
+          <AppText
             style={
               styles.summaryValue
             }
           >
             {dishesOnRoute.length}
-          </Text>
+          </AppText>
 
         </View>
 
@@ -790,7 +790,8 @@ const styles =
 
   });
   /*import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { MapPin, Route } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -815,35 +816,35 @@ export default function RouteMapViewNativeWeb({ routePoints, dishesOnRoute, onDi
     <View style={styles.container}>
       <View style={styles.header}>
         <Route size={20} color={colors.primary} />
-        <Text style={styles.headerTitle}>Your Route Map</Text>
+        <AppText style={styles.headerTitle}>Your Route Map</AppText>
         <View style={styles.routeStats}>
-          <Text style={styles.routeStatsText}>
+          <AppText style={styles.routeStatsText}>
             {routePoints.length} stops • {dishesOnRoute.length} dishes available
-          </Text>
+          </AppText>
         </View>
       </View>
       
       <View style={styles.webMapFallback}>
         <MapPin size={48} color={colors.textLight} />
-        <Text style={styles.webMapText}>Map view is not available on web</Text>
-        <Text style={styles.webMapSubtext}>Please use the mobile app for full map functionality</Text>
+        <AppText style={styles.webMapText}>Map view is not available on web</AppText>
+        <AppText style={styles.webMapSubtext}>Please use the mobile app for full map functionality</AppText>
       </View>
       
       <View style={styles.routeSummary}>
-        <Text style={styles.routeSummaryTitle}>Route Summary</Text>
+        <AppText style={styles.routeSummaryTitle}>Route Summary</AppText>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Total Stops:</Text>
-          <Text style={styles.summaryValue}>{routePoints.length}</Text>
+          <AppText style={styles.summaryLabel}>Total Stops:</AppText>
+          <AppText style={styles.summaryValue}>{routePoints.length}</AppText>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Available Dishes:</Text>
-          <Text style={styles.summaryValue}>{dishesOnRoute.length}</Text>
+          <AppText style={styles.summaryLabel}>Available Dishes:</AppText>
+          <AppText style={styles.summaryValue}>{dishesOnRoute.length}</AppText>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Estimated Distance:</Text>
-          <Text style={styles.summaryValue}>
+          <AppText style={styles.summaryLabel}>Estimated Distance:</AppText>
+          <AppText style={styles.summaryValue}>
             {calculateTotalDistance(routePoints).toFixed(1)} km
-          </Text>
+          </AppText>
         </View>
       </View>
     </View>

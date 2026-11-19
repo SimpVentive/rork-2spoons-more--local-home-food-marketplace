@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -11,6 +10,7 @@ import {
   Switch,
   TextInput,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -560,21 +560,21 @@ export default function CreateListingScreen() {
       <View style={styles.postingLimitsContainer}>
         <View style={styles.postingLimitsHeader}>
           <AlertTriangle size={16} color={eligibility.eligible ? colors.success : colors.warning} />
-          <Text style={[
+          <AppText style={[
             styles.postingLimitsTitle,
             { color: eligibility.eligible ? colors.success : colors.warning }
           ]}>
             Posting Status
-          </Text>
+          </AppText>
         </View>
-        <Text style={styles.postingLimitsText}>{eligibility.message}</Text>
+        <AppText style={styles.postingLimitsText}>{eligibility.message}</AppText>
         
         {!eligibility.eligible && (
           <TouchableOpacity 
             style={styles.subscribeButton}
             onPress={() => setShowSubscriptionModal(true)}
           >
-            <Text style={styles.subscribeButtonText}>Subscribe Now</Text>
+            <AppText style={styles.subscribeButtonText}>Subscribe Now</AppText>
           </TouchableOpacity>
         )}
       </View>
@@ -594,7 +594,7 @@ export default function CreateListingScreen() {
         {renderPostingLimits()}
         
         <View style={styles.listingTypeContainer}>
-          <Text style={styles.sectionTitle}>Listing Type</Text>
+          <AppText style={styles.sectionTitle}>Listing Type</AppText>
           
           <View style={styles.listingTypeOptions}>
             <TouchableOpacity
@@ -608,14 +608,14 @@ export default function CreateListingScreen() {
                 size={24} 
                 color={!formData.isLunchBox ? colors.white : colors.text} 
               />
-              <Text 
+              <AppText 
                 style={[
                   styles.listingTypeText,
                   !formData.isLunchBox && styles.selectedListingTypeText,
                 ]}
               >
                 Single Dish
-              </Text>
+              </AppText>
             </TouchableOpacity>
             
             <TouchableOpacity
@@ -633,14 +633,14 @@ export default function CreateListingScreen() {
                   formData.isLunchBox && styles.selectedLunchboxIcon,
                 ]}
               />
-              <Text 
+              <AppText 
                 style={[
                   styles.listingTypeText,
                   formData.isLunchBox && styles.selectedListingTypeText,
                 ]}
               >
                 Lunch Box
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </View>
@@ -658,13 +658,13 @@ export default function CreateListingScreen() {
               ) : (
                 <View style={styles.imagePlaceholder}>
                   <Camera size={32} color={colors.textLight} />
-                  <Text style={styles.imagePlaceholderText}>Add Dish Photo</Text>
+                  <AppText style={styles.imagePlaceholderText}>Add Dish Photo</AppText>
                 </View>
               )}
             </TouchableOpacity>
             
             {errors.image && (
-              <Text style={styles.errorText}>{errors.image}</Text>
+              <AppText style={styles.errorText}>{errors.image}</AppText>
             )}
             
             <View style={styles.form}>
@@ -691,15 +691,15 @@ export default function CreateListingScreen() {
         ) : (
           // Lunch box form
           <View style={styles.lunchBoxContainer}>
-            <Text style={styles.lunchBoxTitle}>Lunch Box Items</Text>
+            <AppText style={styles.lunchBoxTitle}>Lunch Box Items</AppText>
             {errors.lunchBoxItems && (
-              <Text style={styles.errorText}>{errors.lunchBoxItems}</Text>
+              <AppText style={styles.errorText}>{errors.lunchBoxItems}</AppText>
             )}
             
             {formData.lunchBoxItems.map((item, index) => (
               <View key={item.id} style={styles.lunchBoxItemContainer}>
                 <View style={styles.lunchBoxItemHeader}>
-                  <Text style={styles.lunchBoxItemNumber}>Item {index + 1}</Text>
+                  <AppText style={styles.lunchBoxItemNumber}>Item {index + 1}</AppText>
                   <TouchableOpacity 
                     style={styles.removeItemButton}
                     onPress={() => removeLunchBoxItem(item.id)}
@@ -762,7 +762,7 @@ export default function CreateListingScreen() {
               onPress={addLunchBoxItem}
             >
               <Plus size={16} color={colors.primary} />
-              <Text style={styles.addItemText}>Add Item</Text>
+              <AppText style={styles.addItemText}>Add Item</AppText>
             </TouchableOpacity>
           </View>
         )}
@@ -802,7 +802,7 @@ export default function CreateListingScreen() {
           />
           
           <View style={styles.foodTypeContainer}>
-            <Text style={styles.foodTypeLabel}>Food Type</Text>
+            <AppText style={styles.foodTypeLabel}>Food Type</AppText>
             
             <View style={styles.foodTypeOptions}>
               <TouchableOpacity
@@ -813,14 +813,14 @@ export default function CreateListingScreen() {
                 onPress={() => updateFormData('isVegetarian', true)}
               >
                 <Leaf size={16} color={formData.isVegetarian ? colors.white : colors.success} />
-                <Text 
+                <AppText 
                   style={[
                     styles.foodTypeText,
                     formData.isVegetarian && styles.selectedFoodTypeText,
                   ]}
                 >
                   Vegetarian
-                </Text>
+                </AppText>
               </TouchableOpacity>
               
               <TouchableOpacity
@@ -831,22 +831,22 @@ export default function CreateListingScreen() {
                 onPress={() => updateFormData('isVegetarian', false)}
               >
                 <Utensils size={16} color={!formData.isVegetarian ? colors.white : colors.error} />
-                <Text 
+                <AppText 
                   style={[
                     styles.foodTypeText,
                     !formData.isVegetarian && styles.selectedFoodTypeText,
                   ]}
                 >
                   Non-Vegetarian
-                </Text>
+                </AppText>
               </TouchableOpacity>
             </View>
           </View>
           
           <View style={styles.sectionContainer}>
-            <Text style={styles.sectionTitle}>Cuisine Type</Text>
+            <AppText style={styles.sectionTitle}>Cuisine Type</AppText>
             {errors.cuisineType && (
-              <Text style={styles.errorText}>{errors.cuisineType}</Text>
+              <AppText style={styles.errorText}>{errors.cuisineType}</AppText>
             )}
             
             <View style={styles.tagsContainer}>
@@ -860,14 +860,14 @@ export default function CreateListingScreen() {
                   ]}
                   onPress={() => updateFormData('cuisineType', cuisine)}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.tagText,
                       formData.cuisineType === cuisine && styles.selectedTagText,
                     ]}
                   >
                     {cuisine}
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               ))}
               
@@ -879,14 +879,14 @@ export default function CreateListingScreen() {
                 ]}
                 onPress={() => updateFormData('cuisineType', 'South Indian')}
               >
-                <Text
+                <AppText
                   style={[
                     styles.tagText,
                     formData.cuisineType === 'South Indian' && styles.selectedTagText,
                   ]}
                 >
                   South Indian
-                </Text>
+                </AppText>
               </TouchableOpacity>
               
               {Object.keys(SOUTH_INDIAN_SUBCUISINES).map((cuisine) => (
@@ -898,14 +898,14 @@ export default function CreateListingScreen() {
                   ]}
                   onPress={() => updateFormData('cuisineType', cuisine)}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.tagText,
                       formData.cuisineType === cuisine && styles.selectedTagText,
                     ]}
                   >
                     {cuisine}
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               ))}
             </View>
@@ -914,7 +914,7 @@ export default function CreateListingScreen() {
           {/* Show subcuisines if a South Indian main category is selected */}
           {showSubcuisines && availableSubcuisines.length > 0 && (
             <View style={styles.sectionContainer}>
-              <Text style={styles.sectionTitle}>Sub-Cuisine Type (Optional)</Text>
+              <AppText style={styles.sectionTitle}>Sub-Cuisine Type (Optional)</AppText>
               
               <View style={styles.tagsContainer}>
                 {availableSubcuisines.map((subcuisine) => (
@@ -926,14 +926,14 @@ export default function CreateListingScreen() {
                     ]}
                     onPress={() => updateFormData('subcuisineType', subcuisine)}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.tagText,
                         formData.subcuisineType === subcuisine && styles.selectedTagText,
                       ]}
                     >
                       {subcuisine}
-                    </Text>
+                    </AppText>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -941,9 +941,9 @@ export default function CreateListingScreen() {
           )}
           
           <View style={styles.sectionContainer}>
-            <Text style={styles.sectionTitle}>Packaging</Text>
+            <AppText style={styles.sectionTitle}>Packaging</AppText>
             {errors.packaging && (
-              <Text style={styles.errorText}>{errors.packaging}</Text>
+              <AppText style={styles.errorText}>{errors.packaging}</AppText>
             )}
 
             <View style={styles.tagsContainer}>
@@ -956,14 +956,14 @@ export default function CreateListingScreen() {
                   ]}
                   onPress={() => updateFormData('packaging', packaging)}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.tagText,
                       formData.packaging === packaging && styles.selectedTagText,
                     ]}
                   >
                     {packaging}
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               ))}
             </View>
@@ -971,9 +971,9 @@ export default function CreateListingScreen() {
 
           {/* Multiple Pickup Locations Section */}
           <View style={styles.sectionContainer}>
-            <Text style={styles.sectionTitle}>Pickup Locations</Text>
+            <AppText style={styles.sectionTitle}>Pickup Locations</AppText>
             {errors.pickupLocations && (
-              <Text style={styles.errorText}>{errors.pickupLocations}</Text>
+              <AppText style={styles.errorText}>{errors.pickupLocations}</AppText>
             )}
             <PickupLocationManager
               locations={formData.pickupLocations}
@@ -992,7 +992,7 @@ export default function CreateListingScreen() {
 
           {/* COD Payment Setup Section */}
           <View style={styles.sectionContainer}>
-            <Text style={styles.sectionTitle}>Payment Method</Text>
+            <AppText style={styles.sectionTitle}>Payment Method</AppText>
             <View style={styles.paymentMethodContainer}>
               {(['prepaid', 'cod', 'both'] as const).map((method) => (
                 <TouchableOpacity
@@ -1003,14 +1003,14 @@ export default function CreateListingScreen() {
                   ]}
                   onPress={() => updateFormData('paymentMethod', method)}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.paymentMethodText,
                       formData.paymentMethod === method && styles.selectedPaymentMethodText,
                     ]}
                   >
                     {method === 'prepaid' ? 'Prepaid Only' : method === 'cod' ? 'Cash on Delivery' : 'Both'}
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               ))}
             </View>
@@ -1018,7 +1018,7 @@ export default function CreateListingScreen() {
             {(formData.paymentMethod === 'cod' || formData.paymentMethod === 'both') && (
               <>
                 {errors.codDetails && (
-                  <Text style={styles.errorText}>{errors.codDetails}</Text>
+                  <AppText style={styles.errorText}>{errors.codDetails}</AppText>
                 )}
                 <CODPaymentSetup
                   codDetails={formData.codDetails}
@@ -1030,16 +1030,16 @@ export default function CreateListingScreen() {
           </View>
 
           <View style={styles.dateTimeContainer}>
-            <Text style={styles.sectionTitle}>Availability</Text>
+            <AppText style={styles.sectionTitle}>Availability</AppText>
             
             <TouchableOpacity 
               style={styles.dateTimeButton}
               onPress={() => setShowFromPicker(true)}
             >
               <Clock size={20} color={colors.primary} />
-              <Text style={styles.dateTimeButtonText}>
+              <AppText style={styles.dateTimeButtonText}>
                 Available From: {formData.availableFrom.toLocaleString()}
-              </Text>
+              </AppText>
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -1047,13 +1047,13 @@ export default function CreateListingScreen() {
               onPress={() => setShowUntilPicker(true)}
             >
               <Calendar size={20} color={colors.primary} />
-              <Text style={styles.dateTimeButtonText}>
+              <AppText style={styles.dateTimeButtonText}>
                 Available Until: {formData.availableUntil.toLocaleString()}
-              </Text>
+              </AppText>
             </TouchableOpacity>
             
             {errors.availableUntil && (
-              <Text style={styles.errorText}>{errors.availableUntil}</Text>
+              <AppText style={styles.errorText}>{errors.availableUntil}</AppText>
             )}
             
             {showFromPicker && (
@@ -1078,10 +1078,10 @@ export default function CreateListingScreen() {
           </View>
           
           <View style={styles.locationSection}>
-            <Text style={styles.sectionTitle}>Pickup Location</Text>
+            <AppText style={styles.sectionTitle}>Pickup Location</AppText>
             
             <View style={styles.switchContainer}>
-              <Text style={styles.switchLabel}>Use my default address</Text>
+              <AppText style={styles.switchLabel}>Use my default address</AppText>
               <Switch
                 value={formData.useDefaultAddress}
                 onValueChange={toggleUseDefaultAddress}
@@ -1096,9 +1096,9 @@ export default function CreateListingScreen() {
                 onPress={() => setShowLocationPicker(true)}
               >
                 <MapPin size={20} color={colors.primary} />
-                <Text style={styles.locationText}>
+                <AppText style={styles.locationText}>
                   {formData.pickupLocation.address || 'Set Pickup Location'}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity 
@@ -1106,14 +1106,14 @@ export default function CreateListingScreen() {
                 onPress={() => setShowLocationPicker(true)}
               >
                 <MapPin size={20} color={colors.primary} />
-                <Text style={styles.locationButtonText}>
+                <AppText style={styles.locationButtonText}>
                   {formData.pickupLocation.address || 'Set Custom Pickup Location'}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             )}
             
             {errors.pickupLocation && (
-              <Text style={styles.errorText}>{errors.pickupLocation}</Text>
+              <AppText style={styles.errorText}>{errors.pickupLocation}</AppText>
             )}
           </View>
           

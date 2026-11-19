@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  FlatList, 
+import {
+  View,
+  StyleSheet,
+  FlatList,
   RefreshControl,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
@@ -83,14 +83,14 @@ export default function OrdersScreen() {
           ]}
           onPress={() => setActiveTab('buying')}
         >
-          <Text
+          <AppText
             style={[
               styles.tabText,
               activeTab === 'buying' && styles.activeTabText,
             ]}
           >
             Orders Placed
-          </Text>
+          </AppText>
         </PressableScale>
         
         <PressableScale
@@ -100,14 +100,14 @@ export default function OrdersScreen() {
           ]}
           onPress={() => setActiveTab('selling')}
         >
-          <Text
+          <AppText
             style={[
               styles.tabText,
               activeTab === 'selling' && styles.activeTabText,
             ]}
           >
             Orders Received
-          </Text>
+          </AppText>
         </PressableScale>
       </View>
       

@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  TouchableOpacity, 
-  Text, 
-  StyleSheet, 
+import {
+  TouchableOpacity,
+  StyleSheet,
   ActivityIndicator,
   ViewStyle,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { UserPlus, Check } from 'lucide-react-native';
 import colors from '@/constants/colors';
 
@@ -59,9 +59,9 @@ const FollowButton: React.FC<FollowButtonProps> = ({
           ) : (
             <UserPlus size={iconSize} color={colors.white} />
           )}
-          <Text style={textStyles}>
+          <AppText style={textStyles}>
             {isFollowing ? 'Following' : 'Follow'}
-          </Text>
+          </AppText>
         </>
       )}
     </TouchableOpacity>

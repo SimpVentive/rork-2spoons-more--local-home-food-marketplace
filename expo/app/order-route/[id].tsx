@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   Linking,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Navigation, Phone, MessageSquare, Clock, MapPin } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
@@ -164,7 +164,7 @@ export default function OrderRouteScreen() {
   if (!order) {
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>Order not found</Text>
+        <AppText style={styles.errorText}>Order not found</AppText>
       </View>
     );
   }
@@ -175,16 +175,16 @@ export default function OrderRouteScreen() {
         <TouchableOpacity onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>Pickup Route</Text>
+        <AppText style={styles.title}>Pickup Route</AppText>
         <View style={{ width: 24 }} />
       </View>
 
       <View style={styles.content}>
         {/* Order Info */}
         <View style={styles.infoCard}>
-          <Text style={styles.dishName}>{order.dishName}</Text>
-          <Text style={styles.sellerName}>from {order.sellerName}</Text>
-          <Text style={styles.statusBadge}>{order.status.toUpperCase()}</Text>
+          <AppText style={styles.dishName}>{order.dishName}</AppText>
+          <AppText style={styles.sellerName}>from {order.sellerName}</AppText>
+          <AppText style={styles.statusBadge}>{order.status.toUpperCase()}</AppText>
         </View>
 
         {/* Location Info */}
@@ -192,8 +192,8 @@ export default function OrderRouteScreen() {
           <View style={styles.locationItem}>
             <MapPin size={20} color={colors.primary} />
             <View style={styles.locationText}>
-              <Text style={styles.locationLabel}>Pickup Location</Text>
-              <Text style={styles.locationAddress}>{order.sellerAddress}</Text>
+              <AppText style={styles.locationLabel}>Pickup Location</AppText>
+              <AppText style={styles.locationAddress}>{order.sellerAddress}</AppText>
             </View>
           </View>
         </View>
@@ -205,16 +205,16 @@ export default function OrderRouteScreen() {
               <View style={styles.routeItem}>
                 <Navigation size={20} color={colors.primary} />
                 <View>
-                  <Text style={styles.routeLabel}>Distance</Text>
-                  <Text style={styles.routeValue}>{routeInfo.distance.toFixed(1)} km</Text>
+                  <AppText style={styles.routeLabel}>Distance</AppText>
+                  <AppText style={styles.routeValue}>{routeInfo.distance.toFixed(1)} km</AppText>
                 </View>
               </View>
 
               <View style={styles.routeItem}>
                 <Clock size={20} color={colors.primary} />
                 <View>
-                  <Text style={styles.routeLabel}>Est. Time</Text>
-                  <Text style={styles.routeValue}>{routeInfo.duration} mins</Text>
+                  <AppText style={styles.routeLabel}>Est. Time</AppText>
+                  <AppText style={styles.routeValue}>{routeInfo.duration} mins</AppText>
                 </View>
               </View>
             </View>
@@ -235,28 +235,28 @@ export default function OrderRouteScreen() {
         <View style={styles.contactButtons}>
           <TouchableOpacity style={styles.contactButton} onPress={handleCallSeller}>
             <Phone size={20} color={colors.primary} />
-            <Text style={styles.contactButtonText}>Call Seller</Text>
+            <AppText style={styles.contactButtonText}>Call Seller</AppText>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.contactButton} onPress={handleMessageSeller}>
             <MessageSquare size={20} color={colors.primary} />
-            <Text style={styles.contactButtonText}>Message</Text>
+            <AppText style={styles.contactButtonText}>Message</AppText>
           </TouchableOpacity>
         </View>
 
         {/* Seller Contact */}
         <View style={styles.sellerCard}>
-          <Text style={styles.sellerCardTitle}>Seller Contact</Text>
-          <Text style={styles.sellerName}>{order.sellerName}</Text>
-          <Text style={styles.sellerPhone}>{order.sellerPhone}</Text>
-          <Text style={styles.sellerAddress}>{order.sellerAddress}</Text>
+          <AppText style={styles.sellerCardTitle}>Seller Contact</AppText>
+          <AppText style={styles.sellerName}>{order.sellerName}</AppText>
+          <AppText style={styles.sellerPhone}>{order.sellerPhone}</AppText>
+          <AppText style={styles.sellerAddress}>{order.sellerAddress}</AppText>
         </View>
 
         {/* Instructions */}
         {order.deliveryInstructions && (
           <View style={styles.instructionsCard}>
-            <Text style={styles.instructionsTitle}>Pickup Instructions</Text>
-            <Text style={styles.instructionsText}>{order.deliveryInstructions}</Text>
+            <AppText style={styles.instructionsTitle}>Pickup Instructions</AppText>
+            <AppText style={styles.instructionsText}>{order.deliveryInstructions}</AppText>
           </View>
         )}
       </View>

@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
   TouchableWithoutFeedback,
   Alert,
   Platform,
   ScrollView,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Bell, X, MapPin, Navigation } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useNotificationsStore } from '@/store/notifications-store';
@@ -144,7 +144,7 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                 <View style={styles.iconContainer}>
                   <Bell size={24} color={colors.primary} />
                 </View>
-                <Text style={styles.title}>Notify Me</Text>
+                <AppText style={styles.title}>Notify Me</AppText>
                 <TouchableOpacity 
                   style={styles.closeButton}
                   onPress={handleClose}
@@ -153,9 +153,9 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                 </TouchableOpacity>
               </View>
               
-              <Text style={styles.description}>
+              <AppText style={styles.description}>
                 Get notified when this dish or similar dishes become available in your area or on your route.
-              </Text>
+              </AppText>
               
               <ScrollView style={styles.scrollContent} contentContainerStyle={styles.scrollContentInner} showsVerticalScrollIndicator={true} bounces={false}>
                 <View style={styles.form}>
@@ -167,7 +167,7 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                     containerStyle={styles.inputContainer}
                   />
                   
-                  <Text style={styles.sectionTitle}>South Indian Cuisine (Optional)</Text>
+                  <AppText style={styles.sectionTitle}>South Indian Cuisine (Optional)</AppText>
                   <View style={styles.cuisineContainer}>
                     {Object.keys(ESSENTIAL_SOUTH_INDIAN).map((cuisine) => (
                       <TouchableOpacity
@@ -178,19 +178,19 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                         ]}
                         onPress={() => handleCuisineSelect(cuisine)}
                       >
-                        <Text style={[
+                        <AppText style={[
                           styles.cuisineTagText,
                           selectedCuisine === cuisine && styles.selectedCuisineTagText
                         ]}>
                           {cuisine}
-                        </Text>
+                        </AppText>
                       </TouchableOpacity>
                     ))}
                   </View>
                   
                   {selectedCuisine && getAvailableSubcuisines().length > 0 && (
                     <>
-                      <Text style={styles.sectionTitle}>Sub-Cuisine (Optional)</Text>
+                      <AppText style={styles.sectionTitle}>Sub-Cuisine (Optional)</AppText>
                       <View style={styles.cuisineContainer}>
                         {getAvailableSubcuisines().map((subcuisine: string) => (
                           <TouchableOpacity
@@ -201,12 +201,12 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                             ]}
                             onPress={() => handleSubCuisineSelect(subcuisine)}
                           >
-                            <Text style={[
+                            <AppText style={[
                               styles.cuisineTagText,
                               selectedSubCuisine === subcuisine && styles.selectedCuisineTagText
                             ]}>
                               {subcuisine}
-                            </Text>
+                            </AppText>
                           </TouchableOpacity>
                         ))}
                       </View>
@@ -215,7 +215,7 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                   
                   {user && (
                     <>
-                      <Text style={styles.sectionTitle}>Notify me on my route (Optional)</Text>
+                      <AppText style={styles.sectionTitle}>Notify me on my route (Optional)</AppText>
                       <View style={styles.routeContainer}>
                         <TouchableOpacity
                           style={[
@@ -225,12 +225,12 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                           onPress={() => setRouteType(routeType === 'homeToOffice' ? null : 'homeToOffice')}
                         >
                           <Navigation size={16} color={routeType === 'homeToOffice' ? colors.white : colors.primary} />
-                          <Text style={[
+                          <AppText style={[
                             styles.routeOptionText,
                             routeType === 'homeToOffice' && styles.selectedRouteOptionText
                           ]}>
                             Home to Office
-                          </Text>
+                          </AppText>
                         </TouchableOpacity>
                         
                         <TouchableOpacity
@@ -241,24 +241,24 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                           onPress={() => setRouteType(routeType === 'officeToHome' ? null : 'officeToHome')}
                         >
                           <Navigation size={16} color={routeType === 'officeToHome' ? colors.white : colors.primary} />
-                          <Text style={[
+                          <AppText style={[
                             styles.routeOptionText,
                             routeType === 'officeToHome' && styles.selectedRouteOptionText
                           ]}>
                             Office to Home
-                          </Text>
+                          </AppText>
                         </TouchableOpacity>
                       </View>
                       
                       {routeType && !hasRouteData() && (
-                        <Text style={styles.routeWarning}>
+                        <AppText style={styles.routeWarning}>
                           You have not set up your {routeType === 'homeToOffice' ? 'home to office' : 'office to home'} route yet. Please set it up in your profile settings.
-                        </Text>
+                        </AppText>
                       )}
                     </>
                   )}
                   
-                  <Text style={styles.orText}>- OR -</Text>
+                  <AppText style={styles.orText}>- OR -</AppText>
                   
                   <Input
                     label="Location (Optional)"
@@ -301,7 +301,7 @@ export const NotifyMeModal: React.FC<NotifyMeModalProps> = ({
                     style={styles.cancelButton}
                     onPress={handleClose}
                   >
-                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                    <AppText style={styles.cancelButtonText}>Cancel</AppText>
                   </TouchableOpacity>
                 </View>
               </ScrollView>

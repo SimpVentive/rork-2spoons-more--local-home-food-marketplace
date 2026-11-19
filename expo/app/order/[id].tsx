@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
   Alert,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { 
@@ -43,7 +43,7 @@ export default function OrderDetailsScreen() {
   if (!order || !user) {
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>Order not found</Text>
+        <AppText style={styles.errorText}>Order not found</AppText>
       </View>
     );
   }
@@ -189,17 +189,17 @@ export default function OrderDetailsScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
         <ArrowLeft size={22} color={colors.text} />
-        <Text style={styles.backButtonText}>Back</Text>
+        <AppText style={styles.backButtonText}>Back</AppText>
       </TouchableOpacity>
       <View style={styles.header}>
         <View style={styles.orderStatusContainer}>
-          <Text style={styles.orderIdText}>Order #{order.id.slice(0, 8)}</Text>
+          <AppText style={styles.orderIdText}>Order #{order.id.slice(0, 8)}</AppText>
           <OrderStatusBadge status={order.status} />
         </View>
         
-        <Text style={styles.dateText}>
+        <AppText style={styles.dateText}>
           Ordered on {formatDateTime(order.createdAt)}
-        </Text>
+        </AppText>
       </View>
       
       <View style={styles.card}>
@@ -211,9 +211,9 @@ export default function OrderDetailsScreen() {
           />
           
           <View style={styles.dishInfo}>
-            <Text style={styles.dishName}>{order.listingSnapshot?.dishName}</Text>
-            <Text style={styles.dishPrice}>₹{order.listingSnapshot?.price} x {order.quantity}</Text>
-            <Text style={styles.totalPrice}>Total: ₹{order.totalPrice}</Text>
+            <AppText style={styles.dishName}>{order.listingSnapshot?.dishName}</AppText>
+            <AppText style={styles.dishPrice}>₹{order.listingSnapshot?.price} x {order.quantity}</AppText>
+            <AppText style={styles.totalPrice}>Total: ₹{order.totalPrice}</AppText>
           </View>
         </View>
         
@@ -222,49 +222,49 @@ export default function OrderDetailsScreen() {
           onPress={() => router.push(`/profile/${order.sellerId}` as any)}
         >
           <View style={styles.sellerInfo}>
-            <Text style={styles.sellerLabel}>Seller</Text>
-            <Text style={styles.sellerName}>{order.listingSnapshot?.sellerName}</Text>
+            <AppText style={styles.sellerLabel}>Seller</AppText>
+            <AppText style={styles.sellerName}>{order.listingSnapshot?.sellerName}</AppText>
           </View>
           <ChevronRight size={20} color={colors.textLight} />
         </TouchableOpacity>
         
         <View style={styles.deliveryContainer}>
           <View style={styles.deliveryMethod}>
-            <Text style={styles.deliveryLabel}>Delivery Method</Text>
-            <Text style={styles.deliveryValue}>{order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery'}</Text>
+            <AppText style={styles.deliveryLabel}>Delivery Method</AppText>
+            <AppText style={styles.deliveryValue}>{order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery'}</AppText>
           </View>
           
           <View style={styles.deliveryAddress}>
             <MapPin size={16} color={colors.primary} />
-            <Text style={styles.addressText}>
+            <AppText style={styles.addressText}>
               {order.deliveryMethod === 'pickup' 
                 ? order.listingSnapshot?.location?.address || order.sellerAddress 
                 : order.deliveryAddress || 'No address provided'}
-            </Text>
+            </AppText>
           </View>
         </View>
         
         <View style={styles.paymentContainer}>
-          <Text style={styles.paymentLabel}>Payment Method</Text>
-          <Text style={styles.paymentValue}>
+          <AppText style={styles.paymentLabel}>Payment Method</AppText>
+          <AppText style={styles.paymentValue}>
             {order.paymentMethod === 'cash' 
               ? 'Cash on Delivery' 
               : order.paymentMethod === 'upi' 
                 ? 'UPI' 
                 : 'Online Payment'}
-          </Text>
+          </AppText>
         </View>
       </View>
       
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Order Timeline</Text>
+        <AppText style={styles.sectionTitle}>Order Timeline</AppText>
         
         <View style={styles.timelineContainer}>
           <View style={styles.timelineItem}>
             <View style={[styles.timelineDot, styles.completedDot]} />
             <View style={styles.timelineContent}>
-              <Text style={styles.timelineTitle}>Order Placed</Text>
-              <Text style={styles.timelineTime}>{formatDateTime(order.createdAt)}</Text>
+              <AppText style={styles.timelineTitle}>Order Placed</AppText>
+              <AppText style={styles.timelineTime}>{formatDateTime(order.createdAt)}</AppText>
             </View>
           </View>
           
@@ -273,10 +273,10 @@ export default function OrderDetailsScreen() {
           <View style={styles.timelineItem}>
             <View style={[styles.timelineDot, order.acceptedAt ? styles.completedDot : {}]} />
             <View style={styles.timelineContent}>
-              <Text style={styles.timelineTitle}>Order Accepted</Text>
-              <Text style={styles.timelineTime}>
+              <AppText style={styles.timelineTitle}>Order Accepted</AppText>
+              <AppText style={styles.timelineTime}>
                 {order.acceptedAt ? formatDateTime(order.acceptedAt) : 'Pending'}
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -285,10 +285,10 @@ export default function OrderDetailsScreen() {
           <View style={styles.timelineItem}>
             <View style={[styles.timelineDot, order.readyAt ? styles.completedDot : {}]} />
             <View style={styles.timelineContent}>
-              <Text style={styles.timelineTitle}>Ready for Pickup/Delivery</Text>
-              <Text style={styles.timelineTime}>
+              <AppText style={styles.timelineTitle}>Ready for Pickup/Delivery</AppText>
+              <AppText style={styles.timelineTime}>
                 {order.readyAt ? formatDateTime(order.readyAt) : 'Pending'}
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -297,10 +297,10 @@ export default function OrderDetailsScreen() {
           <View style={styles.timelineItem}>
             <View style={[styles.timelineDot, order.deliveredAt ? styles.completedDot : {}]} />
             <View style={styles.timelineContent}>
-              <Text style={styles.timelineTitle}>Delivered</Text>
-              <Text style={styles.timelineTime}>
+              <AppText style={styles.timelineTitle}>Delivered</AppText>
+              <AppText style={styles.timelineTime}>
                 {order.deliveredAt ? formatDateTime(order.deliveredAt) : 'Pending'}
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -309,10 +309,10 @@ export default function OrderDetailsScreen() {
           <View style={styles.timelineItem}>
             <View style={[styles.timelineDot, order.completedAt ? styles.completedDot : {}]} />
             <View style={styles.timelineContent}>
-              <Text style={styles.timelineTitle}>Completed</Text>
-              <Text style={styles.timelineTime}>
+              <AppText style={styles.timelineTitle}>Completed</AppText>
+              <AppText style={styles.timelineTime}>
                 {order.completedAt ? formatDateTime(order.completedAt) : 'Pending'}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -321,9 +321,9 @@ export default function OrderDetailsScreen() {
       {order.status === 'cancelled' && (
         <View style={styles.cancelledCard}>
           <AlertTriangle size={20} color={colors.error} />
-          <Text style={styles.cancelledText}>
+          <AppText style={styles.cancelledText}>
             This order was cancelled on {formatDateTime(order.cancelledAt || '')}
-          </Text>
+          </AppText>
         </View>
       )}
       
@@ -334,8 +334,8 @@ export default function OrderDetailsScreen() {
       {showRatingModal && (
         <View style={styles.ratingModalContainer}>
           <View style={styles.ratingModal}>
-            <Text style={styles.ratingTitle}>Rate Your Order</Text>
-            <Text style={styles.ratingSubtitle}>How was your experience?</Text>
+            <AppText style={styles.ratingTitle}>Rate Your Order</AppText>
+            <AppText style={styles.ratingSubtitle}>How was your experience?</AppText>
             
             <View style={styles.starsContainer}>
               <RatingStars

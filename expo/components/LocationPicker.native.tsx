@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
+import {
+  View,
+  StyleSheet,
+  Modal,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
   ScrollView,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, Search, MapPin, Navigation, CheckCircle, Route } from 'lucide-react-native';
 import * as Location from 'expo-location';
 
@@ -311,7 +311,7 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
+            <AppText style={styles.title}>{title}</AppText>
             <View style={styles.headerButtons}>
               {(showRoute || routePoints.length > 0) && (
                 <TouchableOpacity 
@@ -350,7 +350,7 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
                   onPress={() => handleSelectSearchResult(result)}
                 >
                   <MapPin size={16} color={colors.primary} />
-                  <Text style={styles.searchResultText} numberOfLines={2}>{result.address}</Text>
+                  <AppText style={styles.searchResultText} numberOfLines={2}>{result.address}</AppText>
                   <CheckCircle size={16} color={colors.primary} style={styles.checkIcon} />
                 </TouchableOpacity>
               ))}
@@ -414,9 +414,9 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
                       index === 0 && styles.startMarker,
                       index === routePoints.length - 1 && styles.endMarker
                     ]}>
-                      <Text style={styles.routeMarkerText}>
+                      <AppText style={styles.routeMarkerText}>
                         {index === 0 ? '🏠' : index === routePoints.length - 1 ? '🏢' : index}
-                      </Text>
+                      </AppText>
                     </View>
                   </Marker>
                 ))}
@@ -446,7 +446,7 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
                     pinColor={colors.success}
                   >
                     <View style={styles.dishMarker}>
-                      <Text style={styles.dishMarkerText}>🍽️</Text>
+                      <AppText style={styles.dishMarkerText}>🍽️</AppText>
                     </View>
                   </Marker>
                 ))}
@@ -454,12 +454,12 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
             ) : (
               <View style={styles.webMapFallback}>
                 <MapPin size={48} color={colors.textLight} />
-                <Text style={styles.webMapText}>
+                <AppText style={styles.webMapText}>
                   Interactive map not available on web
-                </Text>
-                <Text style={styles.webMapSubtext}>
+                </AppText>
+                <AppText style={styles.webMapSubtext}>
                   Please use the search function above to find locations
-                </Text>
+                </AppText>
               </View>
             )}
             
@@ -491,14 +491,14 @@ const LocationPickerNative: React.FC<LocationPickerProps> = ({
           </View>
           
           <View style={styles.addressContainer}>
-            <Text style={styles.addressLabel}>Selected Address:</Text>
-            <Text style={styles.addressText}>{location.address || 'Tap on the map to select a location'}</Text>
+            <AppText style={styles.addressLabel}>Selected Address:</AppText>
+            <AppText style={styles.addressText}>{location.address || 'Tap on the map to select a location'}</AppText>
             
             {showRouteOverlay && routePoints.length > 0 && (
               <View style={styles.routeInfo}>
-                <Text style={styles.routeInfoText}>
+                <AppText style={styles.routeInfoText}>
                   📍 Showing {routePoints.length} route points and {dishesOnRoute.length} available dishes
-                </Text>
+                </AppText>
               </View>
             )}
           </View>

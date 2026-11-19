@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   TextInput,
@@ -10,6 +9,7 @@ import {
   Dimensions,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Search, SlidersHorizontal, X, Leaf, Flame, Clock, Star, Route } from 'lucide-react-native';
@@ -200,19 +200,19 @@ export default function SearchScreen() {
           />
           {(isExpired || isSoldOut) && (
             <View style={styles.cardOverlay}>
-              <Text style={styles.cardOverlayText}>
+              <AppText style={styles.cardOverlayText}>
                 {isExpired ? 'EXPIRED' : 'SOLD OUT'}
-              </Text>
+              </AppText>
             </View>
           )}
           <View style={styles.cardPriceBadge}>
-            <Text style={styles.cardPriceText}>from ₹{item.price}</Text>
+            <AppText style={styles.cardPriceText}>from ₹{item.price}</AppText>
           </View>
           <View style={item.isVegetarian ? styles.vegDot : styles.nonVegDot} />
         </View>
 
         <View style={styles.cardContent}>
-          <Text style={styles.cardTitle} numberOfLines={1}>{item.dishName}</Text>
+          <AppText style={styles.cardTitle} numberOfLines={1}>{item.dishName}</AppText>
 
           <View style={styles.cardSellerRow}>
             <Image
@@ -229,27 +229,27 @@ export default function SearchScreen() {
               contentFit="cover"
               cachePolicy="memory-disk"
             />
-            <Text style={styles.cardSellerName} numberOfLines={1}>{item.sellerName}</Text>
+            <AppText style={styles.cardSellerName} numberOfLines={1}>{item.sellerName}</AppText>
             <View style={styles.cardSellerRating}>
               <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
-              <Text style={styles.cardRatingText}>
+              <AppText style={styles.cardRatingText}>
                 {item.sellerRating > 0 ? item.sellerRating.toFixed(1) : 'New'}
-              </Text>
+              </AppText>
             </View>
           </View>
 
           <View style={styles.cardFooter}>
             <View style={styles.cardRating}>
               <Star size={11} color={designTokens.colors.ratingAmber} fill={designTokens.colors.ratingAmber} />
-              <Text style={styles.cardRatingText}>
+              <AppText style={styles.cardRatingText}>
                 {item.reviewCount ? `${item.rating?.toFixed(1)} (${item.reviewCount})` : 'New dish'}
-              </Text>
+              </AppText>
             </View>
             <View style={styles.cardTime}>
               <Clock size={11} color={isExpired ? colors.error : colors.textLight} />
-              <Text style={[styles.cardTimeText, isExpired && { color: colors.error }]}>
+              <AppText style={[styles.cardTimeText, isExpired && { color: colors.error }]}>
                 {getTimeRemaining()}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -273,9 +273,9 @@ export default function SearchScreen() {
               style={[styles.cuisineChip, isActive && styles.cuisineChipActive]}
               onPress={() => handleCuisinePress(cuisine)}
             >
-              <Text style={[styles.cuisineChipText, isActive && styles.cuisineChipTextActive]}>
+              <AppText style={[styles.cuisineChipText, isActive && styles.cuisineChipTextActive]}>
                 {cuisine}
-              </Text>
+              </AppText>
             </PressableScale>
           );
         })}
@@ -300,9 +300,9 @@ export default function SearchScreen() {
                   {renderQuickFilterIcon(filter.icon, isActive)}
                 </View>
               )}
-              <Text style={[styles.quickFilterText, isActive && styles.quickFilterTextActive]}>
+              <AppText style={[styles.quickFilterText, isActive && styles.quickFilterTextActive]}>
                 {filter.label}
-              </Text>
+              </AppText>
             </PressableScale>
           );
         })}
@@ -310,19 +310,19 @@ export default function SearchScreen() {
 
       {activeFilterCount > 0 && (
         <View style={styles.activeFiltersBar}>
-          <Text style={styles.activeFiltersText}>
+          <AppText style={styles.activeFiltersText}>
             {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
-          </Text>
+          </AppText>
           <PressableScale onPress={handleClearFilters} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.clearFiltersText}>Clear all</Text>
+            <AppText style={styles.clearFiltersText}>Clear all</AppText>
           </PressableScale>
         </View>
       )}
 
       <View style={styles.resultsHeader}>
-        <Text style={styles.resultsCount}>
+        <AppText style={styles.resultsCount}>
           {displayListings.length} {displayListings.length === 1 ? 'dish' : 'dishes'} found
-        </Text>
+        </AppText>
       </View>
     </View>
   );
@@ -376,7 +376,7 @@ export default function SearchScreen() {
             <SlidersHorizontal size={20} color={activeFilterCount > 0 ? colors.white : colors.primary} />
             {activeFilterCount > 0 && (
               <View style={styles.filterBadge}>
-                <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+                <AppText style={styles.filterBadgeText}>{activeFilterCount}</AppText>
               </View>
             )}
           </PressableScale>

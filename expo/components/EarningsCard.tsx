@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
   FlatList,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import {
   DollarSign,
   TrendingUp,
@@ -106,19 +106,19 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
               )}
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.transactionAmount, { color: colors.text }]}>
+              <AppText style={[styles.transactionAmount, { color: colors.text }]}>
                 {formatCurrency(item.amount)}
-              </Text>
-              <Text style={[styles.transactionType, { color: colors.textLight }]}>
+              </AppText>
+              <AppText style={[styles.transactionType, { color: colors.textLight }]}>
                 {getPaymentMethodLabel(item.paymentMethod)}
-              </Text>
+              </AppText>
             </View>
           </View>
 
           <View style={styles.transactionRight}>
-            <Text style={[styles.transactionStatus, { color: statusColor }]}>
+            <AppText style={[styles.transactionStatus, { color: statusColor }]}>
               {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-            </Text>
+            </AppText>
             <ChevronDown
               size={18}
               color={colors.textLight}
@@ -204,9 +204,9 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
             >
               <DollarSign size={24} color={designTokens.colors.white} />
             </View>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
+            <AppText style={[styles.headerTitle, { color: colors.text }]}>
               Total Earnings
-            </Text>
+            </AppText>
           </View>
 
           {/* Period Selector */}
@@ -227,7 +227,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
                 accessibilityRole="radio"
                 accessibilityState={{ selected: period === p }}
               >
-                <Text
+                <AppText
                   style={[
                     styles.periodButtonText,
                     {
@@ -237,7 +237,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
                   ]}
                 >
                   {p.charAt(0).toUpperCase()}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             ))}
           </View>
@@ -245,12 +245,12 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
 
         {/* Total Amount */}
         <View style={styles.amountSection}>
-          <Text style={[styles.totalAmount, { color: designTokens.colors.primary }]}>
+          <AppText style={[styles.totalAmount, { color: designTokens.colors.primary }]}>
             {formatCurrency(totalEarnings)}
-          </Text>
-          <Text style={[styles.amountLabel, { color: colors.textLight }]}>
+          </AppText>
+          <AppText style={[styles.amountLabel, { color: colors.textLight }]}>
             {period.charAt(0).toUpperCase() + period.slice(1)} Earnings
-          </Text>
+          </AppText>
         </View>
 
         {/* Breakdown Toggle */}
@@ -270,9 +270,9 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
         >
           <View style={styles.toggleLeft}>
             <TrendingUp size={18} color={designTokens.colors.primary} />
-            <Text style={[styles.toggleText, { color: colors.text }]}>
+            <AppText style={[styles.toggleText, { color: colors.text }]}>
               Breakdown
-            </Text>
+            </AppText>
           </View>
           <ChevronDown
             size={18}
@@ -320,9 +320,9 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
       {/* Transactions Section */}
       {transactions.length > 0 && (
         <View style={styles.transactionsSection}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          <AppText style={[styles.sectionTitle, { color: colors.text }]}>
             Recent Transactions
-          </Text>
+          </AppText>
 
           <FlatList
             data={transactions}
@@ -339,12 +339,12 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
       {transactions.length === 0 && totalEarnings === 0 && (
         <View style={styles.emptyState}>
           <DollarSign size={48} color={colors.textLight} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          <AppText style={[styles.emptyTitle, { color: colors.text }]}>
             No Earnings Yet
-          </Text>
-          <Text style={[styles.emptyDescription, { color: colors.textLight }]}>
+          </AppText>
+          <AppText style={[styles.emptyDescription, { color: colors.textLight }]}>
             Start selling to see your earnings here
-          </Text>
+          </AppText>
         </View>
       )}
 
@@ -362,8 +362,8 @@ interface DetailRowProps {
 
 const DetailRow: React.FC<DetailRowProps> = ({ label, value, colors }) => (
   <View style={styles.detailRow}>
-    <Text style={[styles.detailLabel, { color: colors.textLight }]}>{label}</Text>
-    <Text style={[styles.detailValue, { color: colors.text }]}>{value}</Text>
+    <AppText style={[styles.detailLabel, { color: colors.textLight }]}>{label}</AppText>
+    <AppText style={[styles.detailValue, { color: colors.text }]}>{value}</AppText>
   </View>
 );
 
@@ -377,11 +377,11 @@ const BreakdownItem: React.FC<BreakdownItemProps> = ({ label, amount, color }) =
   <View style={styles.breakdownItem}>
     <View style={styles.breakdownLeft}>
       <View style={[styles.colorDot, { backgroundColor: color }]} />
-      <Text style={styles.breakdownLabel}>{label}</Text>
+      <AppText style={styles.breakdownLabel}>{label}</AppText>
     </View>
-    <Text style={[styles.breakdownAmount, { color }]}>
+    <AppText style={[styles.breakdownAmount, { color }]}>
       ₹{amount.toLocaleString('en-IN')}
-    </Text>
+    </AppText>
   </View>
 );
 
@@ -405,12 +405,12 @@ const StatusCard: React.FC<StatusCardProps> = ({ icon, label, amount, background
       ]}
     >
       <View style={styles.statusCardIcon}>{icon}</View>
-      <Text style={[styles.statusCardLabel, { color: colors.textLight }]}>
+      <AppText style={[styles.statusCardLabel, { color: colors.textLight }]}>
         {label}
-      </Text>
-      <Text style={[styles.statusCardAmount, { color: colors.text }]}>
+      </AppText>
+      <AppText style={[styles.statusCardAmount, { color: colors.text }]}>
         ₹{amount.toLocaleString('en-IN')}
-      </Text>
+      </AppText>
     </View>
   );
 };

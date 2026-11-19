@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Switch,
   TouchableOpacity,
   ScrollView,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Clock, DollarSign, AlertCircle, Info } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
@@ -75,10 +75,10 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>💳 Payment Options</Text>
-        <Text style={[styles.subtitle, { color: colors.textLight }]}>
+        <AppText style={[styles.title, { color: colors.text }]}>💳 Payment Options</AppText>
+        <AppText style={[styles.subtitle, { color: colors.textLight }]}>
           Enable Cash on Delivery payment method
-        </Text>
+        </AppText>
       </View>
 
       {/* COD Toggle */}
@@ -94,12 +94,12 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
       >
         <View style={styles.toggleHeader}>
           <View>
-            <Text style={[styles.toggleTitle, { color: colors.text }]}>
+            <AppText style={[styles.toggleTitle, { color: colors.text }]}>
               Cash on Delivery (COD)
-            </Text>
-            <Text style={[styles.toggleSubtitle, { color: colors.textLight }]}>
+            </AppText>
+            <AppText style={[styles.toggleSubtitle, { color: colors.textLight }]}>
               Buyers pay when picking up
-            </Text>
+            </AppText>
           </View>
           <Switch
             value={codEnabled}
@@ -128,27 +128,27 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
             ]}
           >
             <Info size={16} color={designTokens.colors.info} />
-            <Text style={[styles.infoText, { color: designTokens.colors.info }]}>
+            <AppText style={[styles.infoText, { color: designTokens.colors.info }]}>
               After the pickup time window ends, you'll get a popup asking if the dish was sold.
-            </Text>
+            </AppText>
           </View>
 
           {/* Pickup Time Window */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Clock size={20} color={designTokens.colors.primary} />
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                 Pickup Time Window
-              </Text>
+              </AppText>
             </View>
 
-            <Text style={[styles.label, { color: colors.textLight }]}>
+            <AppText style={[styles.label, { color: colors.textLight }]}>
               Set when customers can pick up the dish
-            </Text>
+            </AppText>
 
             <View style={styles.timeContainer}>
               <View style={styles.timeField}>
-                <Text style={[styles.timeLabel, { color: colors.text }]}>Start Time</Text>
+                <AppText style={[styles.timeLabel, { color: colors.text }]}>Start Time</AppText>
                 <View
                   style={[
                     styles.timeInput,
@@ -158,9 +158,9 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                     },
                   ]}
                 >
-                  <Text style={[styles.timeValue, { color: colors.text }]}>
+                  <AppText style={[styles.timeValue, { color: colors.text }]}>
                     {timeWindowStart}
-                  </Text>
+                  </AppText>
                 </View>
                 <TouchableOpacity
                   style={[styles.timeButton, { backgroundColor: designTokens.colors.primary }]}
@@ -173,12 +173,12 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                     setTimeWindowStart(`${hours}:${minutes}`);
                   }}
                 >
-                  <Text style={styles.timeButtonText}>Set</Text>
+                  <AppText style={styles.timeButtonText}>Set</AppText>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.timeField}>
-                <Text style={[styles.timeLabel, { color: colors.text }]}>End Time</Text>
+                <AppText style={[styles.timeLabel, { color: colors.text }]}>End Time</AppText>
                 <View
                   style={[
                     styles.timeInput,
@@ -188,7 +188,7 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                     },
                   ]}
                 >
-                  <Text style={[styles.timeValue, { color: colors.text }]}>{timeWindowEnd}</Text>
+                  <AppText style={[styles.timeValue, { color: colors.text }]}>{timeWindowEnd}</AppText>
                 </View>
                 <TouchableOpacity
                   style={[styles.timeButton, { backgroundColor: designTokens.colors.primary }]}
@@ -200,28 +200,28 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                     setTimeWindowEnd(`${hours}:${minutes}`);
                   }}
                 >
-                  <Text style={styles.timeButtonText}>Set</Text>
+                  <AppText style={styles.timeButtonText}>Set</AppText>
                 </TouchableOpacity>
               </View>
             </View>
 
-            <Text style={[styles.hint, { color: colors.textLight }]}>
+            <AppText style={[styles.hint, { color: colors.textLight }]}>
               Example: 2:00 PM - 2:30 PM for a 30-minute pickup window
-            </Text>
+            </AppText>
           </View>
 
           {/* Confirmation Timeout */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Clock size={20} color={designTokens.colors.primary} />
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <AppText style={[styles.sectionTitle, { color: colors.text }]}>
                 Confirmation Timeout
-              </Text>
+              </AppText>
             </View>
 
-            <Text style={[styles.label, { color: colors.textLight }]}>
+            <AppText style={[styles.label, { color: colors.textLight }]}>
               Minutes after pickup time ends to show payment confirmation popup
-            </Text>
+            </AppText>
 
             <View
               style={[
@@ -239,10 +239,10 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                 }}
                 disabled={confirmationTimeout <= 1}
               >
-                <Text style={{ fontSize: 20, color: designTokens.colors.primary }}>−</Text>
+                <AppText style={{ fontSize: 20, color: designTokens.colors.primary }}>−</AppText>
               </TouchableOpacity>
 
-              <Text
+              <AppText
                 style={[
                   styles.timeoutValue,
                   {
@@ -251,7 +251,7 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                 ]}
               >
                 {confirmationTimeout} min
-              </Text>
+              </AppText>
 
               <TouchableOpacity
                 style={styles.plusButton}
@@ -260,18 +260,18 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
                 }}
                 disabled={confirmationTimeout >= 30}
               >
-                <Text style={{ fontSize: 20, color: designTokens.colors.primary }}>+</Text>
+                <AppText style={{ fontSize: 20, color: designTokens.colors.primary }}>+</AppText>
               </TouchableOpacity>
             </View>
 
-            <Text style={[styles.hint, { color: colors.textLight }]}>
+            <AppText style={[styles.hint, { color: colors.textLight }]}>
               Default: 5 minutes (recommended)
-            </Text>
+            </AppText>
           </View>
 
           {/* Workflow Preview */}
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Workflow Preview</Text>
+            <AppText style={[styles.sectionTitle, { color: colors.text }]}>Workflow Preview</AppText>
 
             <View style={styles.workflowSteps}>
               <WorkflowStep
@@ -337,14 +337,14 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
           >
             <AlertCircle size={16} color={designTokens.colors.warning} />
             <View>
-              <Text style={[styles.noteTitle, { color: designTokens.colors.warning }]}>
+              <AppText style={[styles.noteTitle, { color: designTokens.colors.warning }]}>
                 Important
-              </Text>
-              <Text style={[styles.noteText, { color: designTokens.colors.text }]}>
+              </AppText>
+              <AppText style={[styles.noteText, { color: designTokens.colors.text }]}>
                 • Only enable COD if you can collect payment at pickup{'\n'}
                 • Be honest about whether the dish was sold{'\n'}
                 • Confirm only if you received full payment
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -356,7 +356,7 @@ export const CODPaymentSetup: React.FC<CODPaymentSetupProps> = ({
           style={[styles.cancelButton, { backgroundColor: colors.card, borderColor: colors.border }]}
           onPress={onCancel}
         >
-          <Text style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</Text>
+          <AppText style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</AppText>
         </TouchableOpacity>
 
         <Button
@@ -382,10 +382,10 @@ interface WorkflowStepProps {
 const WorkflowStep: React.FC<WorkflowStepProps> = ({ number, title, description, colors }) => (
   <View style={styles.workflowStep}>
     <View style={[styles.stepNumber, { backgroundColor: designTokens.colors.primary }]}>
-      <Text style={styles.stepNumberText}>{number}</Text>
+      <AppText style={styles.stepNumberText}>{number}</AppText>
     </View>
-    <Text style={[styles.stepTitle, { color: colors.text }]}>{title}</Text>
-    <Text style={[styles.stepDescription, { color: colors.textLight }]}>{description}</Text>
+    <AppText style={[styles.stepTitle, { color: colors.text }]}>{title}</AppText>
+    <AppText style={[styles.stepDescription, { color: colors.textLight }]}>{description}</AppText>
   </View>
 );
 

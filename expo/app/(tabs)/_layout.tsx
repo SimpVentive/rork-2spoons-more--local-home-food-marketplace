@@ -16,7 +16,8 @@ import { useAuthStore } from '@/store/auth-store';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
-import { Platform, StyleSheet, View, ActivityIndicator, TouchableOpacity, Text, Alert } from 'react-native';
+import { Platform, StyleSheet, View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 
 const HiddenTab = () => null;
 
@@ -86,7 +87,7 @@ export default function TabLayout(): React.ReactElement {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={{ marginTop: 16, color: colors.textLight }}>Loading...</Text>
+        <AppText style={{ marginTop: 16, color: colors.textLight }}>Loading...</AppText>
       </View>
     );
   }
@@ -110,9 +111,9 @@ export default function TabLayout(): React.ReactElement {
         </View>
         {badgeCount && badgeCount > 0 && (
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>
+            <AppText style={styles.badgeText}>
               {badgeCount > 99 ? '99+' : badgeCount.toString()}
-            </Text>
+            </AppText>
           </View>
         )}
       </View>
@@ -159,9 +160,9 @@ export default function TabLayout(): React.ReactElement {
             }}
           >
             <RefreshCw size={16} color={colors.primary} />
-            <Text style={styles.switchButtonText}>
+            <AppText style={styles.switchButtonText}>
               {isChef ? 'Buyer' : 'Seller'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         ),
         tabBarHideOnKeyboard: Platform.OS === 'android',

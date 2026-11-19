@@ -3,8 +3,8 @@ import {
   View,
   TextInput,
   StyleSheet,
-  Text,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -78,7 +78,7 @@ const OTPInput: React.FC<OTPInputProps> = ({
           />
         ))}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error && <AppText style={styles.errorText}>{error}</AppText>}
     </View>
   );
 };

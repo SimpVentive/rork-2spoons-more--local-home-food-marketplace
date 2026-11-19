@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
+import {
+  View,
+  StyleSheet,
+  Modal,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Platform } from "react-native";
 import {
   GoogleMap,
@@ -185,7 +185,7 @@ export default function LocationPickerNativeWeb({
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>{title}</Text>
+          <AppText style={styles.title}>{title}</AppText>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <X size={24} color={colors.text} />
           </TouchableOpacity>
@@ -239,7 +239,7 @@ export default function LocationPickerNativeWeb({
           {isLoadingLocation && (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.loadingText}>Getting your location...</Text>
+              <AppText style={styles.loadingText}>Getting your location...</AppText>
             </View>
           )}
 
@@ -252,8 +252,8 @@ export default function LocationPickerNativeWeb({
                 <Navigation size={20} color={colors.primary} />
               </View>
               <View style={styles.locationInfo}>
-                <Text style={styles.locationTitle}>Current Location</Text>
-                <Text style={styles.locationAddress}>{currentLocation.address}</Text>
+                <AppText style={styles.locationTitle}>Current Location</AppText>
+                <AppText style={styles.locationAddress}>{currentLocation.address}</AppText>
               </View>
               <CheckCircle size={20} color={colors.success} />
             </TouchableOpacity>
@@ -262,7 +262,7 @@ export default function LocationPickerNativeWeb({
           {isSearching && (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.loadingText}>Searching...</Text>
+              <AppText style={styles.loadingText}>Searching...</AppText>
             </View>
           )}
 
@@ -276,8 +276,8 @@ export default function LocationPickerNativeWeb({
                 <MapPin size={20} color={colors.textLight} />
               </View>
               <View style={styles.locationInfo}>
-                <Text style={styles.locationTitle}>Search Result</Text>
-                <Text style={styles.locationAddress}>{result.address}</Text>
+                <AppText style={styles.locationTitle}>Search Result</AppText>
+                <AppText style={styles.locationAddress}>{result.address}</AppText>
               </View>
             </TouchableOpacity>
           ))}

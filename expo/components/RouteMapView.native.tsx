@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Route } from 'lucide-react-native';
 
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from 'react-native-maps';
@@ -75,11 +75,11 @@ export default function RouteMapViewNative({ routePoints, dishesOnRoute, onDishP
     <View style={styles.container}>
       <View style={styles.header}>
         <Route size={20} color={colors.primary} />
-        <Text style={styles.headerTitle}>Your Route Map</Text>
+        <AppText style={styles.headerTitle}>Your Route Map</AppText>
         <View style={styles.routeStats}>
-          <Text style={styles.routeStatsText}>
+          <AppText style={styles.routeStatsText}>
             {routePoints.length} stops • {dishesOnRoute.length} dishes available
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -124,9 +124,9 @@ export default function RouteMapViewNative({ routePoints, dishesOnRoute, onDishP
                 index === 0 && styles.startMarker,
                 index === routePoints.length - 1 && styles.endMarker
               ]}>
-                <Text style={styles.routeMarkerText}>
+                <AppText style={styles.routeMarkerText}>
                   {index === 0 ? '🏠' : index === routePoints.length - 1 ? '🏢' : index}
-                </Text>
+                </AppText>
               </View>
             </Marker>
           ))}
@@ -157,7 +157,7 @@ export default function RouteMapViewNative({ routePoints, dishesOnRoute, onDishP
               onPress={() => onDishPress?.(dish)}
             >
               <View style={styles.dishMarker}>
-                <Text style={styles.dishMarkerText}>🍽️</Text>
+                <AppText style={styles.dishMarkerText}>🍽️</AppText>
               </View>
             </Marker>
           ))}
@@ -175,20 +175,20 @@ export default function RouteMapViewNative({ routePoints, dishesOnRoute, onDishP
 
       {/* Route Summary */}
       <View style={styles.routeSummary}>
-        <Text style={styles.routeSummaryTitle}>Route Summary</Text>
+        <AppText style={styles.routeSummaryTitle}>Route Summary</AppText>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Total Stops:</Text>
-          <Text style={styles.summaryValue}>{routePoints.length}</Text>
+          <AppText style={styles.summaryLabel}>Total Stops:</AppText>
+          <AppText style={styles.summaryValue}>{routePoints.length}</AppText>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Available Dishes:</Text>
-          <Text style={styles.summaryValue}>{dishesOnRoute.length}</Text>
+          <AppText style={styles.summaryLabel}>Available Dishes:</AppText>
+          <AppText style={styles.summaryValue}>{dishesOnRoute.length}</AppText>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Estimated Distance:</Text>
-          <Text style={styles.summaryValue}>
+          <AppText style={styles.summaryLabel}>Estimated Distance:</AppText>
+          <AppText style={styles.summaryValue}>
             {calculateTotalDistance(routePoints).toFixed(1)} km
-          </Text>
+          </AppText>
         </View>
       </View>
     </View>

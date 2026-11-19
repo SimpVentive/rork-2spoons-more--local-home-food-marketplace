@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Platform,
   Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import {
@@ -153,7 +153,7 @@ export default function SellerProfileScreen() {
   if (!seller) {
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>Seller not found</Text>
+        <AppText style={styles.errorText}>Seller not found</AppText>
       </View>
     );
   }
@@ -173,70 +173,70 @@ export default function SellerProfileScreen() {
           
           <View style={styles.profileInfo}>
             <View style={styles.nameRow}>
-              <Text style={styles.name}>{seller.name}</Text>
+              <AppText style={styles.name}>{seller.name}</AppText>
               {seller.isChef && seller.fssaiStatus === 'approved' && (
                 <View style={styles.verifiedBadge}>
                   <BadgeCheck size={15} color={colors.success} />
-                  <Text style={styles.verifiedBadgeText}>Verified</Text>
+                  <AppText style={styles.verifiedBadgeText}>Verified</AppText>
                 </View>
               )}
             </View>
             
             <View style={styles.ratingContainer}>
               <Star size={16} color={colors.primary} fill={colors.primary} />
-              <Text style={styles.rating}>
+              <AppText style={styles.rating}>
                 {seller.reviewCount ? `${seller.rating?.toFixed(1)} (${seller.reviewCount} reviews)` : 'No ratings yet'}
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.locationContainer}>
               <MapPin size={16} color={colors.textLight} />
-              <Text style={styles.locationText} numberOfLines={1}>
+              <AppText style={styles.locationText} numberOfLines={1}>
                 {seller.address}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
         
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>{sellerListings.length}</Text>
-            <Text style={styles.statLabel}>Listings</Text>
+            <AppText style={styles.statValue}>{sellerListings.length}</AppText>
+            <AppText style={styles.statLabel}>Listings</AppText>
           </View>
           
           <View style={styles.statDivider} />
           
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>{followerCount}</Text>
-            <Text style={styles.statLabel}>Followers</Text>
+            <AppText style={styles.statValue}>{followerCount}</AppText>
+            <AppText style={styles.statLabel}>Followers</AppText>
           </View>
           
           <View style={styles.statDivider} />
           
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>{seller.reviewCount ? seller.rating?.toFixed(1) : '-'}</Text>
-            <Text style={styles.statLabel}>Rating</Text>
+            <AppText style={styles.statValue}>{seller.reviewCount ? seller.rating?.toFixed(1) : '-'}</AppText>
+            <AppText style={styles.statLabel}>Rating</AppText>
           </View>
         </View>
         
         <View style={styles.bioSection}>
-          <Text style={styles.bioText}>
+          <AppText style={styles.bioText}>
             {seller.experience || "No bio provided"}
-          </Text>
+          </AppText>
           
           <View style={styles.detailsContainer}>
             <View style={styles.detailItem}>
               <ChefHat size={20} color={colors.primary} />
-              <Text style={styles.detailText}>
+              <AppText style={styles.detailText}>
                 {seller.cuisineTypes.join(', ')}
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.detailItem}>
               <CreditCard size={20} color={colors.primary} />
-              <Text style={styles.detailText}>
+              <AppText style={styles.detailText}>
                 {seller.paymentMethods.join(', ')}
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -270,36 +270,36 @@ export default function SellerProfileScreen() {
             style={getTabStyle('listings')}
             onPress={() => setActiveTab('listings')}
           >
-            <Text style={getTabTextStyle('listings')}>
+            <AppText style={getTabTextStyle('listings')}>
               Food Listings
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
             style={getTabStyle('reviews')}
             onPress={() => setActiveTab('reviews')}
           >
-            <Text style={getTabTextStyle('reviews')}>
+            <AppText style={getTabTextStyle('reviews')}>
               Reviews
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
             style={getTabStyle('about')}
             onPress={() => setActiveTab('about')}
           >
-            <Text style={getTabTextStyle('about')}>
+            <AppText style={getTabTextStyle('about')}>
               About
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
         
         {activeTab === 'listings' ? (
           <View style={styles.listingsContainer}>
             {sellerListings.length === 0 ? (
-              <Text style={styles.emptyText}>
+              <AppText style={styles.emptyText}>
                 No food listings available
-              </Text>
+              </AppText>
             ) : (
               <View>
                 {sellerListings.map((item) => (
@@ -316,9 +316,9 @@ export default function SellerProfileScreen() {
         ) : activeTab === 'reviews' ? (
           <View style={styles.reviewsContainer}>
             {sellerReviews.length === 0 ? (
-              <Text style={styles.emptyText}>
+              <AppText style={styles.emptyText}>
                 No reviews yet
-              </Text>
+              </AppText>
             ) : (
               sellerReviews.map((review) => (
                 <View key={review.id} style={styles.reviewItem}>
@@ -330,16 +330,16 @@ export default function SellerProfileScreen() {
                     />
                     
                     <View style={styles.reviewerInfo}>
-                      <Text style={styles.reviewerName}>{review.buyerName}</Text>
+                      <AppText style={styles.reviewerName}>{review.buyerName}</AppText>
                       <RatingStars rating={review.rating} size={14} readonly />
                     </View>
                     
-                    <Text style={styles.reviewDate}>
+                    <AppText style={styles.reviewDate}>
                       {new Date(review.createdAt).toLocaleDateString()}
-                    </Text>
+                    </AppText>
                   </View>
                   
-                  <Text style={styles.reviewComment}>{review.comment}</Text>
+                  <AppText style={styles.reviewComment}>{review.comment}</AppText>
                 </View>
               ))
             )}
@@ -347,39 +347,39 @@ export default function SellerProfileScreen() {
         ) : (
           <View style={styles.aboutContainer}>
             <View style={styles.aboutSection}>
-              <Text style={styles.aboutSectionTitle}>Experience</Text>
-              <Text style={styles.aboutText}>
+              <AppText style={styles.aboutSectionTitle}>Experience</AppText>
+              <AppText style={styles.aboutText}>
                 {seller.experience || "No experience information provided"}
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.aboutSection}>
-              <Text style={styles.aboutSectionTitle}>Specialties</Text>
+              <AppText style={styles.aboutSectionTitle}>Specialties</AppText>
               <View style={styles.tagsContainer}>
                 {seller.cuisineTypes.map((cuisine) => (
                   <View key={cuisine} style={styles.tag}>
-                    <Text style={styles.tagText}>{cuisine}</Text>
+                    <AppText style={styles.tagText}>{cuisine}</AppText>
                   </View>
                 ))}
               </View>
             </View>
             
             <View style={styles.aboutSection}>
-              <Text style={styles.aboutSectionTitle}>Payment Methods</Text>
+              <AppText style={styles.aboutSectionTitle}>Payment Methods</AppText>
               <View style={styles.tagsContainer}>
                 {seller.paymentMethods.map((method) => (
                   <View key={method} style={styles.tag}>
-                    <Text style={styles.tagText}>{method}</Text>
+                    <AppText style={styles.tagText}>{method}</AppText>
                   </View>
                 ))}
               </View>
             </View>
             
             <View style={styles.aboutSection}>
-              <Text style={styles.aboutSectionTitle}>Location</Text>
+              <AppText style={styles.aboutSectionTitle}>Location</AppText>
               <View style={styles.locationDetail}>
                 <MapPin size={20} color={colors.primary} />
-                <Text style={styles.locationDetailText}>{seller.address}</Text>
+                <AppText style={styles.locationDetailText}>{seller.address}</AppText>
               </View>
             </View>
           </View>

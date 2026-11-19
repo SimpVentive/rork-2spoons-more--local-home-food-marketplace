@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import { Modal, View, Pressable, StyleSheet } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 
 type ConfirmModalProps = {
   visible: boolean;
@@ -31,22 +32,22 @@ export function ConfirmModal({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
+          <AppText style={styles.title}>{title}</AppText>
+          <AppText style={styles.message}>{message}</AppText>
 
           <View style={styles.actions}>
             <Pressable style={styles.button} onPress={onCancel}>
-              <Text style={styles.buttonText}>{cancelText}</Text>
+              <AppText style={styles.buttonText}>{cancelText}</AppText>
             </Pressable>
             <Pressable style={styles.button} onPress={onConfirm}>
-              <Text
+              <AppText
                 style={[
                   styles.buttonText,
                   destructive && styles.destructiveText,
                 ]}
               >
                 {confirmText}
-              </Text>
+              </AppText>
             </Pressable>
           </View>
         </View>

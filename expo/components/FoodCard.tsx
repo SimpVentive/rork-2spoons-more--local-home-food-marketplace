@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Dimensions,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MapPin, Clock, Star } from 'lucide-react-native';
@@ -84,9 +84,9 @@ export const FoodCard: React.FC<FoodCardProps> = ({
 
         {(isExpired || isSoldOut) && (
           <View style={styles.overlayBadge}>
-            <Text style={styles.overlayText}>
+            <AppText style={styles.overlayText}>
               {isExpired ? 'EXPIRED' : 'SOLD OUT'}
-            </Text>
+            </AppText>
           </View>
         )}
 
@@ -94,9 +94,9 @@ export const FoodCard: React.FC<FoodCardProps> = ({
       </View>
       
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={1}>
+        <AppText style={styles.title} numberOfLines={1}>
           {listing.dishName}
-        </Text>
+        </AppText>
         
         <View style={styles.sellerInfo}>
           <Image
@@ -116,37 +116,37 @@ export const FoodCard: React.FC<FoodCardProps> = ({
             cachePolicy="memory-disk"
           />
           
-          <Text style={styles.sellerName} numberOfLines={1}>
+          <AppText style={styles.sellerName} numberOfLines={1}>
             {listing.sellerName}
-          </Text>
+          </AppText>
           
           <View style={styles.ratingContainer}>
             <Star size={12} color={colors.primary} fill={colors.primary} />
-            <Text style={styles.rating}>{listing.sellerRating?.toFixed(1) || '0.0'}</Text>
+            <AppText style={styles.rating}>{listing.sellerRating?.toFixed(1) || '0.0'}</AppText>
           </View>
         </View>
         
         <View style={styles.locationContainer}>
           <MapPin size={12} color={colors.textLight} />
-          <Text style={styles.locationText} numberOfLines={1}>
+          <AppText style={styles.locationText} numberOfLines={1}>
             {listing.address}
-          </Text>
+          </AppText>
         </View>
         
         <View style={styles.footer}>
           <View style={styles.timeContainer}>
             <Clock size={12} color={isExpired ? colors.error : colors.textLight} />
-            <Text 
+            <AppText 
               style={[
                 styles.timeText,
                 isExpired && styles.expiredText
               ]}
             >
               {getTimeRemaining()}
-            </Text>
+            </AppText>
           </View>
           
-          <Text style={styles.price}>starts at ₹{listing.price}</Text>
+          <AppText style={styles.price}>starts at ₹{listing.price}</AppText>
         </View>
       </View>
     </PressableScale>

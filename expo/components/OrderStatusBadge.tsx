@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { OrderStatus } from '@/types';
 import designTokens from '@/constants/design-tokens';
 
@@ -39,7 +40,7 @@ const OrderStatusBadge: React.FC<OrderStatusBadgeProps> = ({ status, size = 'med
 
   return (
     <View style={[{ backgroundColor: palette.soft }, sizeStyle.container]}>
-      <Text style={[styles.text, { color: palette.color }, sizeStyle.text]}>{label}</Text>
+      <AppText style={[styles.text, { color: palette.color }, sizeStyle.text]}>{label}</AppText>
     </View>
   );
 };

@@ -2,7 +2,6 @@ import React from 'react';
 import { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -11,6 +10,7 @@ import {
   Linking,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import {
@@ -199,12 +199,12 @@ export default function MoreScreen() {
             contentFit="cover"
           />
           <View style={styles.profileInfo}>
-            <Text style={styles.userName}>{user?.name || 'Guest'}</Text>
-            <Text style={styles.userEmail}>{user?.email || ''}</Text>
+            <AppText style={styles.userName}>{user?.name || 'Guest'}</AppText>
+            <AppText style={styles.userEmail}>{user?.email || ''}</AppText>
             <View style={styles.userTypeContainer}>
-              <Text style={styles.userType}>
+              <AppText style={styles.userType}>
                 {isSeller ? 'Seller Account' : 'Buyer Account'}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -214,21 +214,21 @@ export default function MoreScreen() {
           onPress={handleSwitchRole}
         >
           <RefreshCw size={16} color={colors.white} />
-          <Text style={styles.switchRoleText}>
+          <AppText style={styles.switchRoleText}>
             Switch to {isSeller ? 'Buyer' : 'Seller'}
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
       
       <View style={styles.menuSection}>
-        <Text style={styles.menuSectionTitle}>Quick Access</Text>
+        <AppText style={styles.menuSectionTitle}>Quick Access</AppText>
         
         <TouchableOpacity 
           style={styles.menuItem}
           onPress={() => router.push('/scan' as any)}
         >
           <QrCode size={22} color={colors.primary} />
-          <Text style={styles.menuItemText}>Scan QR Code</Text>
+          <AppText style={styles.menuItemText}>Scan QR Code</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -236,14 +236,14 @@ export default function MoreScreen() {
           onPress={() => router.push('/(tabs)/search' as never)}
         >
           <Search size={22} color={colors.primary} />
-          <Text style={styles.menuItemText}>Search</Text>
+          <AppText style={styles.menuItemText}>Search</AppText>
         </TouchableOpacity>
         <TouchableOpacity 
           style={styles.menuItem}
           onPress={() => router.push('/(tabs)/notifications' as never)}
         >
           <Bell size={22} color={colors.primary} />
-          <Text style={styles.menuItemText}>Notifications</Text>
+          <AppText style={styles.menuItemText}>Notifications</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -251,20 +251,20 @@ export default function MoreScreen() {
           onPress={() => router.push('/edit-profile' as never)}
         >
           <User size={22} color={colors.primary} />
-          <Text style={styles.menuItemText}>Edit Profile</Text>
+          <AppText style={styles.menuItemText}>Edit Profile</AppText>
         </TouchableOpacity>
       </View>
       
       {isSeller && (
         <View style={styles.menuSection}>
-          <Text style={styles.menuSectionTitle}>Business Tools</Text>
+          <AppText style={styles.menuSectionTitle}>Business Tools</AppText>
           
           <TouchableOpacity 
             style={styles.menuItem}
             onPress={() => router.push('/(tabs)/create' as never)}
           >
             <PlusCircle size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Create Listing</Text>
+            <AppText style={styles.menuItemText}>Create Listing</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -272,7 +272,7 @@ export default function MoreScreen() {
             onPress={() => router.push('/(tabs)/analytics' as any)}
           >
             <TrendingUp size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Analytics</Text>
+            <AppText style={styles.menuItemText}>Analytics</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -280,7 +280,7 @@ export default function MoreScreen() {
             onPress={() => router.push('/seller-onboarding' as any)}
           >
             <ChefHat size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Seller Settings</Text>
+            <AppText style={styles.menuItemText}>Seller Settings</AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -288,21 +288,21 @@ export default function MoreScreen() {
             onPress={() => router.push('/seller-profile-setup' as any)}
           >
             <FileText size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Complete Seller Profile</Text>
+            <AppText style={styles.menuItemText}>Complete Seller Profile</AppText>
           </TouchableOpacity>
         </View>
       )}
       
       {!isSeller && (
         <View style={styles.menuSection}>
-          <Text style={styles.menuSectionTitle}>Discover</Text>
+          <AppText style={styles.menuSectionTitle}>Discover</AppText>
           
           <TouchableOpacity 
             style={styles.menuItem}
             onPress={() => router.push('/' as any)}
           >
             <Home size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Home</Text>
+            <AppText style={styles.menuItemText}>Home</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -310,7 +310,7 @@ export default function MoreScreen() {
             onPress={() => router.push('/(tabs)/route-settings' as any)}
           >
             <Route size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Route Settings</Text>
+            <AppText style={styles.menuItemText}>Route Settings</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -318,7 +318,7 @@ export default function MoreScreen() {
             onPress={() => router.push('/(tabs)/orders' as any)}
           >
             <ShoppingBag size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>My Orders</Text>
+            <AppText style={styles.menuItemText}>My Orders</AppText>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -326,20 +326,20 @@ export default function MoreScreen() {
             onPress={() => router.push('/(tabs)/finances' as any)}
           >
             <Wallet size={22} color={colors.secondary} />
-            <Text style={styles.menuItemText}>Wallet & Payments</Text>
+            <AppText style={styles.menuItemText}>Wallet & Payments</AppText>
           </TouchableOpacity>
         </View>
       )}
       
       <View style={styles.menuSection}>
-        <Text style={styles.menuSectionTitle}>Support</Text>
+        <AppText style={styles.menuSectionTitle}>Support</AppText>
         
         <TouchableOpacity 
           style={styles.menuItem}
           onPress={() => router.push('/file-complaint' as any)}
         >
           <FileText size={22} color={colors.warning} />
-          <Text style={styles.menuItemText}>File a Complaint</Text>
+          <AppText style={styles.menuItemText}>File a Complaint</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -347,7 +347,7 @@ export default function MoreScreen() {
           onPress={() => Alert.alert('Help & Support', 'Our support team is available 24/7. Please email us at support@homefood.com or call us at +1-800-123-4567.')}
         >
           <HelpCircle size={22} color={colors.warning} />
-          <Text style={styles.menuItemText}>Help & Support</Text>
+          <AppText style={styles.menuItemText}>Help & Support</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -355,7 +355,7 @@ export default function MoreScreen() {
           onPress={handleRateApp}
         >
           <Star size={22} color={colors.warning} />
-          <Text style={styles.menuItemText}>Rate App</Text>
+          <AppText style={styles.menuItemText}>Rate App</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -363,19 +363,19 @@ export default function MoreScreen() {
           onPress={handleShareApp}
         >
           <Share2 size={22} color={colors.warning} />
-          <Text style={styles.menuItemText}>Share App</Text>
+          <AppText style={styles.menuItemText}>Share App</AppText>
         </TouchableOpacity>
       </View>
       
       <View style={styles.menuSection}>
-        <Text style={styles.menuSectionTitle}>Legal & Privacy</Text>
+        <AppText style={styles.menuSectionTitle}>Legal & Privacy</AppText>
         
         <TouchableOpacity 
           style={styles.menuItem}
           onPress={() => Alert.alert('Privacy Policy', 'View our privacy policy at homefood.com/privacy')}
         >
           <Shield size={22} color={colors.textLight} />
-          <Text style={styles.menuItemText}>Privacy Policy</Text>
+          <AppText style={styles.menuItemText}>Privacy Policy</AppText>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -383,7 +383,7 @@ export default function MoreScreen() {
           onPress={() => Alert.alert('Terms of Service', 'View our terms at homefood.com/terms')}
         >
           <FileText size={22} color={colors.textLight} />
-          <Text style={styles.menuItemText}>Terms of Service</Text>
+          <AppText style={styles.menuItemText}>Terms of Service</AppText>
         </TouchableOpacity>
       </View>
       
@@ -392,10 +392,10 @@ export default function MoreScreen() {
         onPress={handleLogout}
       >
         <LogOut size={22} color={colors.error} />
-        <Text style={styles.logoutText}>Logout</Text>
+        <AppText style={styles.logoutText}>Logout</AppText>
       </TouchableOpacity>
       
-      <Text style={styles.versionText}>Version 1.0.0</Text>
+      <AppText style={styles.versionText}>Version 1.0.0</AppText>
       <ConfirmModal
   visible={showLogoutConfirm}
   title="Logout"

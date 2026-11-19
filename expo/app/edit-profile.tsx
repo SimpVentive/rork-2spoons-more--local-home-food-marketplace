@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -10,6 +9,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import {
@@ -230,7 +230,7 @@ export default function EditProfileScreen() {
       )}
 
       <View style={styles.header}>
-        <Text style={styles.title}>Edit Profile</Text>
+        <AppText style={styles.title}>Edit Profile</AppText>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
           <X size={24} color={colors.text} />
         </TouchableOpacity>
@@ -277,32 +277,32 @@ export default function EditProfileScreen() {
         />
 
         <View style={styles.addressSection}>
-          <Text style={styles.label}>Pickup Location</Text>
+          <AppText style={styles.label}>Pickup Location</AppText>
           <TouchableOpacity
             style={styles.locationButton}
             onPress={() => setShowLocationPicker(true)}
           >
             <MapPin size={20} color={colors.white} />
             <View style={styles.locationButtonText}>
-              <Text style={styles.locationAddress} numberOfLines={1}>
+              <AppText style={styles.locationAddress} numberOfLines={1}>
                 {address || 'Tap to select location'}
-              </Text>
+              </AppText>
               {latitude !== 0 && longitude !== 0 && (
-                <Text style={styles.coordinates}>
+                <AppText style={styles.coordinates}>
                   {latitude.toFixed(4)}, {longitude.toFixed(4)}
-                </Text>
+                </AppText>
               )}
             </View>
           </TouchableOpacity>
           {latitude === 0 && longitude === 0 && (
-            <Text style={styles.errorText}>Required: Select your location on the map</Text>
+            <AppText style={styles.errorText}>Required: Select your location on the map</AppText>
           )}
         </View>
 
         <View style={styles.switchContainer}>
           <View style={styles.switchRow}>
             <ChefHat size={20} color={colors.textLight} />
-            <Text style={styles.switchLabel}>I am a Chef/Home Cook</Text>
+            <AppText style={styles.switchLabel}>I am a Chef/Home Cook</AppText>
             <Switch
               value={isChef}
               onValueChange={setIsChef}
@@ -324,7 +324,7 @@ export default function EditProfileScreen() {
               leftIcon={<ChefHat size={20} color={colors.textLight} />}
             />
 
-            <Text style={styles.sectionTitle}>Cuisine Types</Text>
+            <AppText style={styles.sectionTitle}>Cuisine Types</AppText>
             <View style={styles.cuisineContainer}>
               {cuisineOptions.map((cuisine) => (
                 <TouchableOpacity
@@ -335,14 +335,14 @@ export default function EditProfileScreen() {
                   ]}
                   onPress={() => handleAddCuisine(cuisine)}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.cuisineTagText,
                       cuisineTypes.includes(cuisine) && styles.selectedCuisineTagText,
                     ]}
                   >
                     {cuisine}
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               ))}
             </View>
@@ -350,7 +350,7 @@ export default function EditProfileScreen() {
             <View style={styles.switchContainer}>
               <View style={styles.switchRow}>
                 <UserIcon size={20} color={colors.textLight} />
-                <Text style={styles.switchLabel}>Allow Profile Display</Text>
+                <AppText style={styles.switchLabel}>Allow Profile Display</AppText>
                 <Switch
                   value={allowProfileDisplay}
                   onValueChange={setAllowProfileDisplay}
@@ -361,11 +361,11 @@ export default function EditProfileScreen() {
             </View>
 
             <View style={styles.commissionContainer}>
-              <Text style={styles.commissionTitle}>Commission Percentage</Text>
-              <Text style={styles.commissionValue}>{commissionPercentage}%</Text>
-              <Text style={styles.commissionDescription}>
+              <AppText style={styles.commissionTitle}>Commission Percentage</AppText>
+              <AppText style={styles.commissionValue}>{commissionPercentage}%</AppText>
+              <AppText style={styles.commissionDescription}>
                 This is the platform fee charged on each sale. Commission rates are set by the platform and cannot be modified by sellers.
-              </Text>
+              </AppText>
             </View>
           </>
         )}
@@ -378,7 +378,7 @@ export default function EditProfileScreen() {
 
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <LogOut size={20} color={colors.error} />
-          <Text style={styles.logoutText}>Logout</Text>
+          <AppText style={styles.logoutText}>Logout</AppText>
         </TouchableOpacity>
       </View>
       <ConfirmModal

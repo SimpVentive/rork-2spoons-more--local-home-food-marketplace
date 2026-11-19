@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Stack } from 'expo-router';
@@ -73,7 +74,7 @@ export default function CreateScreen() {
           { paddingBottom: 120 + insets.bottom + 20 }
         ]}
       >
-        <Text style={styles.title}>What would you like to create?</Text>
+        <AppText style={styles.title}>What would you like to create?</AppText>
         
         <View style={styles.optionsContainer}>
           <TouchableOpacity
@@ -88,12 +89,12 @@ export default function CreateScreen() {
             <View style={[styles.iconContainer, { backgroundColor: isVerifiedSeller ? '#E3F2FD' : colors.background }]}>
               <ChefHat size={24} color={isVerifiedSeller ? '#1976D2' : colors.textLight} />
             </View>
-            <Text style={[styles.optionTitle, !isVerifiedSeller && styles.disabledText]}>Food Listing</Text>
-            <Text style={styles.optionDescription}>
+            <AppText style={[styles.optionTitle, !isVerifiedSeller && styles.disabledText]}>Food Listing</AppText>
+            <AppText style={styles.optionDescription}>
               {isVerifiedSeller
                 ? 'Create a new food listing to sell your homemade dishes'
                 : 'Available after your seller profile and documents are approved'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -103,10 +104,10 @@ export default function CreateScreen() {
             <View style={[styles.iconContainer, { backgroundColor: '#E8F5E9' }]}>
               <Camera size={24} color="#43A047" />
             </View>
-            <Text style={styles.optionTitle}>Scan QR Code</Text>
-            <Text style={styles.optionDescription}>
+            <AppText style={styles.optionTitle}>Scan QR Code</AppText>
+            <AppText style={styles.optionDescription}>
               Scan a QR code to quickly access orders or listings
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -116,15 +117,15 @@ export default function CreateScreen() {
             <View style={[styles.iconContainer, { backgroundColor: '#FFF3E0' }]}>
               <FileText size={24} color="#EF6C00" />
             </View>
-            <Text style={styles.optionTitle}>Create Order</Text>
-            <Text style={styles.optionDescription}>
+            <AppText style={styles.optionTitle}>Create Order</AppText>
+            <AppText style={styles.optionDescription}>
               Manually create an order for a customer (coming soon)
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
         
         <View style={styles.quickActionsContainer}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <AppText style={styles.sectionTitle}>Quick Actions</AppText>
           
           <View style={styles.quickActions}>
             <TouchableOpacity 
@@ -133,7 +134,7 @@ export default function CreateScreen() {
               onPress={() => router.push('/create-listing' as any)}
             >
               <Plus size={20} color={isVerifiedSeller ? colors.primary : colors.textLight} />
-              <Text style={[styles.quickActionText, !isVerifiedSeller && styles.disabledText]}>New Listing</Text>
+              <AppText style={[styles.quickActionText, !isVerifiedSeller && styles.disabledText]}>New Listing</AppText>
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -141,7 +142,7 @@ export default function CreateScreen() {
               onPress={handleScanQR}
             >
               <Camera size={20} color={colors.primary} />
-              <Text style={styles.quickActionText}>Scan QR</Text>
+              <AppText style={styles.quickActionText}>Scan QR</AppText>
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -152,23 +153,23 @@ export default function CreateScreen() {
               }}
             >
               <Tag size={20} color={colors.primary} />
-              <Text style={styles.quickActionText}>Analytics</Text>
+              <AppText style={styles.quickActionText}>Analytics</AppText>
             </TouchableOpacity>
           </View>
         </View>
         
         <View style={styles.tipsContainer}>
-          <Text style={styles.sectionTitle}>Tips for Success</Text>
+          <AppText style={styles.sectionTitle}>Tips for Success</AppText>
           
           <View style={styles.tipCard}>
             <View style={styles.tipIconContainer}>
               <ImageIcon size={20} color="#FFFFFF" />
             </View>
             <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Use High-Quality Images</Text>
-              <Text style={styles.tipDescription}>
+              <AppText style={styles.tipTitle}>Use High-Quality Images</AppText>
+              <AppText style={styles.tipDescription}>
                 Clear, well-lit photos of your food increase sales by up to 40%
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -177,10 +178,10 @@ export default function CreateScreen() {
               <DollarSign size={20} color="#FFFFFF" />
             </View>
             <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Price Competitively</Text>
-              <Text style={styles.tipDescription}>
+              <AppText style={styles.tipTitle}>Price Competitively</AppText>
+              <AppText style={styles.tipDescription}>
                 Research similar dishes in your area to set the right price point
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -189,10 +190,10 @@ export default function CreateScreen() {
               <Clock size={20} color="#FFFFFF" />
             </View>
             <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Set Realistic Timings</Text>
-              <Text style={styles.tipDescription}>
+              <AppText style={styles.tipTitle}>Set Realistic Timings</AppText>
+              <AppText style={styles.tipDescription}>
                 Be clear about preparation time and availability windows
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -201,10 +202,10 @@ export default function CreateScreen() {
               <Utensils size={20} color="#FFFFFF" />
             </View>
             <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Detailed Descriptions</Text>
-              <Text style={styles.tipDescription}>
+              <AppText style={styles.tipTitle}>Detailed Descriptions</AppText>
+              <AppText style={styles.tipDescription}>
                 Include ingredients, spice levels, and any special preparation methods
-              </Text>
+              </AppText>
             </View>
           </View>
           
@@ -213,10 +214,10 @@ export default function CreateScreen() {
               <MapPin size={20} color="#FFFFFF" />
             </View>
             <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Accurate Location</Text>
-              <Text style={styles.tipDescription}>
+              <AppText style={styles.tipTitle}>Accurate Location</AppText>
+              <AppText style={styles.tipDescription}>
                 Set your exact location for better visibility to nearby customers
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
@@ -234,7 +235,7 @@ export default function CreateScreen() {
             onPress={() => router.push('/seller-profile-setup' as any)}
           >
             <FileText size={18} color={colors.primary} />
-            <Text style={styles.setupLinkText}>Complete Seller Profile</Text>
+            <AppText style={styles.setupLinkText}>Complete Seller Profile</AppText>
           </TouchableOpacity>
         )}
       </ScrollView>

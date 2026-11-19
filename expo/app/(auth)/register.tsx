@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Link, useRouter } from 'expo-router';
@@ -66,38 +66,38 @@ export default function RegisterScreen() {
         <View style={styles.header}>
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Text style={styles.logoEmoji}>🍳</Text>
+              <AppText style={styles.logoEmoji}>🍳</AppText>
             </View>
           </View>
-          <Text style={styles.title}>Join 2Spoons More</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>Join 2Spoons More</AppText>
+          <AppText style={styles.subtitle}>
             Discover delicious homemade food near you
-          </Text>
+          </AppText>
         </View>
         
         <View style={styles.form}>
-          <Text style={styles.instruction}>
+          <AppText style={styles.instruction}>
             Create your account to start discovering homemade food from local chefs in your area.
-          </Text>
+          </AppText>
 
           <TouchableOpacity
             style={styles.mobileButton}
             onPress={() => router.push('/(auth)/mobile-login' as never)}
             activeOpacity={0.8}
           >
-            <Text style={styles.mobileButtonText}>Continue with Phone Number</Text>
+            <AppText style={styles.mobileButtonText}>Continue with Phone Number</AppText>
           </TouchableOpacity>
         </View>
         
-        <Text style={styles.termsText}>
+        <AppText style={styles.termsText}>
           By creating an account, you agree to our Terms of Service and Privacy Policy
-        </Text>
+        </AppText>
         
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account? </Text>
+          <AppText style={styles.footerText}>Already have an account? </AppText>
           <Link href={"/(auth)/login" as any} asChild>
             <TouchableOpacity>
-              <Text style={styles.loginText}>Sign In</Text>
+              <AppText style={styles.loginText}>Sign In</AppText>
             </TouchableOpacity>
           </Link>
         </View>

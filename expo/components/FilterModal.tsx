@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
   ScrollView,
   Platform,
   Switch,
   TextInput,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, Check, MapPin, Star, DollarSign, Clock, Users, Calendar, Leaf, Utensils, Zap } from 'lucide-react-native';
 import Slider from '@react-native-community/slider';
 import { ESSENTIAL_CUISINE_TYPES } from '@/mocks/data';
@@ -187,7 +187,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.header}>
-            <Text style={styles.title}>Filter</Text>
+            <AppText style={styles.title}>Filter</AppText>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <X size={24} color={colors.text} />
             </TouchableOpacity>
@@ -195,32 +195,32 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
           <ScrollView style={styles.scrollView}>
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Price Range</Text>
+              <AppText style={styles.sectionTitle}>Price Range</AppText>
               <View style={styles.priceRangeChips}>
                 <TouchableOpacity style={styles.priceChip}>
-                  <Text style={styles.priceChipText}>₹</Text>
-                  <Text style={styles.priceChipLabel}>Under ₹200</Text>
+                  <AppText style={styles.priceChipText}>₹</AppText>
+                  <AppText style={styles.priceChipLabel}>Under ₹200</AppText>
                 </TouchableOpacity>
                 
                 <TouchableOpacity style={styles.priceChip}>
-                  <Text style={styles.priceChipText}>₹₹</Text>
-                  <Text style={styles.priceChipLabel}>₹200-500</Text>
+                  <AppText style={styles.priceChipText}>₹₹</AppText>
+                  <AppText style={styles.priceChipLabel}>₹200-500</AppText>
                 </TouchableOpacity>
                 
                 <TouchableOpacity style={styles.priceChip}>
-                  <Text style={styles.priceChipText}>₹₹₹</Text>
-                  <Text style={styles.priceChipLabel}>Above ₹500</Text>
+                  <AppText style={styles.priceChipText}>₹₹₹</AppText>
+                  <AppText style={styles.priceChipLabel}>Above ₹500</AppText>
                 </TouchableOpacity>
               </View>
               
               <View style={styles.priceContainer}>
-                <Text style={styles.priceText}>₹{minPrice}</Text>
-                <Text style={styles.priceText}>₹{maxPrice}</Text>
+                <AppText style={styles.priceText}>₹{minPrice}</AppText>
+                <AppText style={styles.priceText}>₹{maxPrice}</AppText>
               </View>
               
               {/* Min price slider */}
               <View style={styles.sliderContainer}>
-                <Text style={styles.sliderLabel}>Min: ₹{minPrice}</Text>
+                <AppText style={styles.sliderLabel}>Min: ₹{minPrice}</AppText>
                 {Platform.OS === 'web' ? (
                   <input
                     type="range"
@@ -254,7 +254,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               
               {/* Max price slider */}
               <View style={styles.sliderContainer}>
-                <Text style={styles.sliderLabel}>Max: ₹{maxPrice}</Text>
+                <AppText style={styles.sliderLabel}>Max: ₹{maxPrice}</AppText>
                 {Platform.OS === 'web' ? (
                   <input
                     type="range"
@@ -288,12 +288,12 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Distance</Text>
+              <AppText style={styles.sectionTitle}>Distance</AppText>
               <View style={styles.distanceContainer}>
                 <View style={styles.distanceIconContainer}>
                   <MapPin size={20} color={colors.primary} />
                 </View>
-                <Text style={styles.distanceText}>Within {maxDistance} km</Text>
+                <AppText style={styles.distanceText}>Within {maxDistance} km</AppText>
                 <View style={styles.radiusIndicator}>
                   <View style={[styles.radiusRing, { width: Math.min(maxDistance * 3, 60), height: Math.min(maxDistance * 3, 60) }]} />
                   <View style={styles.radiusCenter} />
@@ -332,19 +332,19 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Number of Servings</Text>
+              <AppText style={styles.sectionTitle}>Number of Servings</AppText>
               <View style={styles.servingsContainer}>
                 <Users size={16} color={colors.primary} />
-                <Text style={styles.servingsText}>
+                <AppText style={styles.servingsText}>
                   {minServings === maxServings 
                     ? `${minServings} servings` 
                     : `${minServings} - ${maxServings} servings`}
-                </Text>
+                </AppText>
               </View>
               
               {/* Min servings input */}
               <View style={styles.servingsInputContainer}>
-                <Text style={styles.servingsInputLabel}>Min Servings:</Text>
+                <AppText style={styles.servingsInputLabel}>Min Servings:</AppText>
                 <TextInput
                   style={styles.servingsInput}
                   value={minServings.toString()}
@@ -386,7 +386,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               
               {/* Max servings input */}
               <View style={styles.servingsInputContainer}>
-                <Text style={styles.servingsInputLabel}>Max Servings:</Text>
+                <AppText style={styles.servingsInputLabel}>Max Servings:</AppText>
                 <TextInput
                   style={styles.servingsInput}
                   value={maxServings.toString()}
@@ -428,7 +428,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Availability</Text>
+              <AppText style={styles.sectionTitle}>Availability</AppText>
               <View style={styles.availabilityChipsContainer}>
                 <TouchableOpacity
                   style={[
@@ -438,26 +438,26 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   onPress={() => setAvailableNow(!availableNow)}
                 >
                   <Zap size={16} color={availableNow ? colors.white : colors.primary} />
-                  <Text style={[
+                  <AppText style={[
                     styles.availabilityChipText,
                     availableNow && styles.selectedAvailabilityChipText,
-                  ]}>Available Now</Text>
+                  ]}>Available Now</AppText>
                 </TouchableOpacity>
                 
                 <TouchableOpacity style={styles.availabilityChip}>
                   <Clock size={16} color={colors.textLight} />
-                  <Text style={styles.availabilityChipText}>Next 2 Hours</Text>
+                  <AppText style={styles.availabilityChipText}>Next 2 Hours</AppText>
                 </TouchableOpacity>
                 
                 <TouchableOpacity style={styles.availabilityChip}>
                   <Calendar size={16} color={colors.textLight} />
-                  <Text style={styles.availabilityChipText}>Today</Text>
+                  <AppText style={styles.availabilityChipText}>Today</AppText>
                 </TouchableOpacity>
               </View>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Cuisine Types</Text>
+              <AppText style={styles.sectionTitle}>Cuisine Types</AppText>
               <View style={styles.cuisineContainer}>
                 {ESSENTIAL_CUISINE_TYPES.map((cuisine) => (
                   <TouchableOpacity
@@ -468,14 +468,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     ]}
                     onPress={() => toggleCuisine(cuisine)}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.cuisineText,
                         selectedCuisines.includes(cuisine) && styles.selectedCuisineText,
                       ]}
                     >
                       {cuisine}
-                    </Text>
+                    </AppText>
                     {selectedCuisines.includes(cuisine) && (
                       <Check size={12} color={colors.white} style={styles.checkIcon} />
                     )}
@@ -485,7 +485,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Sort By</Text>
+              <AppText style={styles.sectionTitle}>Sort By</AppText>
               <View style={styles.sortContainer}>
                 <TouchableOpacity
                   style={[
@@ -498,14 +498,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     size={16}
                     color={sortBy === 'rating' ? colors.white : colors.primary}
                   />
-                  <Text
+                  <AppText
                     style={[
                       styles.sortText,
                       sortBy === 'rating' && styles.selectedSortText,
                     ]}
                   >
                     Rating
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -519,14 +519,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     size={16}
                     color={sortBy === 'price' ? colors.white : colors.primary}
                   />
-                  <Text
+                  <AppText
                     style={[
                       styles.sortText,
                       sortBy === 'price' && styles.selectedSortText,
                     ]}
                   >
                     Price
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -540,14 +540,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     size={16}
                     color={sortBy === 'distance' ? colors.white : colors.primary}
                   />
-                  <Text
+                  <AppText
                     style={[
                       styles.sortText,
                       sortBy === 'distance' && styles.selectedSortText,
                     ]}
                   >
                     Distance
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -564,14 +564,14 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   size={16}
                   color={sortBy === 'availableUntil' ? colors.white : colors.primary}
                 />
-                <Text
+                <AppText
                   style={[
                     styles.sortText,
                     sortBy === 'availableUntil' && styles.selectedSortText,
                   ]}
                 >
                   Ending Soon
-                </Text>
+                </AppText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -585,19 +585,19 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   size={16}
                   color={sortBy === 'servings' ? colors.white : colors.primary}
                 />
-                <Text
+                <AppText
                   style={[
                     styles.sortText,
                     sortBy === 'servings' && styles.selectedSortText,
                   ]}
                 >
                   Servings
-                </Text>
+                </AppText>
               </TouchableOpacity>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Diet Preferences</Text>
+              <AppText style={styles.sectionTitle}>Diet Preferences</AppText>
               <View style={styles.dietPreferencesContainer}>
                 <TouchableOpacity
                   style={[
@@ -612,15 +612,15 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                       <View style={styles.nonVegDot} />
                     </View>
                   </View>
-                  <Text
+                  <AppText
                     style={[
                       styles.dietPreferenceText,
                       foodType === 'both' && styles.selectedDietText,
                     ]}
                   >
                     Both
-                  </Text>
-                  <Text style={styles.dietSubtext}>All dishes</Text>
+                  </AppText>
+                  <AppText style={styles.dietSubtext}>All dishes</AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -633,18 +633,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   <View style={styles.dietIconContainer}>
                     <Leaf size={24} color={foodType === 'vegetarian' ? colors.white : colors.vegetarian} />
                   </View>
-                  <Text
+                  <AppText
                     style={[
                       styles.dietPreferenceText,
                       foodType === 'vegetarian' && styles.selectedDietText,
                     ]}
                   >
                     Vegetarian
-                  </Text>
-                  <Text style={[
+                  </AppText>
+                  <AppText style={[
                     styles.dietSubtext,
                     foodType === 'vegetarian' && styles.selectedDietSubtext,
-                  ]}>Plant-based only</Text>
+                  ]}>Plant-based only</AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -657,18 +657,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   <View style={styles.dietIconContainer}>
                     <Utensils size={24} color={foodType === 'non-vegetarian' ? colors.white : colors.nonVegetarian} />
                   </View>
-                  <Text
+                  <AppText
                     style={[
                       styles.dietPreferenceText,
                       foodType === 'non-vegetarian' && styles.selectedDietText,
                     ]}
                   >
                     Non-Veg
-                  </Text>
-                  <Text style={[
+                  </AppText>
+                  <AppText style={[
                     styles.dietSubtext,
                     foodType === 'non-vegetarian' && styles.selectedDietSubtext,
-                  ]}>Meat & seafood</Text>
+                  ]}>Meat & seafood</AppText>
                 </TouchableOpacity>
               </View>
             </View>

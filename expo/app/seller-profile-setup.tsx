@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -242,28 +242,28 @@ export default function SellerProfileSetupScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.title}>
+        <AppText style={styles.title}>
           {verificationStatus === 'rejected' ? 'Resubmit Seller Documents' : 'Complete Your Profile'}
-        </Text>
-        <Text style={styles.subtitle}>
+        </AppText>
+        <AppText style={styles.subtitle}>
           Help customers know more about you and your cooking
-        </Text>
+        </AppText>
       </View>
 
       {verificationStatus === 'loading' && (
         <View style={styles.statusSection}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Checking your verification status...</Text>
+          <AppText style={styles.statusText}>Checking your verification status...</AppText>
         </View>
       )}
 
       {verificationStatus === 'error' && (
         <View style={styles.statusSection}>
           <AlertCircle size={28} color={colors.error} />
-          <Text style={styles.statusTitle}>Could not check your review status</Text>
-          <Text style={styles.statusText}>Your documents stay locked until the status can be verified.</Text>
+          <AppText style={styles.statusTitle}>Could not check your review status</AppText>
+          <AppText style={styles.statusText}>Your documents stay locked until the status can be verified.</AppText>
           <TouchableOpacity style={styles.retryButton} onPress={() => void loadVerificationStatus()}>
-            <Text style={styles.retryText}>Try again</Text>
+            <AppText style={styles.retryText}>Try again</AppText>
           </TouchableOpacity>
         </View>
       )}
@@ -273,14 +273,14 @@ export default function SellerProfileSetupScreen() {
           {verificationStatus === 'pending'
             ? <Clock size={28} color={colors.warning} />
             : <CheckCircle size={28} color={colors.success} />}
-          <Text style={styles.statusTitle}>
+          <AppText style={styles.statusTitle}>
             {verificationStatus === 'pending' ? 'Documents under review' : 'Seller verified'}
-          </Text>
-          <Text style={styles.statusText}>
+          </AppText>
+          <AppText style={styles.statusText}>
             {verificationStatus === 'pending'
               ? 'You can’t edit or replace your documents while the admin review is in progress.'
               : 'Your documents are approved. They can no longer be edited.'}
-          </Text>
+          </AppText>
         </View>
       )}
 
@@ -289,10 +289,10 @@ export default function SellerProfileSetupScreen() {
         <View style={styles.rejectionNotice}>
           <AlertCircle size={22} color={colors.error} />
           <View style={styles.rejectionNoticeText}>
-            <Text style={styles.statusTitle}>Changes requested</Text>
-            <Text style={styles.statusText}>
+            <AppText style={styles.statusTitle}>Changes requested</AppText>
+            <AppText style={styles.statusText}>
               {rejectionReason || 'The admin rejected your documents. Upload corrected files to resubmit.'}
-            </Text>
+            </AppText>
           </View>
         </View>
       )}
@@ -302,15 +302,15 @@ export default function SellerProfileSetupScreen() {
         <View style={styles.sectionHeader}>
           <FileText size={24} color={colors.primary} />
           <View>
-            <Text style={styles.sectionTitle}>FASI Certificate</Text>
-            <Text style={styles.sectionSubtitle}>Food Safety License (Required)</Text>
+            <AppText style={styles.sectionTitle}>FASI Certificate</AppText>
+            <AppText style={styles.sectionSubtitle}>Food Safety License (Required)</AppText>
           </View>
         </View>
 
         {fasiCertificate ? (
           <View style={styles.uploadedItem}>
             <CheckCircle size={20} color={colors.success} fill={colors.success} />
-            <Text style={styles.uploadedText}>Certificate uploaded</Text>
+            <AppText style={styles.uploadedText}>Certificate uploaded</AppText>
             <TouchableOpacity onPress={() => setFasiCertificate(null)}>
               <Trash2 size={20} color={colors.error} />
             </TouchableOpacity>
@@ -318,13 +318,13 @@ export default function SellerProfileSetupScreen() {
         ) : (
           <TouchableOpacity style={styles.uploadButton} onPress={pickFasiCertificate}>
             <Plus size={24} color={colors.primary} />
-            <Text style={styles.uploadButtonText}>Upload Certificate (PDF or Image)</Text>
+            <AppText style={styles.uploadButtonText}>Upload Certificate (PDF or Image)</AppText>
           </TouchableOpacity>
         )}
 
-        <Text style={styles.helperText}>
+        <AppText style={styles.helperText}>
           Your FASI license is essential for operating as a food vendor. We'll help guide you through the process.
-        </Text>
+        </AppText>
       </View>
 
       {/* Ingredient Photos */}
@@ -332,8 +332,8 @@ export default function SellerProfileSetupScreen() {
         <View style={styles.sectionHeader}>
           <ImageIcon size={24} color={colors.primary} />
           <View>
-            <Text style={styles.sectionTitle}>Ingredient Photos</Text>
-            <Text style={styles.sectionSubtitle}>Show your quality ingredients (Required)</Text>
+            <AppText style={styles.sectionTitle}>Ingredient Photos</AppText>
+            <AppText style={styles.sectionSubtitle}>Show your quality ingredients (Required)</AppText>
           </View>
         </View>
 
@@ -357,15 +357,15 @@ export default function SellerProfileSetupScreen() {
           {ingredientPhotos.length < 5 && (
             <TouchableOpacity style={styles.addPhotoButton} onPress={pickIngredientPhoto}>
               <Plus size={32} color={colors.primary} />
-              <Text style={styles.addPhotoText}>Add Photo</Text>
+              <AppText style={styles.addPhotoText}>Add Photo</AppText>
             </TouchableOpacity>
           )}
         </View>
 
-        <Text style={styles.helperText}>
+        <AppText style={styles.helperText}>
           Upload photos of your fresh ingredients. You can add up to 5 photos.
           ({ingredientPhotos.length}/5)
-        </Text>
+        </AppText>
       </View>
 
       {/* Cooking Video */}
@@ -373,15 +373,15 @@ export default function SellerProfileSetupScreen() {
         <View style={styles.sectionHeader}>
           <Video size={24} color={colors.primary} />
           <View>
-            <Text style={styles.sectionTitle}>Cooking Video</Text>
-            <Text style={styles.sectionSubtitle}>Show your cooking skills (Optional)</Text>
+            <AppText style={styles.sectionTitle}>Cooking Video</AppText>
+            <AppText style={styles.sectionSubtitle}>Show your cooking skills (Optional)</AppText>
           </View>
         </View>
 
         {cookingVideo ? (
           <View style={styles.uploadedItem}>
             <CheckCircle size={20} color={colors.success} fill={colors.success} />
-            <Text style={styles.uploadedText}>Video uploaded</Text>
+            <AppText style={styles.uploadedText}>Video uploaded</AppText>
             <TouchableOpacity onPress={() => setCookingVideo(null)}>
               <Trash2 size={20} color={colors.error} />
             </TouchableOpacity>
@@ -389,13 +389,13 @@ export default function SellerProfileSetupScreen() {
         ) : (
           <TouchableOpacity style={styles.uploadButton} onPress={pickCookingVideo}>
             <Plus size={24} color={colors.primary} />
-            <Text style={styles.uploadButtonText}>Upload Video (30 seconds - 2 minutes)</Text>
+            <AppText style={styles.uploadButtonText}>Upload Video (30 seconds - 2 minutes)</AppText>
           </TouchableOpacity>
         )}
 
-        <Text style={styles.helperText}>
+        <AppText style={styles.helperText}>
           A short video of you cooking will help build trust with customers. This is optional but recommended.
-        </Text>
+        </AppText>
       </View>
 
       <Button
@@ -407,9 +407,9 @@ export default function SellerProfileSetupScreen() {
         style={styles.submitButton}
       />
 
-      <Text style={styles.disclaimerText}>
+      <AppText style={styles.disclaimerText}>
         By continuing, you agree that all uploaded documents are authentic and you comply with local food safety regulations.
-      </Text>
+      </AppText>
       </>}
     </ScrollView>
   );

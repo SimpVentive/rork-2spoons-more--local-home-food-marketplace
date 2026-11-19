@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -77,24 +77,24 @@ export default function LoginScreen() {
               contentFit="cover"
             />
 
-            <Text style={styles.appName}>
+            <AppText style={styles.appName}>
               2Spoons More
-            </Text>
+            </AppText>
 
-            <Text style={styles.tagline}>
+            <AppText style={styles.tagline}>
               Homemade food, delivered with love
-            </Text>
+            </AppText>
           </View>
 
           {/* Login */}
           <View style={styles.formContainer}>
-            <Text style={styles.title}>
+            <AppText style={styles.title}>
               Welcome
-            </Text>
+            </AppText>
 
-            <Text style={styles.subtitle}>
+            <AppText style={styles.subtitle}>
               Sign in to continue
-            </Text>
+            </AppText>
 
             <TouchableOpacity
               style={styles.mobileButton}
@@ -103,9 +103,9 @@ export default function LoginScreen() {
               }
               activeOpacity={0.8}
             >
-              <Text style={styles.mobileButtonText}>
+              <AppText style={styles.mobileButtonText}>
                 Continue with Phone Number
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </ScrollView>

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  ScrollView, 
-  KeyboardAvoidingView, 
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  KeyboardAvoidingView,
   Platform,
-  Alert
+  Alert,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Eye, EyeOff, ShieldAlert } from 'lucide-react-native';
 import { Image } from 'expo-image';
@@ -83,17 +83,17 @@ export default function AdminLoginScreen() {
       >
         <View style={styles.logoContainer}>
           <ShieldAlert size={64} color={colors.primary} />
-          <Text style={styles.appName}>Admin Portal</Text>
-          <Text style={styles.tagline}>Manage your HomeCook platform</Text>
+          <AppText style={styles.appName}>Admin Portal</AppText>
+          <AppText style={styles.tagline}>Manage your HomeCook platform</AppText>
         </View>
         
         <View style={styles.formContainer}>
-          <Text style={styles.title}>Admin Login</Text>
-          <Text style={styles.subtitle}>Sign in to your admin account</Text>
+          <AppText style={styles.title}>Admin Login</AppText>
+          <AppText style={styles.subtitle}>Sign in to your admin account</AppText>
           
           {error ? (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>{error}</Text>
+              <AppText style={styles.errorText}>{error}</AppText>
             </View>
           ) : null}
           
@@ -137,13 +137,13 @@ export default function AdminLoginScreen() {
             style={styles.backButton}
             onPress={() => router.push('/login' as any)}
           >
-            <Text style={styles.backButtonText}>Back to User Login</Text>
+            <AppText style={styles.backButtonText}>Back to User Login</AppText>
           </TouchableOpacity>
           
           <View style={styles.demoCredentials}>
-            <Text style={styles.demoTitle}>Demo Admin Credentials:</Text>
-            <Text style={styles.demoText}>Email: admin@example.com</Text>
-            <Text style={styles.demoText}>Password: any password will work</Text>
+            <AppText style={styles.demoTitle}>Demo Admin Credentials:</AppText>
+            <AppText style={styles.demoText}>Email: admin@example.com</AppText>
+            <AppText style={styles.demoText}>Password: any password will work</AppText>
           </View>
         </View>
       </ScrollView>

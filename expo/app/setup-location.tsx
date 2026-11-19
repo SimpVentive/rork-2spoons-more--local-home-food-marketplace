@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   SafeAreaView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { MapPin, ArrowRight } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
@@ -72,10 +72,10 @@ export default function SetupLocationScreen() {
           <View style={styles.iconContainer}>
             <MapPin size={48} color={colors.primary} />
           </View>
-          <Text style={styles.title}>Set Your Location</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>Set Your Location</AppText>
+          <AppText style={styles.subtitle}>
             Help us find delicious food near you. You can always change this later.
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.content}>
@@ -85,18 +85,18 @@ export default function SetupLocationScreen() {
                 <MapPin size={24} color={colors.primary} />
               </View>
               <View style={styles.addressContent}>
-                <Text style={styles.addressLabel}>Selected Location</Text>
-                <Text style={styles.addressText}>{selectedLocation.address}</Text>
-                <Text style={styles.coordinatesText}>
+                <AppText style={styles.addressLabel}>Selected Location</AppText>
+                <AppText style={styles.addressText}>{selectedLocation.address}</AppText>
+                <AppText style={styles.coordinatesText}>
                   {selectedLocation.latitude.toFixed(4)}, {selectedLocation.longitude.toFixed(4)}
-                </Text>
+                </AppText>
               </View>
             </View>
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>
+              <AppText style={styles.emptyStateText}>
                 Tap below to select your location on the map
-              </Text>
+              </AppText>
             </View>
           )}
 
@@ -105,9 +105,9 @@ export default function SetupLocationScreen() {
             onPress={() => setShowLocationPicker(true)}
           >
             <MapPin size={20} color={colors.white} />
-            <Text style={styles.mapButtonText}>
+            <AppText style={styles.mapButtonText}>
               {selectedLocation ? 'Change Location' : 'Pick Location on Map'}
-            </Text>
+            </AppText>
             <ArrowRight size={20} color={colors.white} />
           </TouchableOpacity>
 

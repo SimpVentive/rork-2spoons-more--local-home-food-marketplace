@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
+import {
+  View,
+  StyleSheet,
+  Modal,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, Search, MapPin } from 'lucide-react-native';
 import * as Location from 'expo-location';
 import colors from '@/constants/colors';
@@ -178,7 +178,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.header}>
-            <Text style={styles.title}>Select Location</Text>
+            <AppText style={styles.title}>Select Location</AppText>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <X size={24} color={colors.text} />
             </TouchableOpacity>
@@ -212,7 +212,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
                   onPress={() => handleSelectSearchResult(result)}
                 >
                   <MapPin size={16} color={colors.primary} />
-                  <Text style={styles.searchResultText}>{result.address}</Text>
+                  <AppText style={styles.searchResultText}>{result.address}</AppText>
                 </TouchableOpacity>
               ))}
             </View>
@@ -251,18 +251,18 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
             </View>
           ) : (
             <View style={styles.webMapFallback}>
-              <Text style={styles.webMapText}>
+              <AppText style={styles.webMapText}>
                 Map placeholder for native.
-              </Text>
+              </AppText>
 
               <View style={styles.selectedLocationContainer}>
-                <Text style={styles.selectedLocationLabel}>
+                <AppText style={styles.selectedLocationLabel}>
                   Selected Location
-                </Text>
+                </AppText>
 
-                <Text style={styles.selectedLocationText}>
+                <AppText style={styles.selectedLocationText}>
                   {location.address}
-                </Text>
+                </AppText>
               </View>
             </View>
           )}

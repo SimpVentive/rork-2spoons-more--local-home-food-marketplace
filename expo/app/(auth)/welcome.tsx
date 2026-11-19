@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Image,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -73,21 +73,21 @@ export default function WelcomeScreen() {
 
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.appName}>
+            <AppText style={styles.appName}>
               2Spoons More
-            </Text>
+            </AppText>
 
-            <Text style={styles.tagline}>
+            <AppText style={styles.tagline}>
               Homemade food, shared with love
-            </Text>
+            </AppText>
           </View>
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={styles.description}>
+            <AppText style={styles.description}>
               Connect with home chefs in your neighborhood
               and discover delicious homemade meals
-            </Text>
+            </AppText>
 
             <Button
               title="Continue with Phone Number"

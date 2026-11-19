@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
   ViewStyle,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
@@ -37,7 +37,7 @@ export const FilterBadge: React.FC<FilterBadgeProps> = ({
         style,
       ]}
     >
-      <Text style={styles.badgeText}>{label}</Text>
+      <AppText style={styles.badgeText}>{label}</AppText>
       {onRemove && (
         <TouchableOpacity
           onPress={onRemove}
@@ -69,10 +69,10 @@ export const ActiveFilters: React.FC<ActiveFiltersProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Active Filters</Text>
+        <AppText style={styles.title}>Active Filters</AppText>
         {onClearAll && filters.length > 0 && (
           <TouchableOpacity onPress={onClearAll}>
-            <Text style={styles.clearAll}>Clear All</Text>
+            <AppText style={styles.clearAll}>Clear All</AppText>
           </TouchableOpacity>
         )}
       </View>

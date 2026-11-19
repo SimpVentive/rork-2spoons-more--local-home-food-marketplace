@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, MapPin } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import Button from './Button';
@@ -74,7 +75,7 @@ const LocationPickerNativeWeb: React.FC<LocationPickerProps> = ({
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.header}>
-            <Text style={styles.title}>{title || 'Select Location (Web)'}</Text>
+            <AppText style={styles.title}>{title || 'Select Location (Web)'}</AppText>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <X size={24} color={colors.text} />
             </TouchableOpacity>
@@ -83,36 +84,36 @@ const LocationPickerNativeWeb: React.FC<LocationPickerProps> = ({
           <View style={styles.content}>
             <View style={styles.mapPlaceholder}>
               <MapPin size={48} color={colors.textLight} />
-              <Text style={styles.mapPlaceholderText}>
+              <AppText style={styles.mapPlaceholderText}>
                 Interactive map not available on web
-              </Text>
-              <Text style={styles.mapPlaceholderSubtext}>
+              </AppText>
+              <AppText style={styles.mapPlaceholderSubtext}>
                 Google Maps integration coming soon for web platform
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.locationInfo}>
-              <Text style={styles.locationLabel}>Current Location:</Text>
-              <Text style={styles.locationText}>
+              <AppText style={styles.locationLabel}>Current Location:</AppText>
+              <AppText style={styles.locationText}>
                 {initialLocation?.address || 'No location selected'}
-              </Text>
+              </AppText>
               
               {routePoints.length > 0 && (
                 <View style={styles.routeInfo}>
-                  <Text style={styles.routeLabel}>Route Points:</Text>
+                  <AppText style={styles.routeLabel}>Route Points:</AppText>
                   {routePoints.map((point, index) => (
-                    <Text key={index} style={styles.routePoint}>
+                    <AppText key={index} style={styles.routePoint}>
                       {index + 1}. {point.name}
-                    </Text>
+                    </AppText>
                   ))}
                 </View>
               )}
               
               {dishesOnRoute.length > 0 && (
                 <View style={styles.dishInfo}>
-                  <Text style={styles.dishLabel}>
+                  <AppText style={styles.dishLabel}>
                     {dishesOnRoute.length} dishes available on route
-                  </Text>
+                  </AppText>
                 </View>
               )}
             </View>

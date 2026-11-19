@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { Stack } from 'expo-router';
 import {
@@ -168,8 +168,8 @@ console.log(listings, 'listings in route settings');
   const renderRouteLocation = (location: RouteLocation, routeType: 'homeToOffice' | 'officeToHome') => (
     <View key={location.id} style={styles.routeLocationItem}>
       <View style={styles.routeLocationInfo}>
-        <Text style={styles.routeLocationName}>{location.name}</Text>
-        <Text style={styles.routeLocationAddress}>{location.address}</Text>
+        <AppText style={styles.routeLocationName}>{location.name}</AppText>
+        <AppText style={styles.routeLocationAddress}>{location.address}</AppText>
       </View>
       <TouchableOpacity
         style={styles.removeLocationButton}
@@ -263,10 +263,10 @@ console.log(listings, 'listings in route settings');
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Home Location</Text>
-          <Text style={styles.sectionDescription}>
+          <AppText style={styles.sectionTitle}>Home Location</AppText>
+          <AppText style={styles.sectionDescription}>
             Your current home address
-          </Text>
+          </AppText>
           <Input
             label="Home Address"
             value={address}
@@ -279,15 +279,15 @@ console.log(listings, 'listings in route settings');
             onPress={() => openLocationPicker('home')}
           >
             <MapPin size={20} color={colors.primary} />
-            <Text style={styles.selectLocationText}>Select on Map</Text>
+            <AppText style={styles.selectLocationText}>Select on Map</AppText>
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Office Location</Text>
-          <Text style={styles.sectionDescription}>
+          <AppText style={styles.sectionTitle}>Office Location</AppText>
+          <AppText style={styles.sectionDescription}>
             Set your office address to enable route-based food discovery
-          </Text>
+          </AppText>
           
           <Input
             label="Office Address"
@@ -302,15 +302,15 @@ console.log(listings, 'listings in route settings');
             onPress={() => openLocationPicker('office')}
           >
             <MapPin size={20} color={colors.primary} />
-            <Text style={styles.selectLocationText}>Select on Map</Text>
+            <AppText style={styles.selectLocationText}>Select on Map</AppText>
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Home to Office Route</Text>
-          <Text style={styles.sectionDescription}>
+          <AppText style={styles.sectionTitle}>Home to Office Route</AppText>
+          <AppText style={styles.sectionDescription}>
             Add stops along your route from home to office
-          </Text>
+          </AppText>
           
           {homeToOfficeRoute.map(location => renderRouteLocation(location, 'homeToOffice'))}
           
@@ -346,30 +346,30 @@ console.log(listings, 'listings in route settings');
               onPress={() => setAddingToRoute('homeToOffice')}
             >
               <Plus size={20} color={colors.primary} />
-              <Text style={styles.addLocationButtonText}>Add Stop</Text>
+              <AppText style={styles.addLocationButtonText}>Add Stop</AppText>
             </TouchableOpacity>
           )}
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Office to Home Route</Text>
+            <AppText style={styles.sectionTitle}>Office to Home Route</AppText>
             <TouchableOpacity
               style={styles.sameRouteButton}
               onPress={() => setRoutesSameAsHomeToOffice(!routesSameAsHomeToOffice)}
             >
               <View style={[styles.checkbox, routesSameAsHomeToOffice && styles.checkboxChecked]}>
-                {routesSameAsHomeToOffice && <Text style={styles.checkmark}>✓</Text>}
+                {routesSameAsHomeToOffice && <AppText style={styles.checkmark}>✓</AppText>}
               </View>
-              <Text style={styles.sameRouteText}>Same as home to office</Text>
+              <AppText style={styles.sameRouteText}>Same as home to office</AppText>
             </TouchableOpacity>
           </View>
           
           {!routesSameAsHomeToOffice && (
             <>
-              <Text style={styles.sectionDescription}>
+              <AppText style={styles.sectionDescription}>
                 Add stops along your route from office to home
-              </Text>
+              </AppText>
               
               {officeToHomeRoute.map(location => renderRouteLocation(location, 'officeToHome'))}
               
@@ -405,7 +405,7 @@ console.log(listings, 'listings in route settings');
                   onPress={() => setAddingToRoute('officeToHome')}
                 >
                   <Plus size={20} color={colors.primary} />
-                  <Text style={styles.addLocationButtonText}>Add Stop</Text>
+                  <AppText style={styles.addLocationButtonText}>Add Stop</AppText>
                 </TouchableOpacity>
               )}
             </>
@@ -413,10 +413,10 @@ console.log(listings, 'listings in route settings');
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Detour Preference</Text>
-          <Text style={styles.sectionDescription}>
+          <AppText style={styles.sectionTitle}>Detour Preference</AppText>
+          <AppText style={styles.sectionDescription}>
             Maximum distance you're willing to detour from your route (in meters)
-          </Text>
+          </AppText>
           
           <Input
             label="Maximum Detour (meters)"
@@ -432,20 +432,20 @@ console.log(listings, 'listings in route settings');
         {(homeToOfficeRoute.length > 0 || user?.officeLocation) && (
           <View style={styles.section}>
             <View style={styles.mapHeader}>
-              <Text style={styles.sectionTitle}>Route Map</Text>
+              <AppText style={styles.sectionTitle}>Route Map</AppText>
               <TouchableOpacity
                 style={styles.viewMapButton}
                 onPress={() => setShowRouteMap(!showRouteMap)}
               >
                 <Map size={20} color={colors.primary} />
-                <Text style={styles.viewMapText}>
+                <AppText style={styles.viewMapText}>
                   {showRouteMap ? 'Hide Map' : 'View Map'}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             </View>
-            <Text style={styles.sectionDescription}>
+            <AppText style={styles.sectionDescription}>
               View your route and available dishes along the way
-            </Text>
+            </AppText>
             
             {showRouteMap && (
               <View style={styles.mapWrapper}>

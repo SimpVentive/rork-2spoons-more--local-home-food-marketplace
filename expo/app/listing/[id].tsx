@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
+import {
+  View,
+  StyleSheet,
+  ScrollView,
   Alert,
   Platform,
   Modal,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { 
@@ -267,7 +267,7 @@ export default function ListingDetailScreen() {
     }
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>Listing not found</Text>
+        <AppText style={styles.errorText}>Listing not found</AppText>
       </View>
     );
   }
@@ -287,36 +287,36 @@ export default function ListingDetailScreen() {
       
       {(expired || soldOut) && (
         <View style={styles.statusOverlay}>
-          <Text style={styles.statusText}>
+          <AppText style={styles.statusText}>
             {expired ? 'EXPIRED' : 'SOLD OUT'}
-          </Text>
+          </AppText>
         </View>
       )}
       
       <View style={styles.header}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>{listing.dishName}</Text>
-          <Text style={styles.price}>₹{listing.price}</Text>
+          <AppText style={styles.title}>{listing.dishName}</AppText>
+          <AppText style={styles.price}>₹{listing.price}</AppText>
         </View>
         
         <View style={styles.tagsContainer}>
           <View style={styles.tag}>
-            <Text style={styles.tagText}>{listing.cuisineType}</Text>
+            <AppText style={styles.tagText}>{listing.cuisineType}</AppText>
           </View>
           
           {listing.isVegetarian && (
             <View style={[styles.tag, styles.vegTag]}>
               <Leaf size={14} color={colors.success} />
-              <Text style={[styles.tagText, styles.vegTagText]}>Veg</Text>
+              <AppText style={[styles.tagText, styles.vegTagText]}>Veg</AppText>
             </View>
           )}
         </View>
         
         <View style={styles.availabilityInfo}>
           <View style={styles.quantityBadge}>
-            <Text style={styles.quantityText}>
+            <AppText style={styles.quantityText}>
               {listing.remainingQuantity} of {listing.availableQuantity} available
-            </Text>
+            </AppText>
           </View>
           
           <View style={[
@@ -324,66 +324,66 @@ export default function ListingDetailScreen() {
             expired ? styles.expiredBadge : {}
           ]}>
             <Clock size={14} color={expired ? colors.white : colors.text} />
-            <Text style={[
+            <AppText style={[
               styles.timeText,
               expired ? styles.expiredText : {}
             ]}>
               {getTimeRemaining()}
-            </Text>
+            </AppText>
           </View>
         </View>
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Description</Text>
-        <Text style={styles.description}>
+        <AppText style={styles.sectionTitle}>Description</AppText>
+        <AppText style={styles.description}>
           {listing.description || "No description provided"}
-        </Text>
+        </AppText>
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Details</Text>
+        <AppText style={styles.sectionTitle}>Details</AppText>
         
         <View style={styles.detailsContainer}>
           <View style={styles.detailItem}>
             <Package size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               {typeof listing.availableQuantity === 'number' ? `${listing.availableQuantity} portions` : listing.quantity} ({listing.servings} servings)
-            </Text>
+            </AppText>
           </View>
           
           <View style={styles.detailItem}>
             <Package size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               {listing.packaging}
-            </Text>
+            </AppText>
           </View>
           
           <View style={styles.detailItem}>
             <Clock size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               Available from {new Date(listing.availableFrom).toLocaleString()}
-            </Text>
+            </AppText>
           </View>
           
           <View style={styles.detailItem}>
             <Clock size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               Available until {new Date(listing.availableUntil).toLocaleString()}
-            </Text>
+            </AppText>
           </View>
           
           <View style={styles.detailItem}>
             <MapPin size={20} color={colors.primary} />
-            <Text style={styles.detailText}>
+            <AppText style={styles.detailText}>
               {listing.address || 'Location not specified'}
-            </Text>
+            </AppText>
           </View>
         </View>
       </View>
       
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Seller</Text>
+        <AppText style={styles.sectionTitle}>Seller</AppText>
         
         <PressableScale style={styles.sellerContainer} onPress={handleViewProfile}>
           <Image
@@ -393,18 +393,18 @@ export default function ListingDetailScreen() {
           />
           
           <View style={styles.sellerInfo}>
-            <Text style={styles.sellerName}>{listing.sellerName}</Text>
+            <AppText style={styles.sellerName}>{listing.sellerName}</AppText>
             
             <View style={styles.ratingContainer}>
               <Star size={16} color={colors.primary} fill={colors.primary} />
-              <Text style={styles.ratingText}>
+              <AppText style={styles.ratingText}>
                 {listing.sellerRating?.toFixed(1) || '0.0'} ({sellerReviews.length} reviews)
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.cuisineContainer}>
               <ChefHat size={16} color={colors.textLight} />
-              <Text style={styles.cuisineText}>{listing.cuisineType} Specialist</Text>
+              <AppText style={styles.cuisineText}>{listing.cuisineType} Specialist</AppText>
             </View>
           </View>
           
@@ -421,7 +421,7 @@ export default function ListingDetailScreen() {
       
       {sellerReviews.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Reviews</Text>
+          <AppText style={styles.sectionTitle}>Reviews</AppText>
           
           {sellerReviews.slice(0, 2).map((review) => (
             <View key={review.id} style={styles.reviewItem}>
@@ -433,16 +433,16 @@ export default function ListingDetailScreen() {
                 />
                 
                 <View style={styles.reviewerInfo}>
-                  <Text style={styles.reviewerName}>{review.buyerName}</Text>
+                  <AppText style={styles.reviewerName}>{review.buyerName}</AppText>
                   <RatingStars rating={review.rating} size={14} readonly />
                 </View>
                 
-                <Text style={styles.reviewDate}>
+                <AppText style={styles.reviewDate}>
                   {new Date(review.createdAt).toLocaleDateString()}
-                </Text>
+                </AppText>
               </View>
               
-              <Text style={styles.reviewComment}>{review.comment}</Text>
+              <AppText style={styles.reviewComment}>{review.comment}</AppText>
             </View>
           ))}
           
@@ -451,9 +451,9 @@ export default function ListingDetailScreen() {
               style={styles.viewAllButton}
               onPress={handleViewProfile}
             >
-              <Text style={styles.viewAllText}>
+              <AppText style={styles.viewAllText}>
                 View all {sellerReviews.length} reviews
-              </Text>
+              </AppText>
             </PressableScale>
           )}
         </View>
@@ -506,10 +506,10 @@ export default function ListingDetailScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Place Order</Text>
+            <AppText style={styles.modalTitle}>Place Order</AppText>
             
             <View style={styles.modalSection}>
-              <Text style={styles.modalSectionTitle}>Quantity</Text>
+              <AppText style={styles.modalSectionTitle}>Quantity</AppText>
               <View style={styles.quantitySelector}>
                 <PressableScale 
                   style={styles.quantityButton}
@@ -518,7 +518,7 @@ export default function ListingDetailScreen() {
                   <Minus size={20} color={colors.text} />
                 </PressableScale>
                 
-                <Text style={styles.quantityText}>{quantity}</Text>
+                <AppText style={styles.quantityText}>{quantity}</AppText>
                 
                 <PressableScale 
                   style={styles.quantityButton}
@@ -527,13 +527,13 @@ export default function ListingDetailScreen() {
                   <Plus size={20} color={colors.text} />
                 </PressableScale>
               </View>
-              <Text style={styles.availabilityNote}>
+              <AppText style={styles.availabilityNote}>
                 {listing.remainingQuantity} portions available
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.modalSection}>
-              <Text style={styles.modalSectionTitle}>Delivery Method</Text>
+              <AppText style={styles.modalSectionTitle}>Delivery Method</AppText>
               <View style={styles.optionsContainer}>
                 <PressableScale
                   style={[
@@ -542,12 +542,12 @@ export default function ListingDetailScreen() {
                   ]}
                   onPress={() => setDeliveryMethod('pickup')}
                 >
-                  <Text style={[
+                  <AppText style={[
                     styles.optionText,
                     deliveryMethod === 'pickup' && styles.selectedOptionText,
                   ]}>
                     Self Pickup
-                  </Text>
+                  </AppText>
                 </PressableScale>
                 
                 <PressableScale
@@ -557,18 +557,18 @@ export default function ListingDetailScreen() {
                   ]}
                   onPress={() => setDeliveryMethod('delivery')}
                 >
-                  <Text style={[
+                  <AppText style={[
                     styles.optionText,
                     deliveryMethod === 'delivery' && styles.selectedOptionText,
                   ]}>
                     Delivery
-                  </Text>
+                  </AppText>
                 </PressableScale>
               </View>
             </View>
             
             <View style={styles.modalSection}>
-              <Text style={styles.modalSectionTitle}>Payment Method</Text>
+              <AppText style={styles.modalSectionTitle}>Payment Method</AppText>
               <View style={styles.optionsContainer}>
                 <PressableScale
                   style={[
@@ -577,12 +577,12 @@ export default function ListingDetailScreen() {
                   ]}
                   onPress={() => setPaymentMethod('cash')}
                 >
-                  <Text style={[
+                  <AppText style={[
                     styles.optionText,
                     paymentMethod === 'cash' && styles.selectedOptionText,
                   ]}>
                     Cash
-                  </Text>
+                  </AppText>
                 </PressableScale>
                 
                 <PressableScale
@@ -592,12 +592,12 @@ export default function ListingDetailScreen() {
                   ]}
                   onPress={() => setPaymentMethod('upi')}
                 >
-                  <Text style={[
+                  <AppText style={[
                     styles.optionText,
                     paymentMethod === 'upi' && styles.selectedOptionText,
                   ]}>
                     UPI
-                  </Text>
+                  </AppText>
                 </PressableScale>
                 
                 <PressableScale
@@ -607,38 +607,38 @@ export default function ListingDetailScreen() {
                   ]}
                   onPress={() => setPaymentMethod('online')}
                 >
-                  <Text style={[
+                  <AppText style={[
                     styles.optionText,
                     paymentMethod === 'online' && styles.selectedOptionText,
                   ]}>
                     Online
-                  </Text>
+                  </AppText>
                 </PressableScale>
               </View>
             </View>
             
             <View style={styles.orderSummary}>
-              <Text style={styles.summaryTitle}>Order Summary</Text>
+              <AppText style={styles.summaryTitle}>Order Summary</AppText>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Price per item:</Text>
-                <Text style={styles.summaryValue}>₹{listing.price}</Text>
+                <AppText style={styles.summaryLabel}>Price per item:</AppText>
+                <AppText style={styles.summaryValue}>₹{listing.price}</AppText>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Quantity:</Text>
-                <Text style={styles.summaryValue}>{quantity}</Text>
+                <AppText style={styles.summaryLabel}>Quantity:</AppText>
+                <AppText style={styles.summaryValue}>{quantity}</AppText>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Delivery Fee:</Text>
-                <Text style={styles.summaryValue}>
+                <AppText style={styles.summaryLabel}>Delivery Fee:</AppText>
+                <AppText style={styles.summaryValue}>
                   {deliveryMethod === 'delivery' ? '₹30' : 'Free'}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.summaryDivider} />
               <View style={styles.summaryRow}>
-                <Text style={styles.totalLabel}>Total:</Text>
-                <Text style={styles.totalValue}>
+                <AppText style={styles.totalLabel}>Total:</AppText>
+                <AppText style={styles.totalValue}>
                   ₹{quantity * listing.price + (deliveryMethod === 'delivery' ? 30 : 0)}
-                </Text>
+                </AppText>
               </View>
             </View>
             

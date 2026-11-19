@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import colors from '@/constants/colors';
 
 interface Props {
@@ -75,13 +76,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
       return (
         <View style={styles.container}>
           <View style={styles.content}>
-            <Text style={styles.title}>Oops! Something went wrong</Text>
-            <Text style={styles.subtitle}>
+            <AppText style={styles.title}>Oops! Something went wrong</AppText>
+            <AppText style={styles.subtitle}>
               {this.state.error?.message || 'An unexpected error occurred'}
-            </Text>
-            <Text style={styles.description}>
+            </AppText>
+            <AppText style={styles.description}>
               Please restart the app to continue.
-            </Text>
+            </AppText>
           </View>
         </View>
       );

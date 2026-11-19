@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
@@ -10,6 +9,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, MapPin, Clock } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
@@ -110,7 +110,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
     >
       {/* Type Selection */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Location Type</Text>
+        <AppText style={[styles.sectionTitle, { color: colors.text }]}>Location Type</AppText>
         <View style={styles.typeSelector}>
           {LOCATION_TYPES.map((type) => (
             <TouchableOpacity
@@ -130,7 +130,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
               accessibilityRole="radio"
               accessibilityState={{ selected: selectedType === type.id }}
             >
-              <Text
+              <AppText
                 style={[
                   styles.typeLabel,
                   {
@@ -140,8 +140,8 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
                 ]}
               >
                 {type.label}
-              </Text>
-              <Text
+              </AppText>
+              <AppText
                 style={[
                   styles.typeDescription,
                   {
@@ -151,7 +151,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
                 ]}
               >
                 {type.description}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           ))}
         </View>
@@ -159,7 +159,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
 
       {/* Location Name */}
       <View style={styles.section}>
-        <Text style={[styles.label, { color: colors.text }]}>Location Name *</Text>
+        <AppText style={[styles.label, { color: colors.text }]}>Location Name *</AppText>
         <TextInput
           style={[
             styles.input,
@@ -178,19 +178,19 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
           accessibilityHint="Enter a descriptive name for this location"
         />
         {errors.name && (
-          <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+          <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
             {errors.name}
-          </Text>
+          </AppText>
         )}
       </View>
 
       {/* Address Fields */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Address</Text>
+        <AppText style={[styles.sectionTitle, { color: colors.text }]}>Address</AppText>
 
         {/* Street */}
         <View style={styles.fieldGroup}>
-          <Text style={[styles.label, { color: colors.text }]}>Street Address *</Text>
+          <AppText style={[styles.label, { color: colors.text }]}>Street Address *</AppText>
           <TextInput
             style={[
               styles.input,
@@ -206,16 +206,16 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
             onChangeText={setStreet}
           />
           {errors.street && (
-            <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+            <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
               {errors.street}
-            </Text>
+            </AppText>
           )}
         </View>
 
         {/* City & State Row */}
         <View style={styles.row}>
           <View style={[styles.fieldGroup, { flex: 1, marginRight: designTokens.spacing.md }]}>
-            <Text style={[styles.label, { color: colors.text }]}>City *</Text>
+            <AppText style={[styles.label, { color: colors.text }]}>City *</AppText>
             <TextInput
               style={[
                 styles.input,
@@ -231,14 +231,14 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
               onChangeText={setCity}
             />
             {errors.city && (
-              <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+              <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
                 {errors.city}
-              </Text>
+              </AppText>
             )}
           </View>
 
           <View style={[styles.fieldGroup, { flex: 1 }]}>
-            <Text style={[styles.label, { color: colors.text }]}>State *</Text>
+            <AppText style={[styles.label, { color: colors.text }]}>State *</AppText>
             <TextInput
               style={[
                 styles.input,
@@ -254,16 +254,16 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
               onChangeText={setState}
             />
             {errors.state && (
-              <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+              <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
                 {errors.state}
-              </Text>
+              </AppText>
             )}
           </View>
         </View>
 
         {/* ZIP Code */}
         <View style={styles.fieldGroup}>
-          <Text style={[styles.label, { color: colors.text }]}>ZIP Code *</Text>
+          <AppText style={[styles.label, { color: colors.text }]}>ZIP Code *</AppText>
           <TextInput
             style={[
               styles.input,
@@ -280,15 +280,15 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
             keyboardType="number-pad"
           />
           {errors.zipCode && (
-            <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+            <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
               {errors.zipCode}
-            </Text>
+            </AppText>
           )}
         </View>
 
         {/* Country */}
         <View style={styles.fieldGroup}>
-          <Text style={[styles.label, { color: colors.text }]}>Country</Text>
+          <AppText style={[styles.label, { color: colors.text }]}>Country</AppText>
           <TextInput
             style={[
               styles.input,
@@ -308,11 +308,11 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
 
       {/* Time Window */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Pickup Time Window</Text>
+        <AppText style={[styles.sectionTitle, { color: colors.text }]}>Pickup Time Window</AppText>
 
         <View style={styles.row}>
           <View style={[styles.fieldGroup, { flex: 1, marginRight: designTokens.spacing.md }]}>
-            <Text style={[styles.label, { color: colors.text }]}>Start Time</Text>
+            <AppText style={[styles.label, { color: colors.text }]}>Start Time</AppText>
             <View style={styles.timeInputContainer}>
               <Clock size={16} color={colors.textLight} />
               <TextInput
@@ -333,7 +333,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
           </View>
 
           <View style={[styles.fieldGroup, { flex: 1 }]}>
-            <Text style={[styles.label, { color: colors.text }]}>End Time</Text>
+            <AppText style={[styles.label, { color: colors.text }]}>End Time</AppText>
             <View style={styles.timeInputContainer}>
               <Clock size={16} color={colors.textLight} />
               <TextInput
@@ -355,19 +355,19 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
         </View>
 
         {errors.time && (
-          <Text style={[styles.errorText, { color: designTokens.colors.error }]}>
+          <AppText style={[styles.errorText, { color: designTokens.colors.error }]}>
             {errors.time}
-          </Text>
+          </AppText>
         )}
 
-        <Text style={[styles.timeHint, { color: colors.textLight }]}>
+        <AppText style={[styles.timeHint, { color: colors.textLight }]}>
           Format: HH:MM (24-hour format, e.g., 09:00 for 9 AM)
-        </Text>
+        </AppText>
       </View>
 
       {/* Special Instructions */}
       <View style={styles.section}>
-        <Text style={[styles.label, { color: colors.text }]}>Special Instructions (Optional)</Text>
+        <AppText style={[styles.label, { color: colors.text }]}>Special Instructions (Optional)</AppText>
         <TextInput
           style={[
             styles.textArea,
@@ -396,7 +396,7 @@ export const PickupLocationForm: React.FC<PickupLocationFormProps> = ({
           accessibilityLabel="Cancel"
           accessibilityRole="button"
         >
-          <Text style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</Text>
+          <AppText style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</AppText>
         </TouchableOpacity>
 
         <Button

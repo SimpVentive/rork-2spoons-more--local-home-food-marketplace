@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-} from "react-native";
+} from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 
 import {
   GoogleMap,
@@ -230,10 +230,10 @@ export default function LocationPickerWeb({
           {/* Header */}
 
           <View style={styles.header}>
-            <Text style={styles.title}>Select Location</Text>
+            <AppText style={styles.title}>Select Location</AppText>
 
             <TouchableOpacity onPress={onClose}>
-              <Text style={{ fontSize: 22 }}>✕</Text>
+              <AppText style={{ fontSize: 22 }}>✕</AppText>
             </TouchableOpacity>
           </View>
 
@@ -252,7 +252,7 @@ export default function LocationPickerWeb({
               style={styles.searchButton}
               onPress={searchLocation}
             >
-              <Text style={{ color: "#fff" }}>Search</Text>
+              <AppText style={{ color: "#fff" }}>Search</AppText>
             </TouchableOpacity>
           </View>
 
@@ -302,13 +302,13 @@ export default function LocationPickerWeb({
           {/* Address */}
 
           <View style={styles.addressBox}>
-            <Text style={styles.addressTitle}>
+            <AppText style={styles.addressTitle}>
               Selected Address
-            </Text>
+            </AppText>
 
-            <Text style={styles.address}>
+            <AppText style={styles.address}>
               {location.address || "Tap anywhere on map"}
-            </Text>
+            </AppText>
           </View>
 
           {/* Footer */}

@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
   FlatList,
   ActivityIndicator,
   ScrollView,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import { 
   DollarSign, 
@@ -158,45 +158,45 @@ export default function FinancesScreen() {
         </View>
         
         <View style={styles.transactionDetails}>
-          <Text style={styles.transactionTitle} numberOfLines={1}>
+          <AppText style={styles.transactionTitle} numberOfLines={1}>
             {orderListing?.dishName || item.listingSnapshot?.dishName || 'Unknown Dish'}
-          </Text>
+          </AppText>
           
           <View style={styles.transactionMeta}>
             <View style={styles.transactionMetaItem}>
               <Clock size={12} color={colors.textLight} />
-              <Text style={styles.transactionMetaText}>
+              <AppText style={styles.transactionMetaText}>
                 {formatDate(item.createdAt)}
-              </Text>
+              </AppText>
             </View>
             
             <View style={styles.transactionMetaItem}>
               <ShoppingBag size={12} color={colors.textLight} />
-              <Text style={styles.transactionMetaText}>
+              <AppText style={styles.transactionMetaText}>
                 {item.quantity} {item.quantity > 1 ? 'items' : 'item'}
-              </Text>
+              </AppText>
             </View>
           </View>
         </View>
         
         <View style={styles.transactionRight}>
-          <Text style={[
+          <AppText style={[
             styles.transactionAmount,
             isEarned ? styles.amountEarned : styles.amountSpent
           ]}>
             {isEarned ? '+' : '-'}₹{item.totalPrice}
-          </Text>
+          </AppText>
           
           <View style={[
             styles.statusBadge,
             { backgroundColor: getOrderStatusColor(item.status) + '20' }
           ]}>
-            <Text style={[
+            <AppText style={[
               styles.statusText,
               { color: getOrderStatusColor(item.status) }
             ]}>
               {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-            </Text>
+            </AppText>
           </View>
         </View>
       </TouchableOpacity>
@@ -215,14 +215,14 @@ export default function FinancesScreen() {
               size={16} 
               color={activeTab === 'earned' ? colors.white : colors.text} 
             />
-            <Text 
+            <AppText 
               style={[
                 styles.tabText,
                 activeTab === 'earned' && styles.activeTabText
               ]}
             >
               Earned
-            </Text>
+            </AppText>
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -233,14 +233,14 @@ export default function FinancesScreen() {
               size={16} 
               color={activeTab === 'spent' ? colors.white : colors.text} 
             />
-            <Text 
+            <AppText 
               style={[
                 styles.tabText,
                 activeTab === 'spent' && styles.activeTabText
               ]}
             >
               Spent
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
         
@@ -254,72 +254,72 @@ export default function FinancesScreen() {
           style={[styles.periodOption, period === 'week' && styles.activePeriod]}
           onPress={() => setPeriod('week')}
         >
-          <Text 
+          <AppText 
             style={[
               styles.periodText,
               period === 'week' && styles.activePeriodText
             ]}
           >
             Week
-          </Text>
+          </AppText>
         </TouchableOpacity>
         
         <TouchableOpacity
           style={[styles.periodOption, period === 'month' && styles.activePeriod]}
           onPress={() => setPeriod('month')}
         >
-          <Text 
+          <AppText 
             style={[
               styles.periodText,
               period === 'month' && styles.activePeriodText
             ]}
           >
             Month
-          </Text>
+          </AppText>
         </TouchableOpacity>
         
         <TouchableOpacity
           style={[styles.periodOption, period === 'year' && styles.activePeriod]}
           onPress={() => setPeriod('year')}
         >
-          <Text 
+          <AppText 
             style={[
               styles.periodText,
               period === 'year' && styles.activePeriodText
             ]}
           >
             Year
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
       
       <View style={styles.statsCard}>
         <View style={styles.statsHeader}>
-          <Text style={styles.statsTitle}>
+          <AppText style={styles.statsTitle}>
             {activeTab === 'earned' ? 'Total Earnings' : 'Total Spent'}
-          </Text>
+          </AppText>
           <Calendar size={16} color={colors.textLight} />
         </View>
         
-        <Text style={styles.statsAmount}>₹{stats.total.toFixed(2)}</Text>
+        <AppText style={styles.statsAmount}>₹{stats.total.toFixed(2)}</AppText>
         
         <View style={styles.statsDetails}>
           <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Transactions</Text>
-            <Text style={styles.statValue}>{stats.count}</Text>
+            <AppText style={styles.statLabel}>Transactions</AppText>
+            <AppText style={styles.statValue}>{stats.count}</AppText>
           </View>
           
           <View style={styles.statDivider} />
           
           <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Average</Text>
-            <Text style={styles.statValue}>₹{stats.average.toFixed(2)}</Text>
+            <AppText style={styles.statLabel}>Average</AppText>
+            <AppText style={styles.statValue}>₹{stats.average.toFixed(2)}</AppText>
           </View>
         </View>
       </View>
       
       <View style={styles.transactionsContainer}>
-        <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <AppText style={styles.sectionTitle}>Recent Transactions</AppText>
         
         {isLoading ? (
           <View style={styles.loadingContainer}>
@@ -328,9 +328,9 @@ export default function FinancesScreen() {
         ) : transactions.length === 0 ? (
           <View style={styles.emptyContainer}>
             <DollarSign size={48} color={colors.textLight} />
-            <Text style={styles.emptyText}>
+            <AppText style={styles.emptyText}>
               No {activeTab === 'earned' ? 'earnings' : 'spending'} in this period
-            </Text>
+            </AppText>
           </View>
         ) : (
           <FlatList

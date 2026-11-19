@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, Platform, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, Platform, TouchableOpacity, Alert } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { ArrowLeft, Camera, RotateCcw } from 'lucide-react-native';
 import colors from '@/constants/colors';
 import {
@@ -224,7 +225,7 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
       <View style={[styles.container, style]}>
         <View style={styles.loadingContainer}>
           <Camera size={48} color={colors.primary} />
-          <Text style={styles.loadingText}>Initializing camera...</Text>
+          <AppText style={styles.loadingText}>Initializing camera...</AppText>
         </View>
       </View>
     );
@@ -238,15 +239,15 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
           <TouchableOpacity style={styles.backButton} onPress={onClose}>
             <ArrowLeft size={24} color={colors.white} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Camera Error</Text>
+          <AppText style={styles.headerText}>Camera Error</AppText>
         </View>
         
         <View style={styles.errorContainer}>
           <Camera size={48} color={colors.textLight} />
-          <Text style={styles.errorTitle}>Camera Unavailable</Text>
-          <Text style={styles.errorSubtitle}>
+          <AppText style={styles.errorTitle}>Camera Unavailable</AppText>
+          <AppText style={styles.errorSubtitle}>
             {error || 'Camera permission is required'}
-          </Text>
+          </AppText>
         </View>
       </View>
     );
@@ -260,9 +261,9 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
           <TouchableOpacity style={styles.backButton} onPress={onClose}>
             <ArrowLeft size={24} color={colors.white} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>
+          <AppText style={styles.headerText}>
             {mode === 'qr' ? 'QR Scanner' : 'Camera'}
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.cameraContainer}>
@@ -277,9 +278,9 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
           {mode === 'qr' && (
             <View style={styles.qrOverlay}>
               <View style={styles.qrFrame} />
-              <Text style={styles.qrInstructions}>
+              <AppText style={styles.qrInstructions}>
                 Position QR code within the frame
-              </Text>
+              </AppText>
             </View>
           )}
         </View>
@@ -322,17 +323,17 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
               <TouchableOpacity style={styles.backButton} onPress={onClose}>
                 <ArrowLeft size={24} color={colors.white} />
               </TouchableOpacity>
-              <Text style={styles.headerText}>
+              <AppText style={styles.headerText}>
                 {mode === 'qr' ? 'QR Scanner' : 'Camera'}
-              </Text>
+              </AppText>
             </View>
 
             {mode === 'qr' && (
               <View style={styles.qrOverlay}>
                 <View style={styles.qrFrame} />
-                <Text style={styles.qrInstructions}>
+                <AppText style={styles.qrInstructions}>
                   Position QR code within the frame
-                </Text>
+                </AppText>
               </View>
             )}
 
@@ -362,10 +363,10 @@ const OptimizedCamera: React.FC<OptimizedCameraProps> = ({
     <View style={[styles.container, style]}>
       <View style={styles.errorContainer}>
         <Camera size={48} color={colors.textLight} />
-        <Text style={styles.errorTitle}>Camera Not Available</Text>
-        <Text style={styles.errorSubtitle}>
+        <AppText style={styles.errorTitle}>Camera Not Available</AppText>
+        <AppText style={styles.errorSubtitle}>
           Camera functionality is not supported on this device
-        </Text>
+        </AppText>
       </View>
     </View>
   );

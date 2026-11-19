@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
+import {
+  View,
+  StyleSheet,
   RefreshControl,
   ScrollView,
   ImageBackground,
   Image,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useRouter } from 'expo-router';
 import {
   MapPin,
@@ -176,12 +176,12 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.greeting}>
+            <AppText style={styles.greeting}>
               {isChef ? '👨‍🍳' : '👋'} {user?.name ? user.name.split(' ')[0] : 'Guest'}
-            </Text>
+            </AppText>
             <View style={styles.locationContainer}>
               <MapPin size={16} color={colors.primary} />
-              <Text style={styles.locationText}>{user?.address || 'Set your location'}</Text>
+              <AppText style={styles.locationText}>{user?.address || 'Set your location'}</AppText>
             </View>
           </View>
           
@@ -193,9 +193,9 @@ export default function HomeScreen() {
               <Bell size={20} color={colors.primary} />
               {unreadCount > 0 && (
                 <View style={styles.notificationBadge}>
-                  <Text style={styles.notificationBadgeText}>
+                  <AppText style={styles.notificationBadgeText}>
                     {unreadCount > 9 ? '9+' : unreadCount}
-                  </Text>
+                  </AppText>
                 </View>
               )}
             </PressableScale>
@@ -217,7 +217,7 @@ export default function HomeScreen() {
           <View style={styles.searchIcon}>
             <Search size={18} color={colors.textLight} />
           </View>
-          <Text style={styles.searchPlaceholder}>Search for dishes, cuisines...</Text>
+          <AppText style={styles.searchPlaceholder}>Search for dishes, cuisines...</AppText>
         </PressableScale>
       </View>
       
@@ -233,12 +233,12 @@ export default function HomeScreen() {
         >
           <View style={styles.heroOverlay}>
             <View style={styles.heroContent}>
-              <Text style={styles.heroTitle}>
+              <AppText style={styles.heroTitle}>
                 {isChef ? 'Share Your Food' : 'Homemade Food'}
-              </Text>
-              <Text style={styles.heroSubtitle}>
+              </AppText>
+              <AppText style={styles.heroSubtitle}>
                 {isChef ? 'Cook, share, and earn from your kitchen' : 'From local kitchens to your plate'}
-              </Text>
+              </AppText>
               <PressableScale 
                 style={styles.exploreButton}
                 onPress={() => {
@@ -249,9 +249,9 @@ export default function HomeScreen() {
                   }
                 }}
               >
-                <Text style={styles.exploreButtonText}>
+                <AppText style={styles.exploreButtonText}>
                   {isChef ? 'Create Listing' : 'Explore Now'}
-                </Text>
+                </AppText>
               </PressableScale>
             </View>
           </View>
@@ -268,10 +268,10 @@ export default function HomeScreen() {
               <Route size={24} color={colors.white} />
             </View>
             <View style={styles.routeBannerContent}>
-              <Text style={styles.routeBannerTitle}>Set Up Your Route</Text>
-              <Text style={styles.routeBannerText}>
+              <AppText style={styles.routeBannerTitle}>Set Up Your Route</AppText>
+              <AppText style={styles.routeBannerText}>
                 Find food along your daily commute route (up to 5 locations)
-              </Text>
+              </AppText>
             </View>
             <MapPin size={20} color={colors.white} />
           </PressableScale>
@@ -285,8 +285,8 @@ export default function HomeScreen() {
               <TrendingUp size={20} color={colors.primary} />
             </View>
             <View>
-              <Text style={styles.sectionTitle}>Top Selling Items</Text>
-              <Text style={styles.sectionSubtitle}>Most loved dishes this week</Text>
+              <AppText style={styles.sectionTitle}>Top Selling Items</AppText>
+              <AppText style={styles.sectionSubtitle}>Most loved dishes this week</AppText>
             </View>
           </View>
           <PressableScale 
@@ -298,18 +298,18 @@ export default function HomeScreen() {
               router.push('/(tabs)/search' as never);
             }}
           >
-            <Text style={styles.seeAllText}>See All</Text>
+            <AppText style={styles.seeAllText}>See All</AppText>
           </PressableScale>
         </View>
         
         {topSellingItems.length === 0 ? (
           <View style={styles.emptyTopItems}>
-            <Text style={styles.emptyTopItemsText}>No dishes available right now</Text>
+            <AppText style={styles.emptyTopItemsText}>No dishes available right now</AppText>
             <PressableScale 
               style={styles.browseButton}
               onPress={() => router.push('/(tabs)/search' as never)}
             >
-              <Text style={styles.browseButtonText}>Browse All Dishes</Text>
+              <AppText style={styles.browseButtonText}>Browse All Dishes</AppText>
             </PressableScale>
           </View>
         ) : (
@@ -333,11 +333,11 @@ export default function HomeScreen() {
                 <View style={item.isVegetarian ? styles.vegIndicator : styles.nonVegIndicator} />
               </View>
               <View style={styles.topItemInfo}>
-                <Text style={styles.topItemName} numberOfLines={1}>{item.dishName}</Text>
-                <Text style={styles.topItemPrice}>₹{item.price}</Text>
+                <AppText style={styles.topItemName} numberOfLines={1}>{item.dishName}</AppText>
+                <AppText style={styles.topItemPrice}>₹{item.price}</AppText>
                 <View style={styles.topItemRating}>
                   <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
-                  <Text style={styles.topItemRatingText}>{item.rating?.toFixed(1) || '4.5'}</Text>
+                  <AppText style={styles.topItemRatingText}>{item.rating?.toFixed(1) || '4.5'}</AppText>
                 </View>
               </View>
             </PressableScale>
@@ -353,15 +353,15 @@ export default function HomeScreen() {
               <ChefHat size={20} color={colors.primary} />
             </View>
             <View>
-              <Text style={styles.sectionTitle}>Top Chefs</Text>
-              <Text style={styles.sectionSubtitle}>Master chefs in your area</Text>
+              <AppText style={styles.sectionTitle}>Top Chefs</AppText>
+              <AppText style={styles.sectionSubtitle}>Master chefs in your area</AppText>
             </View>
           </View>
           <PressableScale 
             style={styles.seeAllButton}
             onPress={() => router.push('/(tabs)/following' as never)}
           >
-            <Text style={styles.seeAllText}>See All</Text>
+            <AppText style={styles.seeAllText}>See All</AppText>
           </PressableScale>
         </View>
         
@@ -383,16 +383,16 @@ export default function HomeScreen() {
                   resizeMode="cover"
                 />
               </View>
-              <Text style={styles.chefName} numberOfLines={1}>{chef.name}</Text>
+              <AppText style={styles.chefName} numberOfLines={1}>{chef.name}</AppText>
               <View style={styles.chefRating}>
                 <Star size={12} color={designTokens.colors.rating} fill={designTokens.colors.rating} />
-                <Text style={styles.chefRatingText}>
+                <AppText style={styles.chefRatingText}>
                   {chef.reviewCount ? `${chef.rating?.toFixed(1)} (${chef.reviewCount})` : 'New'}
-                </Text>
+                </AppText>
               </View>
-              <Text style={styles.chefSpecialty} numberOfLines={1}>
+              <AppText style={styles.chefSpecialty} numberOfLines={1}>
                 {chef.cuisineTypes?.[0] || 'Home chef'}
-              </Text>
+              </AppText>
             </PressableScale>
           ))}
         </ScrollView>

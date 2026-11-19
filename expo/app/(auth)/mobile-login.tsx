@@ -5,10 +5,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Key, Phone } from 'lucide-react-native';
@@ -204,9 +204,9 @@ export default function MobileLoginScreen() {
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
             <ArrowLeft size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.title}>
+          <AppText style={styles.title}>
             {step === 'phone' ? 'Phone Number' : 'Enter OTP'}
-          </Text>
+          </AppText>
           <View style={{ width: 24 }} />
         </View>
 
@@ -217,12 +217,12 @@ export default function MobileLoginScreen() {
                 <Phone size={48} color={colors.primary} />
               </View>
 
-              <Text style={styles.description}>Enter your 10-digit mobile number to login</Text>
+              <AppText style={styles.description}>Enter your 10-digit mobile number to login</AppText>
 
               {__DEV__ ? (
-                <Text style={styles.debugText}>
+                <AppText style={styles.debugText}>
                   Development mode: Direct sign in (no SMS)
-                </Text>
+                </AppText>
               ) : null}
 
               <Input
@@ -237,7 +237,7 @@ export default function MobileLoginScreen() {
                 error={phoneError}
               />
 
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+              {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
 
               <Button
                 title={loading ? 'Signing in...' : 'Continue'}
@@ -257,10 +257,10 @@ export default function MobileLoginScreen() {
                 </View>
               </View>
 
-              <Text style={styles.description}>
+              <AppText style={styles.description}>
                 Enter the {OTP_LENGTH}-digit OTP sent to{'\n'}
-                <Text style={styles.phoneDisplay}>+91 {phoneNumber}</Text>
-              </Text>
+                <AppText style={styles.phoneDisplay}>+91 {phoneNumber}</AppText>
+              </AppText>
 
 
               <OTPInput
@@ -273,7 +273,7 @@ export default function MobileLoginScreen() {
                 error={otpError}
               />
 
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+              {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
 
               <Button
                 title={isBusy ? 'Signing in...' : 'Verify & Sign In'}
@@ -284,12 +284,12 @@ export default function MobileLoginScreen() {
               />
 
               <View style={styles.resendContainer}>
-                <Text style={styles.resendText}>Didn't receive OTP? </Text>
+                <AppText style={styles.resendText}>Didn't receive OTP? </AppText>
                 {resendCountdown > 0 ? (
-                  <Text style={styles.resendCountdown}>Resend in {resendCountdown}s</Text>
+                  <AppText style={styles.resendCountdown}>Resend in {resendCountdown}s</AppText>
                 ) : (
                   <TouchableOpacity onPress={handleResendOTP}>
-                    <Text style={styles.resendLink}>Resend OTP</Text>
+                    <AppText style={styles.resendLink}>Resend OTP</AppText>
                   </TouchableOpacity>
                 )}
               </View>

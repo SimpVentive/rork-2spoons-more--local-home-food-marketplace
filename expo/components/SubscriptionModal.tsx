@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  Modal, 
-  TouchableOpacity, 
+import {
+  View,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
   ScrollView,
   Alert,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
 import { X, Check, CreditCard } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { SUBSCRIPTION_PLANS } from '@/mocks/data';
@@ -67,15 +67,15 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <View style={styles.header}>
-            <Text style={styles.title}>Choose a Subscription Plan</Text>
+            <AppText style={styles.title}>Choose a Subscription Plan</AppText>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <X size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           
-          <Text style={styles.subtitle}>
+          <AppText style={styles.subtitle}>
             Upgrade your account to post more dishes and reach more customers
-          </Text>
+          </AppText>
           
           <ScrollView style={styles.plansContainer}>
             {SUBSCRIPTION_PLANS.map((plan) => (
@@ -89,10 +89,10 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
               >
                 <View style={styles.planHeader}>
                   <View>
-                    <Text style={styles.planName}>{plan.name}</Text>
-                    <Text style={styles.planPrice}>
+                    <AppText style={styles.planName}>{plan.name}</AppText>
+                    <AppText style={styles.planPrice}>
                       ₹{plan.price}/{plan.duration}
-                    </Text>
+                    </AppText>
                   </View>
                   
                   {selectedPlan === plan.id && (
@@ -102,7 +102,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
                   )}
                 </View>
                 
-                <Text style={styles.planDescription}>{plan.description}</Text>
+                <AppText style={styles.planDescription}>{plan.description}</AppText>
                 
                 <View style={styles.featuresContainer}>
                   {plan.features.map((feature, index) => (
@@ -110,7 +110,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
                       <View style={styles.featureBullet}>
                         <Check size={12} color={colors.primary} />
                       </View>
-                      <Text style={styles.featureText}>{feature}</Text>
+                      <AppText style={styles.featureText}>{feature}</AppText>
                     </View>
                   ))}
                 </View>
@@ -119,9 +119,9 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
           </ScrollView>
           
           <View style={styles.footer}>
-            <Text style={styles.secureText}>
+            <AppText style={styles.secureText}>
               <CreditCard size={14} color={colors.textLight} /> Secure payment processing
-            </Text>
+            </AppText>
             
             <Button
               title={isProcessing ? "Processing..." : "Subscribe Now"}
@@ -132,7 +132,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, onClose 
             />
             
             <TouchableOpacity onPress={onClose}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <AppText style={styles.cancelText}>Cancel</AppText>
             </TouchableOpacity>
           </View>
         </View>
