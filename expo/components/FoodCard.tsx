@@ -25,7 +25,6 @@ interface FoodCardProps {
   onAdd?: (listing: FoodListing) => void;
 }
 
-const MINUTES_PER_KM = 5;
 const LOW_STOCK_THRESHOLD = 5;
 const CLOSING_SOON_MS = 3 * 60 * 60 * 1000;
 const WIDE_WIDTH = 260;
@@ -85,8 +84,6 @@ export const FoodCard: React.FC<FoodCardProps> = ({
           listing.location.longitude
         )
       : null;
-  const etaMinutes =
-    distanceKm !== null ? Math.max(5, Math.round(distanceKm * MINUTES_PER_KM)) : null;
 
   const rating = listing.rating ?? listing.sellerRating;
   const pillLabel = unavailable
@@ -115,8 +112,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({
   const metaParts: string[] = [];
   if (rating) metaParts.push(rating.toFixed(1));
   if (listing.reviewCount) metaParts.push(`(${listing.reviewCount})`);
-  if (distanceKm !== null) metaParts.push(`${distanceKm.toFixed(1)} km`);
-  if (etaMinutes !== null) metaParts.push(`Pickup ${etaMinutes} min`);
+  if (distanceKm !== null) metaParts.push(`${distanceKm.toFixed(1)} km · Pickup`);
 
   const accessibilityHint = [
     `Price ₹${listing.price}`,
