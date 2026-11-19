@@ -45,7 +45,7 @@ export default function CartScreen() {
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuthStore();
-  const { listings, updateListingQuantity } = useListingsStore();
+  const { listings } = useListingsStore();
   const { placeOrder, cancelOrder } = useOrdersStore();
   const items = useCartStore((state) => state.items);
   const setQty = useCartStore((state) => state.setQty);
@@ -101,42 +101,34 @@ export default function CartScreen() {
 
     placingRef.current = true;
     setPlacing(true);
+    const reserved: CartItem[] = [];
     const placedOrderIds: string[] = [];
-    const decremented: { listingId: string; restoreTo: number }[] = [];
-    try {
-      const { data: fresh, error: stockError } = await supabase
-        .from('food_listings')
-        .select('id, remaining_quantity, is_active, is_approved, available_until')
-        .in('id', items.map((item) => item.listingId));
-      if (stockError) throw stockError;
 
-      const freshById = new Map((fresh ?? []).map((row) => [row.id as string, row]));
-      const shortLine = items.find((item) => {
-        const row = freshById.get(item.listingId);
-        return (
-          !row ||
-          !row.is_active ||
-          !row.is_approved ||
-          new Date(row.available_until as string).getTime() < Date.now() ||
-          (row.remaining_quantity as number) < item.qty
-        );
-      });
-      if (shortLine) {
-        const left = (freshById.get(shortLine.listingId)?.remaining_quantity as number | undefined) ?? 0;
-        toast.show(
-          left > 0
-            ? `Only ${left} of ${shortLine.snapshot.dishName} left. Update your cart to continue.`
-            : `${shortLine.snapshot.dishName} is no longer available. Remove it to continue.`,
-          'error'
-        );
-        return;
+    const releaseReserved = () =>
+      Promise.allSettled(
+        reserved.map((item) => supabase.rpc('release_stock', { p_listing_id: item.listingId, p_qty: item.qty }))
+      );
+
+    try {
+      for (const item of items) {
+        const { data: ok, error } = await supabase.rpc('reserve_stock', {
+          p_listing_id: item.listingId,
+          p_qty: item.qty,
+        });
+        if (error) throw error;
+        if (!ok) {
+          await releaseReserved();
+          await useListingsStore.getState().fetchListings();
+          toast.show(`${item.snapshot.dishName} just sold out. Nothing was ordered.`, 'error');
+          return;
+        }
+        reserved.push(item);
       }
 
       const groupId = Crypto.randomUUID();
       const pickupTime = slot ? new Date(slot).toISOString() : undefined;
 
-      for (const item of items) {
-        const before = freshById.get(item.listingId)!.remaining_quantity as number;
+      for (const item of reserved) {
         const order = await placeOrder({
           buyerId: user.id,
           sellerId: item.snapshot.sellerId,
@@ -157,15 +149,14 @@ export default function CartScreen() {
           orderGroupId: groupId,
         });
         placedOrderIds.push(order.id);
-        await updateListingQuantity(item.listingId, before - item.qty);
-        decremented.push({ listingId: item.listingId, restoreTo: before });
       }
     } catch (error) {
       console.error('Checkout failed:', error);
       await Promise.allSettled([
         ...placedOrderIds.map((orderId) => cancelOrder(orderId, 'Checkout did not finish for every dish')),
-        ...decremented.map((line) => updateListingQuantity(line.listingId, line.restoreTo)),
+        releaseReserved(),
       ]);
+      await useListingsStore.getState().fetchListings();
       toast.show('We could not place your order, so nothing was charged. Please try again.', 'error');
       return;
     } finally {
@@ -174,6 +165,7 @@ export default function CartScreen() {
     }
 
     clearCart();
+    await useListingsStore.getState().fetchListings();
     const longestPrepMinutes = Math.max(...items.map((item) => item.snapshot.preparationTime || 30));
     const readyAt = slot ?? Date.now() + longestPrepMinutes * 60 * 1000;
     router.replace({
@@ -181,7 +173,6 @@ export default function CartScreen() {
       params: { orderId: placedOrderIds[0], readyAt: String(readyAt), count: String(placedOrderIds.length) },
     } as never);
   };
-
   if (items.length === 0) {
     return (
       <EmptyState
