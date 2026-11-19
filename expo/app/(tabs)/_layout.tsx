@@ -216,7 +216,7 @@ export default function TabLayout(): React.ReactElement {
       <Tabs.Screen
         name="following"
         options={{
-          title: 'Follow',
+          title: 'Favourites',
           tabBarIcon: ({ color }) => (
             <TabIcon icon={<Heart size={24} color={color} />} />
           ),

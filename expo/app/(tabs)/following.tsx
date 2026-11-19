@@ -1,60 +1,60 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   RefreshControl,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Star, MapPin } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useFollowsStore } from '@/store/follows-store';
 import { useListingsStore } from '@/store/listings-store';
+import { useFavouritesStore } from '@/store/favourites-store';
 import { fetchUserProfilesByIds } from '@/lib/supabase';
 import FoodCard from '@/components/FoodCard';
 import EmptyState from '@/components/EmptyState';
 import colors from '@/constants/colors';
-import { typography } from '@/constants/typography';
-import { spacing } from '@/constants/spacing';
 import { User, FoodListing } from '@/types';
 
-export default function FollowingScreen() {
+export default function FavouritesScreen() {
   const { user } = useAuthStore();
   const { getFollowedSellers } = useFollowsStore();
-  const { listings } = useListingsStore();
-  
+  const { listings, fetchListings } = useListingsStore();
+  const favouriteIds = useFavouritesStore((state) => state.favouriteIds);
+
   const [followedSellers, setFollowedSellers] = useState<User[]>([]);
-  const [followedListings, setFollowedListings] = useState<FoodListing[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  
+
   const router = useRouter();
-  
+
+  const favouriteListings = useMemo(
+    () => listings.filter((listing) => !!favouriteIds[listing.id]),
+    [listings, favouriteIds]
+  );
+
   useEffect(() => {
     if (user) {
-      loadFollowedContent();
+      loadFollowedSellers();
     }
   }, [user]);
-  
-  const loadFollowedContent = async () => {
+
+  const loadFollowedSellers = async () => {
     if (!user) return;
 
     try {
-      // Get IDs of followed sellers
       const followedIds = getFollowedSellers(user.id);
 
       if (followedIds.length === 0) {
         setFollowedSellers([]);
-        setFollowedListings([]);
         return;
       }
 
-      // Fetch seller profiles from Supabase
       const sellerProfiles = await fetchUserProfilesByIds(followedIds);
 
-      // Convert database format to User format
       const formattedSellers: User[] = sellerProfiles.map((seller: any) => ({
         id: seller.id,
         name: seller.name,
@@ -74,111 +74,98 @@ export default function FollowingScreen() {
       }));
 
       setFollowedSellers(formattedSellers);
-
-      // Get listings from followed sellers
-      const sellerListings = listings.filter((listing) =>
-        followedIds.includes(listing.sellerId)
-      );
-      setFollowedListings(sellerListings);
     } catch (error) {
-      console.error('Error loading followed content:', error);
+      console.error('Error loading followed sellers:', error);
       setFollowedSellers([]);
-      setFollowedListings([]);
     }
   };
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadFollowedContent();
+    await Promise.all([loadFollowedSellers(), fetchListings()]);
     setRefreshing(false);
   };
-  
+
   const handleSellerPress = (sellerId: string) => {
     router.push(`/profile/${sellerId}` as any);
   };
-  
+
   const handleListingPress = (listing: FoodListing) => {
     router.push(`/listing/${listing.id}` as any);
   };
-  
+
   if (!user) {
     return (
       <EmptyState
         title="Not Logged In"
-        message="Please log in to view followed sellers"
+        message="Please log in to see your favourites"
         buttonTitle="Login"
         onButtonPress={() => router.replace('/(auth)/welcome' as any)}
       />
     );
   }
-  
-  if (followedSellers.length === 0) {
-    return (
-      <EmptyState
-        title="No Followed Sellers"
-        message="You haven't followed any sellers yet"
-        image="https://images.unsplash.com/photo-1594708053019-5c77bf8a8ee5"
-        buttonTitle="Explore Sellers"
-        onButtonPress={() => router.push('/(tabs)/home' as any)}
-      />
-    );
-  }
-  
+
   return (
     <FlatList
       style={styles.container}
-      data={followedListings}
+      data={favouriteListings}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
         <View style={styles.cardWrapper}>
-          <FoodCard listing={item} onPress={handleListingPress} userLocation={user?.location ?? null} />
+          <FoodCard listing={item} onPress={handleListingPress} userLocation={user.location ?? null} />
         </View>
       )}
       ListHeaderComponent={
         <View>
-          <AppText style={styles.sectionTitle}>Followed Sellers</AppText>
-          <FlatList
-            horizontal
-            data={followedSellers}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TouchableOpacity 
-                style={styles.sellerCard}
-                onPress={() => handleSellerPress(item.id)}
-              >
-                <Image
-                  source={{ uri: item.profileImage }}
-                  style={styles.sellerImage}
-                  contentFit="cover"
-                />
-                <AppText style={styles.sellerName} numberOfLines={1}>
-                  {item.name}
-                </AppText>
-                <View style={styles.ratingContainer}>
-                  <Star size={12} color={colors.primary} fill={colors.primary} />
-                  <AppText style={styles.ratingText}>
-                    {item.rating?.toFixed(1) || '0.0'}
-                  </AppText>
-                </View>
-                <View style={styles.locationContainer}>
-                  <MapPin size={10} color={colors.textLight} />
-                  <AppText style={styles.locationText} numberOfLines={1}>
-                    {item.address.split(',').pop()?.trim()}
-                  </AppText>
-                </View>
-              </TouchableOpacity>
-            )}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.sellersListContent}
-          />
-          
-          <AppText style={styles.sectionTitle}>Recent Listings</AppText>
-          {followedListings.length === 0 && (
-            <AppText style={styles.emptyText}>
-              No recent listings from followed sellers
-            </AppText>
+          {followedSellers.length > 0 && (
+            <>
+              <AppText style={styles.sectionTitle}>Followed Sellers</AppText>
+              <FlatList
+                horizontal
+                data={followedSellers}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <PressableScale
+                    style={styles.sellerCard}
+                    onPress={() => handleSellerPress(item.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View ${item.name}`}
+                  >
+                    <Image
+                      source={{ uri: item.profileImage }}
+                      style={styles.sellerImage}
+                      contentFit="cover"
+                    />
+                    <AppText style={styles.sellerName} numberOfLines={1}>
+                      {item.name}
+                    </AppText>
+                    <View style={styles.ratingContainer}>
+                      <Star size={12} color={colors.primary} fill={colors.primary} />
+                      <AppText style={styles.ratingText}>
+                        {item.rating?.toFixed(1) || '0.0'}
+                      </AppText>
+                    </View>
+                    <View style={styles.locationContainer}>
+                      <MapPin size={10} color={colors.textLight} />
+                      <AppText style={styles.locationText} numberOfLines={1}>
+                        {item.address.split(',').pop()?.trim()}
+                      </AppText>
+                    </View>
+                  </PressableScale>
+                )}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.sellersListContent}
+              />
+            </>
           )}
+
+          <AppText style={styles.sectionTitle}>Favourites</AppText>
         </View>
+      }
+      ListEmptyComponent={
+        <AppText style={styles.emptyText}>
+          Tap the heart on a dish to save it here
+        </AppText>
       }
       contentContainerStyle={styles.listContent}
       refreshControl={
