@@ -1,34 +1,32 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import * as Crypto from 'expo-crypto';
 import { Minus, Plus, MapPin, Trash2 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useListingsStore } from '@/store/listings-store';
 import { useOrdersStore } from '@/store/orders-store';
 import { cartSubtotal, CartItem, useCartStore } from '@/store/cart-store';
 import { useToast } from '@/hooks/useToast';
+import { supabase } from '@/lib/supabase';
 import { optimizeImageUrl } from '@/utils/imageOptimization';
 import EmptyState from '@/components/EmptyState';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
-import type { DeliveryMethod, PaymentMethod } from '@/types';
+import type { DeliveryMethod } from '@/types';
 
 const DELIVERY_FEE = 30;
-// Buyer-facing platform fee is not set yet; the bill shows the line at zero until a value is agreed.
+// No platform fee is charged to buyers yet. Set this to show the line on the bill.
 const PLATFORM_FEE = 0;
 const SLOT_STEP_MS = 30 * 60 * 1000;
 const SLOT_LEAD_MS = 30 * 60 * 1000;
 const SLOT_CLOSE_BUFFER_MS = 15 * 60 * 1000;
 const MAX_SLOTS = 12;
-
-const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] = [
-  { value: 'cash', label: 'Cash / COD', hint: 'Pay when you collect or receive' },
-  { value: 'upi', label: 'UPI', hint: 'Pay the chef by UPI' },
-  { value: 'online', label: 'Online', hint: 'Pay securely online' },
-];
+// Only cash is processed end to end today; UPI and online payment have no gateway behind them.
+const PAYMENT_METHOD = 'cash' as const;
 
 function buildSlots(closingMs: number, nowMs: number): number[] {
   const start = Math.ceil((nowMs + SLOT_LEAD_MS) / (15 * 60 * 1000)) * 15 * 60 * 1000;
@@ -48,16 +46,16 @@ export default function CartScreen() {
   const toast = useToast();
   const { user } = useAuthStore();
   const { listings, updateListingQuantity } = useListingsStore();
-  const { placeOrder } = useOrdersStore();
+  const { placeOrder, cancelOrder } = useOrdersStore();
   const items = useCartStore((state) => state.items);
   const setQty = useCartStore((state) => state.setQty);
   const removeItems = useCartStore((state) => state.removeItems);
   const clearCart = useCartStore((state) => state.clear);
 
   const [fulfilment, setFulfilment] = useState<DeliveryMethod>('pickup');
-  const [payment, setPayment] = useState<PaymentMethod>('cash');
   const [slot, setSlot] = useState<number | null>(null);
   const [placing, setPlacing] = useState(false);
+  const placingRef = useRef(false);
 
   const now = Date.now();
   const first = items[0];
@@ -86,6 +84,7 @@ export default function CartScreen() {
   const addressForOrder = fulfilment === 'delivery' ? deliveryAddress : chefAddress;
 
   const placeAll = async () => {
+    if (placingRef.current) return;
     if (!user) {
       toast.show('Please log in to place an order', 'error');
       return;
@@ -100,21 +99,44 @@ export default function CartScreen() {
       return;
     }
 
+    placingRef.current = true;
     setPlacing(true);
-    const pickupTime = slot ? new Date(slot).toISOString() : undefined;
-    const placed: { listingId: string; orderId: string }[] = [];
-    const failed: string[] = [];
-    let failedMessage = '';
+    const placedOrderIds: string[] = [];
+    const decremented: { listingId: string; restoreTo: number }[] = [];
+    try {
+      const { data: fresh, error: stockError } = await supabase
+        .from('food_listings')
+        .select('id, remaining_quantity, is_active, is_approved, available_until')
+        .in('id', items.map((item) => item.listingId));
+      if (stockError) throw stockError;
 
-    for (const [index, item] of items.entries()) {
-      const remaining = liveRemaining(item.listingId);
-      if (remaining < item.qty) {
-        failed.push(item.listingId);
-        failedMessage = `Only ${remaining} of ${item.snapshot.dishName} left`;
-        continue;
+      const freshById = new Map((fresh ?? []).map((row) => [row.id as string, row]));
+      const shortLine = items.find((item) => {
+        const row = freshById.get(item.listingId);
+        return (
+          !row ||
+          !row.is_active ||
+          !row.is_approved ||
+          new Date(row.available_until as string).getTime() < Date.now() ||
+          (row.remaining_quantity as number) < item.qty
+        );
+      });
+      if (shortLine) {
+        const left = (freshById.get(shortLine.listingId)?.remaining_quantity as number | undefined) ?? 0;
+        toast.show(
+          left > 0
+            ? `Only ${left} of ${shortLine.snapshot.dishName} left. Update your cart to continue.`
+            : `${shortLine.snapshot.dishName} is no longer available. Remove it to continue.`,
+          'error'
+        );
+        return;
       }
-      try {
-        const feeShare = index === 0 ? deliveryFee + PLATFORM_FEE : 0;
+
+      const groupId = Crypto.randomUUID();
+      const pickupTime = slot ? new Date(slot).toISOString() : undefined;
+
+      for (const item of items) {
+        const before = freshById.get(item.listingId)!.remaining_quantity as number;
         const order = await placeOrder({
           buyerId: user.id,
           sellerId: item.snapshot.sellerId,
@@ -127,39 +149,37 @@ export default function CartScreen() {
             location: item.snapshot.location,
           },
           quantity: item.qty,
-          totalPrice: item.qty * item.snapshot.price + feeShare,
+          totalPrice: item.qty * item.snapshot.price,
           deliveryAddress: addressForOrder,
           deliveryMethod: fulfilment,
-          paymentMethod: payment,
+          paymentMethod: PAYMENT_METHOD,
           pickupTime,
+          orderGroupId: groupId,
         });
-        placed.push({ listingId: item.listingId, orderId: order.id });
-        await updateListingQuantity(item.listingId, remaining - item.qty);
-      } catch (error) {
-        console.error('Place order failed for', item.listingId, error);
-        failed.push(item.listingId);
-        failedMessage = `Could not order ${item.snapshot.dishName}`;
+        placedOrderIds.push(order.id);
+        await updateListingQuantity(item.listingId, before - item.qty);
+        decremented.push({ listingId: item.listingId, restoreTo: before });
       }
-    }
-
-    setPlacing(false);
-
-    if (placed.length > 0) {
-      removeItems(placed.map((p) => p.listingId));
-    }
-
-    if (failed.length === 0) {
-      clearCart();
-      const longestPrepMinutes = Math.max(...items.map((item) => item.snapshot.preparationTime || 30));
-      const readyAt = slot ?? Date.now() + longestPrepMinutes * 60 * 1000;
-      router.replace({
-        pathname: '/order-success',
-        params: { orderId: placed[0].orderId, readyAt: String(readyAt), count: String(placed.length) },
-      } as never);
+    } catch (error) {
+      console.error('Checkout failed:', error);
+      await Promise.allSettled([
+        ...placedOrderIds.map((orderId) => cancelOrder(orderId, 'Checkout did not finish for every dish')),
+        ...decremented.map((line) => updateListingQuantity(line.listingId, line.restoreTo)),
+      ]);
+      toast.show('We could not place your order, so nothing was charged. Please try again.', 'error');
       return;
+    } finally {
+      placingRef.current = false;
+      setPlacing(false);
     }
 
-    toast.show(failedMessage || 'Some dishes could not be ordered', 'error');
+    clearCart();
+    const longestPrepMinutes = Math.max(...items.map((item) => item.snapshot.preparationTime || 30));
+    const readyAt = slot ?? Date.now() + longestPrepMinutes * 60 * 1000;
+    router.replace({
+      pathname: '/order-success',
+      params: { orderId: placedOrderIds[0], readyAt: String(readyAt), count: String(placedOrderIds.length) },
+    } as never);
   };
 
   if (items.length === 0) {
@@ -255,30 +275,19 @@ export default function CartScreen() {
         </Section>
 
         <Section title="Payment">
-          {PAYMENT_OPTIONS.map((option) => {
-            const active = payment === option.value;
-            return (
-              <PressableScale
-                key={option.value}
-                style={[styles.payOption, active && styles.payOptionActive]}
-                onPress={() => setPayment(option.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: active }}
-              >
-                <View style={[styles.radio, active && styles.radioActive]} />
-                <View style={styles.payText}>
-                  <AppText style={styles.payLabel}>{option.label}</AppText>
-                  <AppText style={styles.payHint}>{option.hint}</AppText>
-                </View>
-              </PressableScale>
-            );
-          })}
+          <View style={styles.payOption}>
+            <View style={[styles.radio, styles.radioActive]} />
+            <View style={styles.payText}>
+              <AppText style={styles.payLabel}>Cash on delivery / pickup</AppText>
+              <AppText style={styles.payHint}>Pay the chef in cash when you collect or receive</AppText>
+            </View>
+          </View>
         </Section>
 
         <Section title="Bill">
           <BillRow label="Item total" value={subtotal} />
           <BillRow label="Delivery fee" value={deliveryFee} />
-          <BillRow label="Platform fee" value={PLATFORM_FEE} />
+          {PLATFORM_FEE > 0 && <BillRow label="Platform fee" value={PLATFORM_FEE} />}
           <View style={styles.billDivider} />
           <BillRow label="Total" value={total} strong />
         </Section>
