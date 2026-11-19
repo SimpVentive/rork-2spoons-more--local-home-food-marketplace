@@ -22,6 +22,8 @@ import {
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
+import { useToast } from '@/hooks/useToast';
+import { getGroupStatus } from '@/utils/orderGroup';
 import Button from '@/components/Button';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
 import RatingStars from '@/components/RatingStars';
@@ -32,8 +34,9 @@ import type { OrderStatus } from '@/types';
 export default function OrderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuthStore();
-  const { getOrderById, updateOrderStatus, rateOrder, orders: allOrders } = useOrdersStore();
-  
+  const { getOrderById, updateOrdersStatus, cancelOrders, rateOrder, orders: allOrders } = useOrdersStore();
+  const toast = useToast();
+
   const [rating, setRating] = useState(5);
   const [showRatingModal, setShowRatingModal] = useState(false);
   
@@ -54,12 +57,51 @@ export default function OrderDetailsScreen() {
   
   const isBuyer = order.buyerId === user.id;
   const isSeller = order.sellerId === user.id;
-  
-  const handleStatusUpdate = (newStatus: OrderStatus) => {
+  const actionOrders = groupLines.length > 1 ? groupLines : [order];
+  const actionIds = actionOrders.map((line) => line.id);
+  const displayStatus = getGroupStatus(actionOrders);
+
+  const handleStatusUpdate = async (newStatus: OrderStatus) => {
     if (!isSeller) return;
-    
-    updateOrderStatus(order.id, newStatus);
-    Alert.alert('Success', `Order status updated to ${newStatus}`);
+
+    try {
+      if (newStatus === 'canceled') {
+        await cancelOrders(actionIds, 'Declined by the kitchen', 'seller');
+        toast.show('Order cancelled', 'success');
+      } else {
+        await updateOrdersStatus(actionIds, newStatus);
+        toast.show(`Order updated to ${newStatus.replace(/_/g, ' ')}`, 'success');
+      }
+    } catch (error) {
+      console.error('Group status update failed:', error);
+      toast.show('Could not update the order. Please try again.', 'error');
+    }
+  };
+
+  const handleBuyerCancel = () => {
+    if (!isBuyer) return;
+    Alert.alert(
+      'Cancel this order?',
+      actionOrders.length > 1
+        ? `All ${actionOrders.length} dishes in this order will be cancelled.`
+        : 'This order will be cancelled.',
+      [
+        { text: 'Keep order', style: 'cancel' },
+        {
+          text: 'Cancel order',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await cancelOrders(actionIds, 'Cancelled by the buyer', 'buyer');
+              toast.show('Order cancelled', 'success');
+            } catch (error) {
+              console.error('Buyer cancel failed:', error);
+              toast.show('Could not cancel the order. Please try again.', 'error');
+            }
+          },
+        },
+      ]
+    );
   };
   
   const handleRateOrder = async () => {
@@ -83,7 +125,7 @@ export default function OrderDetailsScreen() {
   const getStatusActions = () => {
     if (!isSeller) return null;
 
-    switch (order.status) {
+    switch (displayStatus) {
 
       case 'pending':
         return (
@@ -110,12 +152,46 @@ export default function OrderDetailsScreen() {
 
       case 'confirmed':
         return (
-          <Button
-            title="Mark as Ready"
-            onPress={() =>
-              handleStatusUpdate('ready')
-            }
-          />
+          <View style={styles.actionButtons}>
+            <Button
+              title="Start Preparing"
+              onPress={() =>
+                handleStatusUpdate('preparing')
+              }
+              style={styles.acceptButton}
+            />
+            <Button
+              title="Cancel"
+              onPress={() =>
+                handleStatusUpdate('canceled')
+              }
+              variant="outline"
+              style={styles.rejectButton}
+              textStyle={styles.rejectButtonText}
+            />
+          </View>
+        );
+
+      case 'preparing':
+        return (
+          <View style={styles.actionButtons}>
+            <Button
+              title="Mark as Ready"
+              onPress={() =>
+                handleStatusUpdate('ready')
+              }
+              style={styles.acceptButton}
+            />
+            <Button
+              title="Cancel"
+              onPress={() =>
+                handleStatusUpdate('canceled')
+              }
+              variant="outline"
+              style={styles.rejectButton}
+              textStyle={styles.rejectButtonText}
+            />
+          </View>
         );
 
       case 'ready':
@@ -146,7 +222,28 @@ export default function OrderDetailsScreen() {
   const getBuyerActions = () => {
     if (!isBuyer) return null;
     
-    if (order.status === 'completed' && !order.isRated) {
+    const cancellable = displayStatus === 'pending' || displayStatus === 'confirmed';
+    if (cancellable) {
+      return (
+        <View style={styles.actionButtons}>
+          <Button
+            title="Cancel Order"
+            onPress={handleBuyerCancel}
+            variant="outline"
+            style={styles.rejectButton}
+            textStyle={styles.rejectButtonText}
+          />
+          <Button
+            title="File Complaint"
+            onPress={handleFileComplaint}
+            variant="outline"
+            style={styles.complaintButton}
+          />
+        </View>
+      );
+    }
+
+    if (displayStatus === 'completed' && !order.isRated) {
       return (
         <Button
           title="Rate Order"
@@ -155,7 +252,7 @@ export default function OrderDetailsScreen() {
       );
     }
     
-    if (['delivered', 'completed'].includes(order.status) && !order.isRated) {
+    if (['delivered', 'completed'].includes(displayStatus) && !order.isRated) {
       return (
         <View style={styles.actionButtons}>
           <Button
@@ -198,7 +295,7 @@ export default function OrderDetailsScreen() {
       <View style={styles.header}>
         <View style={styles.orderStatusContainer}>
           <AppText style={styles.orderIdText}>Order #{order.id.slice(0, 8)}</AppText>
-          <OrderStatusBadge status={order.status} />
+          <OrderStatusBadge status={displayStatus} />
         </View>
         
         <AppText style={styles.dateText}>
@@ -347,7 +444,7 @@ export default function OrderDetailsScreen() {
         </View>
       </View>
       
-      {order.status === 'cancelled' && (
+      {displayStatus === 'cancelled' && (
         <View style={styles.cancelledCard}>
           <AlertTriangle size={20} color={colors.error} />
           <AppText style={styles.cancelledText}>
