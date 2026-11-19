@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Text, TouchableOpacity, Platform } from 'react-native';
+import { TouchableOpacity, Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -13,7 +13,6 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { ArrowLeft } from 'lucide-react-native';
 import colors from '@/constants/colors';
-import { fontFamilies } from '@/constants/design-tokens';
 import { ErrorBoundary } from './error-boundary';
 import { AuthProvider } from '@/hooks/useAuth';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -35,15 +34,6 @@ export default function RootLayout() {
       SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsLoaded, fontError]);
-
-  useEffect(() => {
-    if (!fontsLoaded) return;
-    const TextWithDefaults = Text as unknown as { defaultProps?: { style?: unknown } };
-    TextWithDefaults.defaultProps = {
-      ...TextWithDefaults.defaultProps,
-      style: [{ fontFamily: fontFamilies.regular }, TextWithDefaults.defaultProps?.style],
-    };
-  }, [fontsLoaded]);
 
   if (!fontsLoaded && !fontError) {
     return null;

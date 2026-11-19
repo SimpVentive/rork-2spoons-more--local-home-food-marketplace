@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   View,
-  TextInput,
-  Text,
   StyleSheet,
   ViewStyle,
   TextStyle,
@@ -10,6 +8,8 @@ import {
   KeyboardTypeOptions,
   Platform,
 } from 'react-native';
+import { AppText } from '@/components/ui/AppText';
+import { AppTextInput } from '@/components/ui/AppTextInput';
 import colors from '@/constants/colors';
 import { typography } from '@/constants/typography';
 import { spacing } from '@/constants/spacing';
@@ -67,14 +67,14 @@ const Input: React.FC<InputProps> = ({
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && <Text style={[styles.label, labelStyle]}>{label}</Text>}
+      {label && <AppText style={[styles.label, labelStyle]}>{label}</AppText>}
       <View style={[styles.inputContainer, error && styles.inputContainerError, style]}>
         {leftIcon && (
           <View style={styles.leftIconContainer}>
             {leftIcon}
           </View>
         )}
-        <TextInput
+        <AppTextInput
           style={[
             styles.input,
             ...(multiline ? [{ height: numberOfLines * 24, textAlignVertical: (textAlignVertical || 'top') } as TextStyle] : []),
@@ -105,9 +105,9 @@ const Input: React.FC<InputProps> = ({
       </View>
       
       {(error || helperText) && (
-        <Text style={[styles.helperText, error && styles.errorText, errorStyle]}>
+        <AppText style={[styles.helperText, error && styles.errorText, errorStyle]}>
           {error || helperText}
-        </Text>
+        </AppText>
       )}
     </View>
   );
