@@ -274,7 +274,7 @@ export default function SellerProfileSetupScreen() {
             ? <Clock size={28} color={colors.warning} />
             : <CheckCircle size={28} color={colors.success} />}
           <AppText style={styles.statusTitle}>
-            {verificationStatus === 'pending' ? 'Documents under review' : 'Seller verified'}
+            {verificationStatus === 'pending' ? 'Documents under review' : 'FSSAI verified'}
           </AppText>
           <AppText style={styles.statusText}>
             {verificationStatus === 'pending'

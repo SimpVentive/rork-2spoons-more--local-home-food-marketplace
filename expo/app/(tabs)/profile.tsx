@@ -193,7 +193,7 @@ export default function ProfileScreen() {
         <View style={[styles.subscriptionContainer, styles.verificationApproved]}>
           <View style={styles.verificationBadge}>
             <Shield size={16} color={colors.success} />
-            <AppText style={styles.verificationBadgeText}>✅ Verified</AppText>
+            <AppText style={styles.verificationBadgeText}>FSSAI verified</AppText>
           </View>
           <AppText style={styles.verificationText}>Your FSSAI certificate has been approved</AppText>
         </View>

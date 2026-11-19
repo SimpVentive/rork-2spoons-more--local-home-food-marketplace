@@ -177,7 +177,7 @@ export default function SellerProfileScreen() {
               {seller.isChef && seller.fssaiStatus === 'approved' && (
                 <View style={styles.verifiedBadge}>
                   <BadgeCheck size={15} color={colors.success} />
-                  <AppText style={styles.verifiedBadgeText}>Verified</AppText>
+                  <AppText style={styles.verifiedBadgeText}>FSSAI verified</AppText>
                 </View>
               )}
             </View>

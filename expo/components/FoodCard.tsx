@@ -220,7 +220,12 @@ export const FoodCard: React.FC<FoodCardProps> = ({
         {listing.sellerName}
       </AppText>
       {listing.sellerVerified && (
-        <BadgeCheck size={14} color={colors.success} accessibilityLabel="Verified seller" />
+        <View style={styles.verifiedRow} accessible accessibilityLabel="FSSAI verified">
+          <BadgeCheck size={14} color={colors.success} />
+          <AppText style={styles.verifiedText} numberOfLines={1}>
+            FSSAI verified
+          </AppText>
+        </View>
       )}
     </View>
   );
@@ -425,6 +430,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 12,
     color: colors.textLight,
+  },
+  verifiedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    flexShrink: 0,
+  },
+  verifiedText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.success,
   },
   compactContainer: {
     flexDirection: 'row',
