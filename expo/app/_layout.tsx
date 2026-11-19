@@ -115,6 +115,8 @@ export default function RootLayout() {
             <Stack.Screen name="admin/complaint-details/[id]" options={{ title: 'Complaint Details' }} />
             <Stack.Screen name="admin/activity-log" options={{ title: 'Activity Log' }} />
             <Stack.Screen name="scan" options={{ title: 'Scan QR Code' }} />
+            <Stack.Screen name="cart" options={{ title: 'Your Cart' }} />
+            <Stack.Screen name="order-success" options={{ headerShown: false, gestureEnabled: false }} />
             <Stack.Screen name="analytics" options={{ title: 'Analytics' }} />
             <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
             <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
