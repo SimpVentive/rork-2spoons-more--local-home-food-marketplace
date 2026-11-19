@@ -67,7 +67,7 @@ export default function ListingDetailScreen() {
     if (found) setListing(found);
   }, [listings]);
   const [sellerReviews, setSellerReviews] = useState<any[]>([]);
-  const isFavorite = useFavouritesStore((state) => !!state.favouriteIds[id]);
+  const isFavorite = useFavouritesStore((state) => !!state.favourites[id]);
   const toggleFavourite = useFavouritesStore((state) => state.toggle);
   const [quantity, setQuantity] = useState(1);
   const [orderModalVisible, setOrderModalVisible] = useState(false);
@@ -97,7 +97,7 @@ export default function ListingDetailScreen() {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    toggleFavourite(id);
+    if (listing) toggleFavourite(listing);
   };
   
   const handleShare = async () => {

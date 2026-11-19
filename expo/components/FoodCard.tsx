@@ -63,7 +63,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({
   onAdd,
 }) => {
   const [imageError, setImageError] = useState(false);
-  const favourite = useFavouritesStore((state) => !!state.favouriteIds[listing.id]);
+  const favourite = useFavouritesStore((state) => !!state.favourites[listing.id]);
   const toggleFavouriteInStore = useFavouritesStore((state) => state.toggle);
   const heartScale = useRef(new Animated.Value(1)).current;
 
@@ -94,7 +94,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    toggleFavouriteInStore(listing.id);
+    toggleFavouriteInStore(listing);
     Animated.sequence([
       Animated.timing(heartScale, { toValue: 1.25, duration: 120, useNativeDriver: true }),
       Animated.spring(heartScale, { toValue: 1, friction: 4, useNativeDriver: true }),

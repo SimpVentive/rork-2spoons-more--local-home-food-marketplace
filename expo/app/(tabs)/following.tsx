@@ -9,32 +9,45 @@ import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { Star, MapPin } from 'lucide-react-native';
+import { Star, MapPin, X } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useFollowsStore } from '@/store/follows-store';
 import { useListingsStore } from '@/store/listings-store';
-import { useFavouritesStore } from '@/store/favourites-store';
+import { useFavouritesStore, FavouriteSnapshot } from '@/store/favourites-store';
 import { fetchUserProfilesByIds } from '@/lib/supabase';
 import FoodCard from '@/components/FoodCard';
 import EmptyState from '@/components/EmptyState';
 import colors from '@/constants/colors';
+import designTokens from '@/constants/design-tokens';
 import { User, FoodListing } from '@/types';
 
 export default function FavouritesScreen() {
   const { user } = useAuthStore();
   const { getFollowedSellers } = useFollowsStore();
   const { listings, fetchListings } = useListingsStore();
-  const favouriteIds = useFavouritesStore((state) => state.favouriteIds);
+  const favourites = useFavouritesStore((state) => state.favourites);
+  const removeFavourite = useFavouritesStore((state) => state.remove);
 
   const [followedSellers, setFollowedSellers] = useState<User[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const router = useRouter();
 
-  const favouriteListings = useMemo(
-    () => listings.filter((listing) => !!favouriteIds[listing.id]),
-    [listings, favouriteIds]
-  );
+  const { favouriteListings, unavailableFavourites } = useMemo(() => {
+    const listingsById = new Map(listings.map((listing) => [listing.id, listing]));
+    const live: FoodListing[] = [];
+    const unavailable: FavouriteSnapshot[] = [];
+    Object.values(favourites)
+      .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+      .forEach((snapshot) => {
+        const listing = listingsById.get(snapshot.listingId);
+        if (listing) live.push(listing);
+        else unavailable.push(snapshot);
+      });
+    return { favouriteListings: live, unavailableFavourites: unavailable };
+  }, [listings, favourites]);
+
+  const hasFavourites = Object.keys(favourites).length > 0;
 
   useEffect(() => {
     if (user) {
@@ -163,9 +176,47 @@ export default function FavouritesScreen() {
         </View>
       }
       ListEmptyComponent={
-        <AppText style={styles.emptyText}>
-          Tap the heart on a dish to save it here
-        </AppText>
+        hasFavourites ? null : (
+          <AppText style={styles.emptyText}>
+            Tap the heart on a dish to save it here
+          </AppText>
+        )
+      }
+      ListFooterComponent={
+        unavailableFavourites.length > 0 ? (
+          <View style={styles.unavailableSection}>
+            <AppText style={styles.sectionTitle}>No longer available</AppText>
+            {unavailableFavourites.map((snapshot) => (
+              <View key={snapshot.listingId} style={styles.unavailableRow}>
+                <View style={styles.unavailableThumb}>
+                  <Image
+                    source={{ uri: snapshot.image }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                  />
+                  <View style={styles.unavailableOverlay} />
+                </View>
+                <View style={styles.unavailableInfo}>
+                  <AppText style={styles.unavailableName} numberOfLines={1}>
+                    {snapshot.dishName}
+                  </AppText>
+                  <AppText style={styles.unavailableMeta} numberOfLines={1}>
+                    {snapshot.sellerName} · ₹{snapshot.price}
+                  </AppText>
+                  <AppText style={styles.unavailableMeta}>No longer available</AppText>
+                </View>
+                <PressableScale
+                  style={styles.removeButton}
+                  onPress={() => removeFavourite(snapshot.listingId)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${snapshot.dishName} from favourites`}
+                >
+                  <X size={16} color={colors.textLight} />
+                </PressableScale>
+              </View>
+            ))}
+          </View>
+        ) : null
       }
       contentContainerStyle={styles.listContent}
       refreshControl={
@@ -240,5 +291,51 @@ const styles = StyleSheet.create({
     color: colors.textLight,
     textAlign: 'center',
     marginVertical: 24,
+  },
+  unavailableSection: {
+    marginTop: 8,
+  },
+  unavailableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 8,
+    marginBottom: 12,
+    gap: 12,
+  },
+  unavailableThumb: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: colors.border,
+  },
+  unavailableOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: designTokens.colors.overlayGrey,
+  },
+  unavailableInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  unavailableName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.textLight,
+  },
+  unavailableMeta: {
+    fontSize: 12,
+    color: designTokens.colors.textMuted,
+  },
+  removeButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: designTokens.colors.surfaceMuted,
   },
 });
