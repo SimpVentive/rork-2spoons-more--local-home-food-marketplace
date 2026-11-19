@@ -10,6 +10,7 @@ import {
   MapPin,
   ChefHat,
   CreditCard,
+  Search,
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store/auth-store';
@@ -178,6 +179,16 @@ export default function TabLayout(): React.ReactElement {
         }}
       />
       <Tabs.Screen
+        name="search"
+        options={{
+          title: 'Search',
+          tabBarIcon: ({ color }) => (
+            <TabIcon icon={<Search size={24} color={color} />} />
+          ),
+          tabBarButton: isChef ? HiddenTab : undefined,
+        }}
+      />
+      <Tabs.Screen
         name="orders"
         options={{
           title: 'Orders',
@@ -187,7 +198,6 @@ export default function TabLayout(): React.ReactElement {
               badgeCount={3}
             />
           ),
-          tabBarButton: isChef ? undefined : HiddenTab,
         }}
       />
       <Tabs.Screen
@@ -229,13 +239,17 @@ export default function TabLayout(): React.ReactElement {
           tabBarIcon: ({ color }) => (
             <TabIcon icon={<User size={24} color={color} />} />
           ),
+          tabBarButton: isChef ? undefined : HiddenTab,
         }}
       />
       <Tabs.Screen
-        name="search"
+        name="account"
         options={{
-          title: 'Search',
-          tabBarButton: HiddenTab,
+          title: 'Account',
+          tabBarIcon: ({ color }) => (
+            <TabIcon icon={<User size={24} color={color} />} />
+          ),
+          tabBarButton: isChef ? HiddenTab : undefined,
         }}
       />
       <Tabs.Screen

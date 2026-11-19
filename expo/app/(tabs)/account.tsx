@@ -24,6 +24,8 @@ import {
   BarChart3,
   Users,
   FileText,
+  QrCode,
+  Flag,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { EarningsCard } from '@/components/EarningsCard';
@@ -221,13 +223,25 @@ export default function AccountScreen() {
         },
         {
           id: 'following',
-          label: 'Following',
+          label: 'Favourites',
           icon: <Users size={20} color={colors.secondary} />,
           onPress: () => router.push('/(tabs)/following'),
         },
       ];
 
   const supportMenuItems: MenuItem[] = [
+    {
+      id: 'scan',
+      label: 'Scan QR Code',
+      icon: <QrCode size={20} color={colors.secondary} />,
+      onPress: () => router.push('/scan'),
+    },
+    {
+      id: 'complaint',
+      label: 'File a Complaint',
+      icon: <Flag size={20} color={colors.warning} />,
+      onPress: () => router.push('/file-complaint'),
+    },
     {
       id: 'help',
       label: 'Help & Support',
