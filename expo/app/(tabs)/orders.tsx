@@ -168,7 +168,11 @@ export default function OrdersScreen() {
           data={listRows}
           renderItem={({ item }) =>
             item.kind === 'group' ? (
-              <OrderGroupCard orders={item.orders} onPress={handleOrderPress} />
+              <OrderGroupCard
+                orders={item.orders}
+                onPress={handleOrderPress}
+                onRate={activeTab === 'buying' ? handleOrderPress : undefined}
+              />
             ) : (
               <OrderCard order={item.order} onPress={handleOrderPress} />
             )

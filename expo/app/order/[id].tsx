@@ -60,6 +60,7 @@ export default function OrderDetailsScreen() {
   const actionOrders = groupLines.length > 1 ? groupLines : [order];
   const actionIds = actionOrders.map((line) => line.id);
   const displayStatus = getGroupStatus(actionOrders);
+  const groupRated = actionOrders.some((line) => line.isRated);
 
   const handleStatusUpdate = async (newStatus: OrderStatus) => {
     if (!isSeller) return;
@@ -105,7 +106,7 @@ export default function OrderDetailsScreen() {
   };
   
   const handleRateOrder = async () => {
-    if (!isBuyer || order.isRated) return;
+    if (!isBuyer || groupRated) return;
 
     try {
       await rateOrder(order.id, rating);
@@ -243,7 +244,7 @@ export default function OrderDetailsScreen() {
       );
     }
 
-    if (displayStatus === 'completed' && !order.isRated) {
+    if (displayStatus === 'completed' && !groupRated) {
       return (
         <Button
           title="Rate Order"
@@ -252,7 +253,7 @@ export default function OrderDetailsScreen() {
       );
     }
     
-    if (['delivered', 'completed'].includes(displayStatus) && !order.isRated) {
+    if (['delivered', 'completed'].includes(displayStatus) && !groupRated) {
       return (
         <View style={styles.actionButtons}>
           <Button

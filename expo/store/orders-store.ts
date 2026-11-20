@@ -733,8 +733,15 @@ export const useOrdersStore = create<OrdersState>()(
 
           if (!order) throw new Error('Order not found');
           if (!user || order.buyerId !== user.id) throw new Error('Only the buyer can rate this order');
-          if (order.isRated) throw new Error('This order has already been rated');
-          if (!['delivered', 'completed'].includes(order.status)) {
+
+          const groupOrders = order.orderGroupId
+            ? get().orders.filter((item) => item.orderGroupId === order.orderGroupId)
+            : [order];
+          if (groupOrders.some((item) => item.isRated)) throw new Error('This order has already been rated');
+
+          const liveOrders = groupOrders.filter((item) => !isCancelledStatus(item.status));
+          if (liveOrders.length === 0) throw new Error('Cancelled orders cannot be rated');
+          if (liveOrders.some((item) => !['delivered', 'completed'].includes(item.status))) {
             throw new Error('Only delivered orders can be rated');
           }
           if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -742,11 +749,12 @@ export const useOrdersStore = create<OrdersState>()(
           }
 
           const now = new Date().toISOString();
+          const ratedIds = liveOrders.map((item) => item.id);
 
           const { error } = await supabase
             .from('orders')
             .update({ rating, review_comment: comment || '', is_rated: true, updated_at: now })
-            .eq('id', id);
+            .in('id', ratedIds);
 
           if (error) {
             console.error('Rate order error:', error.message);
@@ -755,11 +763,12 @@ export const useOrdersStore = create<OrdersState>()(
           }
 
           const state = get();
-          const orderIndex = state.orders.findIndex(item => item.id === id);
-
-          const updatedOrder = { ...state.orders[orderIndex], rating, reviewComment: comment || '', isRated: true, updatedAt: now };
-          const updatedOrders = [...state.orders];
-          updatedOrders[orderIndex] = updatedOrder;
+          const updatedOrders = state.orders.map((item) =>
+            ratedIds.includes(item.id)
+              ? { ...item, rating, reviewComment: comment || '', isRated: true, updatedAt: now }
+              : item
+          );
+          const updatedOrder = updatedOrders.find((item) => item.id === id) ?? order;
 
           set({ orders: updatedOrders, isLoading: false });
           return updatedOrder;
