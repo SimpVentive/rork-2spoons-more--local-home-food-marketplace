@@ -10,6 +10,7 @@ import { useCartStore } from '@/store/cart-store';
 import { useListingsStore } from '@/store/listings-store';
 import OrderListCard from '@/components/orders/OrderListCard';
 import { NewCartSheet } from '@/components/cart/NewCartSheet';
+import { ReorderSummarySheet, ReorderSummary } from '@/components/cart/ReorderSummarySheet';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonGrid } from '@/components/SkeletonLoader';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -57,6 +58,7 @@ export default function OrdersScreen() {
   const [role, setRole] = useState<'buying' | 'selling'>('buying');
   const [refreshing, setRefreshing] = useState(false);
   const [reorderConflict, setReorderConflict] = useState<Order[] | null>(null);
+  const [reorderSummary, setReorderSummary] = useState<ReorderSummary | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -81,30 +83,32 @@ export default function OrdersScreen() {
 
   const applyReorder = (groupOrders: Order[], replace: boolean) => {
     if (replace) clearCart();
-    const available = listings;
-    let added = 0;
-    const unavailable: string[] = [];
+    const summary: ReorderSummary = { added: 0, skipped: [], priceChanges: [] };
     groupOrders.forEach((order) => {
-      const listing = available.find((item) => item.id === order.listingId);
-      if (!isLiveDish(listing)) {
-        unavailable.push(order.dishName);
+      const listing = listings.find((item) => item.id === order.listingId);
+      if (!listing) {
+        summary.skipped.push(`${order.dishName} · no longer listed`);
         return;
       }
-      const result = addToCart(listing!, order.quantity);
-      if (result === 'added') added += 1;
-      else unavailable.push(order.dishName);
+      if (!isLiveDish(listing)) {
+        const reason = listing.remainingQuantity <= 0 ? 'sold out' : 'expired';
+        summary.skipped.push(`${order.dishName} · ${reason}`);
+        return;
+      }
+      const wasPrice = order.listingSnapshot?.price;
+      if (wasPrice !== undefined && listing.price !== wasPrice) {
+        summary.priceChanges.push(`${listing.dishName} now ₹${listing.price}, was ₹${wasPrice}`);
+      }
+      if (addToCart(listing, order.quantity) === 'added') summary.added += 1;
+      else summary.skipped.push(`${order.dishName} · sold out`);
     });
 
-    if (added === 0) {
-      toast.show('These dishes are no longer available', 'error');
+    if (summary.skipped.length === 0 && summary.priceChanges.length === 0) {
+      toast.show(`Added ${summary.added} ${summary.added === 1 ? 'dish' : 'dishes'} to your cart`, 'success');
+      router.push('/cart' as never);
       return;
     }
-    if (unavailable.length > 0) {
-      toast.show(`Added ${added} to your cart. Not available: ${unavailable.join(', ')}`, 'error');
-    } else {
-      toast.show(`Added ${added} ${added === 1 ? 'dish' : 'dishes'} to your cart`, 'success');
-    }
-    router.push('/cart' as never);
+    setReorderSummary(summary);
   };
 
   const handleReorder = async (groupOrders: Order[]) => {
@@ -231,6 +235,16 @@ export default function OrdersScreen() {
           setReorderConflict(null);
         }}
         onKeep={() => setReorderConflict(null)}
+      />
+
+      <ReorderSummarySheet
+        visible={reorderSummary !== null}
+        summary={reorderSummary}
+        onViewCart={() => {
+          setReorderSummary(null);
+          router.push('/cart' as never);
+        }}
+        onClose={() => setReorderSummary(null)}
       />
     </View>
   );
