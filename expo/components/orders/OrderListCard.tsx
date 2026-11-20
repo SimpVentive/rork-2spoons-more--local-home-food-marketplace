@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
 import OrderStatusBadge from '@/components/OrderStatusBadge';
 import { Order } from '@/types';
-import { formatEta, getGroupStatus, isCancelledStatus } from '@/utils/orderGroup';
+import { readyByLabel, getGroupStatus, isCancelledStatus } from '@/utils/orderGroup';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
 
@@ -34,7 +34,7 @@ export default function OrderListCard({ orders, role, section, onOpen, onReorder
     live.every((order) => ['delivered', 'completed'].includes(order.status));
 
   const pickup = live.map((order) => order.pickupTime).sort()[0];
-  const eta = section === 'active' && pickup ? formatEta(pickup) : '';
+  const eta = section === 'active' && pickup ? readyByLabel(pickup) : '';
   const counterparty = role === 'buyer' ? first.sellerName : first.buyerName;
   const image = first.listingSnapshot?.image ?? '';
   const title = orders.length === 1 ? first.dishName : `${orders.length} dishes`;

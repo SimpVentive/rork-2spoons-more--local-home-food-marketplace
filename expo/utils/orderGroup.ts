@@ -44,14 +44,10 @@ export function isClosedStatus(status: OrderStatus): boolean {
   return CLOSED.includes(status);
 }
 
-export function formatEta(pickupIso: string, now: number = Date.now()): string {
-  const minutes = Math.round((new Date(pickupIso).getTime() - now) / 60000);
-  if (!Number.isFinite(minutes)) return '';
-  if (minutes <= 0) return 'any moment';
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+export function readyByLabel(scheduledIso: string): string {
+  const date = new Date(scheduledIso);
+  if (Number.isNaN(date.getTime())) return '';
+  return `Ready by ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
 }
 
 /** The buyer's most recent group (or single order) that is still in progress. */

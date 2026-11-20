@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
-import { findActiveBuyerGroup, formatEta, getGroupStatus } from '@/utils/orderGroup';
+import { findActiveBuyerGroup, readyByLabel, getGroupStatus } from '@/utils/orderGroup';
 import designTokens from '@/constants/design-tokens';
 import colors from '@/constants/colors';
 
@@ -32,7 +32,7 @@ export function ActiveOrderPill({ bottomOffset }: ActiveOrderPillProps) {
     .filter((order) => order.status !== 'cancelled' && order.status !== 'canceled')
     .map((order) => order.pickupTime)
     .sort()[0];
-  const eta = pickup ? formatEta(pickup) : '';
+  const eta = pickup ? readyByLabel(pickup) : '';
   const text = eta ? `${meta.label} · ${eta}` : meta.label;
 
   return (

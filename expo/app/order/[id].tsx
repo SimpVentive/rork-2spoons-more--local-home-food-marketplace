@@ -16,7 +16,7 @@ import {
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
 import { useToast } from '@/hooks/useToast';
-import { formatEta, getGroupStatus, isCancelledStatus, isClosedStatus } from '@/utils/orderGroup';
+import { readyByLabel, getGroupStatus, isCancelledStatus, isClosedStatus } from '@/utils/orderGroup';
 import OrderMap from '@/components/orders/OrderMap';
 import Button from '@/components/Button';
 import RatingStars from '@/components/RatingStars';
@@ -293,7 +293,7 @@ export default function OrderDetailsScreen() {
   const isClosed = isClosedStatus(displayStatus);
   const liveLines = actionOrders.filter((line) => !isCancelledStatus(line.status));
   const pickupIso = liveLines.map((line) => line.pickupTime).sort()[0];
-  const eta = !isClosed && pickupIso ? formatEta(pickupIso) : '';
+  const eta = !isClosed && pickupIso ? readyByLabel(pickupIso) : '';
   const itemsTotal = actionOrders.reduce((sum, line) => sum + (line.listingSnapshot?.price ?? 0) * line.quantity, 0);
   const billTotal = actionOrders.reduce((sum, line) => sum + line.totalPrice, 0);
   const fees = Math.max(0, billTotal - itemsTotal);
@@ -327,7 +327,7 @@ export default function OrderDetailsScreen() {
         <AppText style={[styles.heroHeadline, { color: meta.color }]}>{meta.headline}</AppText>
         {!!eta && (
           <AppText style={styles.heroEta}>
-            {order.deliveryMethod === 'delivery' ? `Arrives in ${eta}` : `Ready in ${eta}`}
+            {eta}
           </AppText>
         )}
         <View style={styles.progressTrack}>
