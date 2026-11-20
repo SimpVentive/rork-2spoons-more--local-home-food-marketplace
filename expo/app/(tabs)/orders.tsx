@@ -1,85 +1,122 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  RefreshControl,
-} from 'react-native';
+import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { useCartBarInset } from '@/hooks/useCartBarInset';
+import { useToast } from '@/hooks/useToast';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
-import OrderCard from '@/components/OrderCard';
-import OrderGroupCard from '@/components/OrderGroupCard';
+import { useCartStore } from '@/store/cart-store';
+import { useListingsStore } from '@/store/listings-store';
+import OrderListCard from '@/components/orders/OrderListCard';
+import { NewCartSheet } from '@/components/cart/NewCartSheet';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonGrid } from '@/components/SkeletonLoader';
 import { PressableScale } from '@/components/ui/PressableScale';
 import colors from '@/constants/colors';
-import { typography } from '@/constants/typography';
-import { spacing } from '@/constants/spacing';
+import designTokens from '@/constants/design-tokens';
 import { Order } from '@/types';
+import { getGroupStatus, isClosedStatus } from '@/utils/orderGroup';
 
-type ListRow =
-  | { kind: 'order'; order: Order }
-  | { kind: 'group'; groupId: string; orders: Order[] };
+type ListRow = { kind: 'group'; key: string; orders: Order[] };
 
-function buildListRows(orders: Order[]): ListRow[] {
+function buildRows(orders: Order[]): ListRow[] {
   const rows: ListRow[] = [];
-  const groupRows = new Map<string, Extract<ListRow, { kind: 'group' }>>();
+  const byGroup = new Map<string, ListRow>();
   orders.forEach((order) => {
-    if (!order.orderGroupId) {
-      rows.push({ kind: 'order', order });
-      return;
-    }
-    const existing = groupRows.get(order.orderGroupId);
+    const key = order.orderGroupId ?? `single-${order.id}`;
+    const existing = byGroup.get(key);
     if (existing) {
       existing.orders.push(order);
       return;
     }
-    const row: Extract<ListRow, { kind: 'group' }> = {
-      kind: 'group',
-      groupId: order.orderGroupId,
-      orders: [order],
-    };
-    groupRows.set(order.orderGroupId, row);
+    const row: ListRow = { kind: 'group', key, orders: [order] };
+    byGroup.set(key, row);
     rows.push(row);
   });
   return rows;
 }
 
+function isLiveDish(listing: { remainingQuantity: number; availableUntil: string } | undefined): boolean {
+  return !!listing && listing.remainingQuantity > 0 && new Date(listing.availableUntil).getTime() > Date.now();
+}
+
 export default function OrdersScreen() {
   const { user } = useAuthStore();
   const cartInset = useCartBarInset();
-  const { 
-    orders, 
-    getBuyerOrders, 
-    getSellerOrders, 
-    isLoading, 
-    fetchOrders, 
-    subscribeToOrders, 
-  } = useOrdersStore();
-  const [activeTab, setActiveTab] = useState<'buying' | 'selling'>('buying');
-  const [refreshing, setRefreshing] = useState(false);
-  
+  const toast = useToast();
   const router = useRouter();
-  
-  const buyingOrders = user ? getBuyerOrders(user.id) : [];
-  const sellingOrders = user ? getSellerOrders(user.id) : [];
-  
-  const displayOrders = activeTab === 'buying' ? buyingOrders : sellingOrders;
-  const listRows = useMemo(() => buildListRows(displayOrders), [displayOrders]);
+  const { orders, getBuyerOrders, getSellerOrders, isLoading, fetchOrders, subscribeToOrders } = useOrdersStore();
+  const { listings, fetchListings } = useListingsStore();
+  const cartItems = useCartStore((state) => state.items);
+  const cartSellerId = useCartStore((state) => state.sellerId);
+  const addToCart = useCartStore((state) => state.addItem);
+  const clearCart = useCartStore((state) => state.clear);
 
-  // Initial fetch + live updates while this screen is mounted
+  const [section, setSection] = useState<'active' | 'past'>('active');
+  const [role, setRole] = useState<'buying' | 'selling'>('buying');
+  const [refreshing, setRefreshing] = useState(false);
+  const [reorderConflict, setReorderConflict] = useState<Order[] | null>(null);
+
   useEffect(() => {
     if (!user) return;
-
     fetchOrders();
-
     const unsubscribe = subscribeToOrders();
     return () => unsubscribe();
   }, [user]);
-  
+
+  const visibleRole = user?.isChef ? role : 'buying';
+  const roleOrders = useMemo(() => {
+    if (!user) return [];
+    return visibleRole === 'buying' ? getBuyerOrders(user.id) : getSellerOrders(user.id);
+  }, [user, visibleRole, orders]);
+
+  const rows = useMemo(() => {
+    const all = buildRows(roleOrders);
+    return all.filter((row) => {
+      const closed = isClosedStatus(getGroupStatus(row.orders));
+      return section === 'past' ? closed : !closed;
+    });
+  }, [roleOrders, section]);
+
+  const applyReorder = (groupOrders: Order[], replace: boolean) => {
+    if (replace) clearCart();
+    const available = listings;
+    let added = 0;
+    const unavailable: string[] = [];
+    groupOrders.forEach((order) => {
+      const listing = available.find((item) => item.id === order.listingId);
+      if (!isLiveDish(listing)) {
+        unavailable.push(order.dishName);
+        return;
+      }
+      const result = addToCart(listing!, order.quantity);
+      if (result === 'added') added += 1;
+      else unavailable.push(order.dishName);
+    });
+
+    if (added === 0) {
+      toast.show('These dishes are no longer available', 'error');
+      return;
+    }
+    if (unavailable.length > 0) {
+      toast.show(`Added ${added} to your cart. Not available: ${unavailable.join(', ')}`, 'error');
+    } else {
+      toast.show(`Added ${added} ${added === 1 ? 'dish' : 'dishes'} to your cart`, 'success');
+    }
+    router.push('/cart' as never);
+  };
+
+  const handleReorder = async (groupOrders: Order[]) => {
+    if (listings.length === 0) await fetchListings();
+    const sellerId = groupOrders[0].sellerId;
+    if (cartItems.length > 0 && cartSellerId && cartSellerId !== sellerId) {
+      setReorderConflict(groupOrders);
+      return;
+    }
+    applyReorder(groupOrders, false);
+  };
+
   const onRefresh = async () => {
     setRefreshing(true);
     try {
@@ -88,11 +125,9 @@ export default function OrdersScreen() {
       setRefreshing(false);
     }
   };
-  
-  const handleOrderPress = (order: Order) => {
-    router.push(`/order/${order.id}` as any);
-  };
-  
+
+  const openOrder = (order: Order) => router.push(`/order/${order.id}` as never);
+
   if (!user) {
     return (
       <EmptyState
@@ -100,91 +135,103 @@ export default function OrdersScreen() {
         message="Please log in to view your orders"
         image="https://images.unsplash.com/photo-1594708053019-5c77bf8a8ee5"
         buttonTitle="Log In"
-        onButtonPress={() => router.push('/(auth)' as any)}
+        onButtonPress={() => router.push('/(auth)' as never)}
       />
     );
   }
-  
+
+  const conflictChef = cartItems[0]?.snapshot.sellerName ?? '';
+  const conflictNewChef = reorderConflict?.[0]?.sellerName ?? '';
+
   return (
     <View style={styles.container}>
-      <View style={styles.tabsContainer}>
-        <PressableScale
-          style={[
-            styles.tab,
-            activeTab === 'buying' && styles.activeTab,
-          ]}
-          onPress={() => setActiveTab('buying')}
-        >
-          <AppText
-            style={[
-              styles.tabText,
-              activeTab === 'buying' && styles.activeTabText,
-            ]}
-          >
-            Orders Placed
-          </AppText>
-        </PressableScale>
-        
-        <PressableScale
-          style={[
-            styles.tab,
-            activeTab === 'selling' && styles.activeTab,
-          ]}
-          onPress={() => setActiveTab('selling')}
-        >
-          <AppText
-            style={[
-              styles.tabText,
-              activeTab === 'selling' && styles.activeTabText,
-            ]}
-          >
-            Orders Received
-          </AppText>
-        </PressableScale>
+      <View style={styles.sectionToggle}>
+        {(['active', 'past'] as const).map((value) => {
+          const selected = section === value;
+          return (
+            <PressableScale
+              key={value}
+              style={[styles.sectionTab, selected && styles.sectionTabActive]}
+              onPress={() => setSection(value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+            >
+              <AppText style={[styles.sectionText, selected && styles.sectionTextActive]}>
+                {value === 'active' ? 'Active' : 'Past'}
+              </AppText>
+            </PressableScale>
+          );
+        })}
       </View>
-      
-      {isLoading && displayOrders.length === 0 ? (
+
+      {user.isChef && (
+        <View style={styles.roleToggle}>
+          {(['buying', 'selling'] as const).map((value) => {
+            const selected = role === value;
+            return (
+              <PressableScale
+                key={value}
+                style={[styles.roleChip, selected && styles.roleChipActive]}
+                onPress={() => setRole(value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+              >
+                <AppText style={[styles.roleText, selected && styles.roleTextActive]}>
+                  {value === 'buying' ? 'Buying' : 'Selling'}
+                </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+      )}
+
+      {isLoading && roleOrders.length === 0 ? (
         <View style={styles.listContent}>
           <SkeletonGrid count={3} />
         </View>
-      ) : displayOrders.length === 0 ? (
+      ) : rows.length === 0 ? (
         <EmptyState
-          title={`No ${activeTab === 'buying' ? 'orders placed' : 'orders received'} yet`}
+          title={section === 'active' ? 'No active orders' : 'No past orders yet'}
           message={
-            activeTab === 'buying'
-              ? "You haven't placed any orders yet"
-              : "You haven't received any orders yet"
+            section === 'active'
+              ? 'Orders in progress will appear here.'
+              : 'Completed and cancelled orders will show up here.'
           }
           image="https://images.unsplash.com/photo-1594708053019-5c77bf8a8ee5"
-          buttonTitle={activeTab === 'buying' ? 'Browse Food' : 'Create Listing'}
-          onButtonPress={() => 
-            activeTab === 'buying' 
-              ? router.push('/(tabs)/home' as any) 
-              : router.push('/create-listing' as any)
+          buttonTitle={visibleRole === 'buying' ? 'Browse Food' : 'Create Listing'}
+          onButtonPress={() =>
+            visibleRole === 'buying' ? router.push('/(tabs)/home' as never) : router.push('/create-listing' as never)
           }
         />
       ) : (
         <FlatList
-          data={listRows}
-          renderItem={({ item }) =>
-            item.kind === 'group' ? (
-              <OrderGroupCard
-                orders={item.orders}
-                onPress={handleOrderPress}
-                onRate={activeTab === 'buying' ? handleOrderPress : undefined}
-              />
-            ) : (
-              <OrderCard order={item.order} onPress={handleOrderPress} />
-            )
-          }
-          keyExtractor={(item) => (item.kind === 'group' ? `group-${item.groupId}` : item.order.id)}
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={({ item }) => (
+            <OrderListCard
+              orders={item.orders}
+              role={visibleRole === 'buying' ? 'buyer' : 'seller'}
+              section={section}
+              onOpen={openOrder}
+              onReorder={visibleRole === 'buying' && section === 'past' ? handleReorder : undefined}
+              onRate={visibleRole === 'buying' ? openOrder : undefined}
+            />
+          )}
           contentContainerStyle={[styles.listContent, { paddingBottom: 32 + cartInset }]}
-          extraData={displayOrders}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         />
       )}
+
+      <NewCartSheet
+        visible={reorderConflict !== null}
+        currentChefName={conflictChef}
+        newChefName={conflictNewChef}
+        onReplace={() => {
+          if (reorderConflict) applyReorder(reorderConflict, true);
+          setReorderConflict(null);
+        }}
+        onKeep={() => setReorderConflict(null)}
+      />
     </View>
   );
 }
@@ -194,30 +241,60 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  tabsContainer: {
+  sectionToggle: {
     flexDirection: 'row',
+    margin: designTokens.spacing.lg,
+    padding: 4,
+    borderRadius: designTokens.radius.full,
     backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  tab: {
+  sectionTab: {
     flex: 1,
-    paddingVertical: 16,
     alignItems: 'center',
+    paddingVertical: designTokens.spacing.sm,
+    borderRadius: designTokens.radius.full,
   },
-  activeTab: {
-    borderBottomWidth: 2,
-    borderBottomColor: colors.primary,
+  sectionTabActive: {
+    backgroundColor: colors.primary,
   },
-  tabText: {
-    fontSize: 16,
-    fontWeight: '500',
+  sectionText: {
+    fontSize: 15,
+    fontWeight: '700',
     color: colors.textLight,
   },
-  activeTabText: {
-    color: colors.primary,
+  sectionTextActive: {
+    color: colors.white,
+  },
+  roleToggle: {
+    flexDirection: 'row',
+    gap: designTokens.spacing.sm,
+    paddingHorizontal: designTokens.spacing.lg,
+    marginBottom: designTokens.spacing.md,
+  },
+  roleChip: {
+    paddingHorizontal: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
+    borderRadius: designTokens.radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+  },
+  roleChipActive: {
+    borderColor: colors.text,
+    backgroundColor: colors.text,
+  },
+  roleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textLight,
+  },
+  roleTextActive: {
+    color: colors.white,
   },
   listContent: {
-    padding: 16,
+    paddingHorizontal: designTokens.spacing.lg,
+    paddingBottom: designTokens.spacing.lg,
   },
 });
