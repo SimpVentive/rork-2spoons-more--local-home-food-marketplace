@@ -9,20 +9,6 @@ interface OrderStatusBadgeProps {
   size?: 'small' | 'medium' | 'large';
 }
 
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Pending',
-  accepted: 'Accepted',
-  confirmed: 'Confirmed',
-  preparing: 'Preparing',
-  ready: 'Ready',
-  in_delivery: 'In Delivery',
-  delivered: 'Delivered',
-  completed: 'Completed',
-  canceled: 'Canceled',
-  cancelled: 'Canceled',
-  refund_requested: 'Refund Requested',
-  refunded: 'Refunded',
-};
 
 const SIZE_STYLES = {
   small: { container: { paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }, text: { fontSize: 10 } },
@@ -32,11 +18,12 @@ const SIZE_STYLES = {
 
 const OrderStatusBadge: React.FC<OrderStatusBadgeProps> = ({ status, size = 'medium' }) => {
   const palette = designTokens.orderStatus[status] ?? {
+    label: status,
     color: designTokens.colors.textLight,
     soft: designTokens.colors.surfaceMuted,
   };
   const sizeStyle = SIZE_STYLES[size];
-  const label = STATUS_LABELS[status] ?? status;
+  const label = palette.label;
 
   return (
     <View style={[{ backgroundColor: palette.soft }, sizeStyle.container]}>

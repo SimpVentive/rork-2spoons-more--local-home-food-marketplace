@@ -8,19 +8,21 @@ export const fontFamilies = {
   extrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
+// One map for order status: label, colours, and position along the journey (0 = placed, 4 = done).
+// Shared by OrderStatusBadge and the order detail hero.
 const orderStatusColors = {
-  pending: { color: '#D68910', soft: '#FDF3E1' },
-  accepted: { color: '#2E86C1', soft: '#E8F3FB' },
-  confirmed: { color: '#2E86C1', soft: '#E8F3FB' },
-  preparing: { color: '#7D3C98', soft: '#F4ECF7' },
-  ready: { color: '#17A589', soft: '#E8F8F5' },
-  in_delivery: { color: '#17A589', soft: '#E8F8F5' },
-  delivered: { color: '#27AE60', soft: '#E8F7EE' },
-  completed: { color: '#27AE60', soft: '#E8F7EE' },
-  canceled: { color: '#E74C3C', soft: '#FDECEA' },
-  cancelled: { color: '#E74C3C', soft: '#FDECEA' },
-  refund_requested: { color: '#CA6F1E', soft: '#FDF2E9' },
-  refunded: { color: '#5D6D7E', soft: '#EEF1F4' },
+  pending: { label: 'Pending', headline: 'Waiting for the kitchen', color: '#D68910', soft: '#FDF3E1', progress: 0 },
+  accepted: { label: 'Accepted', headline: 'Accepted by the kitchen', color: '#2E86C1', soft: '#E8F3FB', progress: 1 },
+  confirmed: { label: 'Confirmed', headline: 'Confirmed by the kitchen', color: '#2E86C1', soft: '#E8F3FB', progress: 1 },
+  preparing: { label: 'Preparing', headline: 'Being prepared', color: '#7D3C98', soft: '#F4ECF7', progress: 2 },
+  ready: { label: 'Ready', headline: 'Ready to collect', color: '#17A589', soft: '#E8F8F5', progress: 3 },
+  in_delivery: { label: 'In delivery', headline: 'On the way to you', color: '#17A589', soft: '#E8F8F5', progress: 3 },
+  delivered: { label: 'Delivered', headline: 'Delivered', color: '#27AE60', soft: '#E8F7EE', progress: 4 },
+  completed: { label: 'Completed', headline: 'Completed', color: '#27AE60', soft: '#E8F7EE', progress: 4 },
+  canceled: { label: 'Cancelled', headline: 'Order cancelled', color: '#E74C3C', soft: '#FDECEA', progress: 0 },
+  cancelled: { label: 'Cancelled', headline: 'Order cancelled', color: '#E74C3C', soft: '#FDECEA', progress: 0 },
+  refund_requested: { label: 'Refund requested', headline: 'Refund requested', color: '#CA6F1E', soft: '#FDF2E9', progress: 0 },
+  refunded: { label: 'Refunded', headline: 'Refunded', color: '#5D6D7E', soft: '#EEF1F4', progress: 0 },
 } as const;
 
 // Design Tokens - single source for colours, type, spacing, radius and elevation
