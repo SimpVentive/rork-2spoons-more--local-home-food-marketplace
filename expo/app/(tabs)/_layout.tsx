@@ -22,6 +22,8 @@ import { spacing } from '@/constants/spacing';
 import { Platform, StyleSheet, View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { CartBar } from '@/components/cart/CartBar';
+import { ActiveOrderPill, ACTIVE_ORDER_PILL_GAP, ACTIVE_ORDER_PILL_HEIGHT } from '@/components/orders/ActiveOrderPill';
+import { findActiveBuyerGroup } from '@/utils/orderGroup';
 
 const HiddenTab = () => null;
 
@@ -42,6 +44,7 @@ export default function TabLayout(): React.ReactElement {
     return () => unsubscribe();
   }, [user?.id]);
 
+  const hasActiveOrder = !!user && !user.isChef && !!findActiveBuyerGroup(orders, user.id);
   const ordersBadgeCount = !user
     ? 0
     : user.isChef
@@ -298,7 +301,8 @@ export default function TabLayout(): React.ReactElement {
           }}
         />
       </Tabs>
-      <CartBar bottomOffset={tabBarHeight + 8} />
+      <ActiveOrderPill bottomOffset={tabBarHeight + 8} />
+      <CartBar bottomOffset={tabBarHeight + 8 + (hasActiveOrder ? ACTIVE_ORDER_PILL_HEIGHT + ACTIVE_ORDER_PILL_GAP : 0)} />
     </View>
   );
 }
