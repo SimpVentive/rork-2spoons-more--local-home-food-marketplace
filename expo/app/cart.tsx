@@ -104,10 +104,37 @@ export default function CartScreen() {
     const reserved: CartItem[] = [];
     const placedOrderIds: string[] = [];
 
-    const releaseReserved = () =>
-      Promise.allSettled(
-        reserved.map((item) => supabase.rpc('release_stock', { p_listing_id: item.listingId, p_qty: item.qty }))
+    const releaseReserved = async (): Promise<number> => {
+      const outcomes = await Promise.all(
+        reserved.map(async (item) => {
+          try {
+            const { data, error } = await supabase.rpc('release_stock', {
+              p_listing_id: item.listingId,
+              p_qty: item.qty,
+            });
+            if (error || data !== true) {
+              console.error('[CHECKOUT_STOCK_RELEASE_FAILED] Stock was not restored; repair by hand.', {
+                listingId: item.listingId,
+                quantity: item.qty,
+                error: error?.message ?? 'release_stock returned false',
+              });
+              return false;
+            }
+            return true;
+          } catch (error) {
+            console.error('[CHECKOUT_STOCK_RELEASE_FAILED] Stock was not restored; repair by hand.', {
+              listingId: item.listingId,
+              quantity: item.qty,
+              error,
+            });
+            return false;
+          }
+        })
       );
+      return outcomes.filter((ok) => !ok).length;
+    };
+
+    const supportError = 'Something went wrong while placing your order. Our support team will fix it.';
 
     try {
       for (const item of items) {
@@ -117,9 +144,12 @@ export default function CartScreen() {
         });
         if (error) throw error;
         if (!ok) {
-          await releaseReserved();
+          const releaseFailures = await releaseReserved();
           await useListingsStore.getState().fetchListings();
-          toast.show(`${item.snapshot.dishName} just sold out. Nothing was ordered.`, 'error');
+          toast.show(
+            releaseFailures > 0 ? supportError : `${item.snapshot.dishName} just sold out. Nothing was ordered.`,
+            'error'
+          );
           return;
         }
         reserved.push(item);
@@ -152,12 +182,28 @@ export default function CartScreen() {
       }
     } catch (error) {
       console.error('Checkout failed:', error);
-      await Promise.allSettled([
-        ...placedOrderIds.map((orderId) => cancelOrder(orderId, 'Checkout did not finish for every dish')),
-        releaseReserved(),
-      ]);
+      const cancelFailures = await Promise.all(
+        placedOrderIds.map(async (orderId) => {
+          try {
+            await cancelOrder(orderId, 'Checkout did not finish for every dish');
+            return 0;
+          } catch (cancelError) {
+            console.error('[CHECKOUT_ORDER_CANCEL_FAILED] Order was not cancelled; repair by hand.', {
+              orderId,
+              error: cancelError,
+            });
+            return 1;
+          }
+        })
+      ).then((results) => results.reduce<number>((sum, n) => sum + n, 0));
+      const releaseFailures = await releaseReserved();
       await useListingsStore.getState().fetchListings();
-      toast.show('We could not place your order, so nothing was charged. Please try again.', 'error');
+      toast.show(
+        cancelFailures + releaseFailures > 0
+          ? supportError
+          : 'We could not place your order, so nothing was charged. Please try again.',
+        'error'
+      );
       return;
     } finally {
       placingRef.current = false;
