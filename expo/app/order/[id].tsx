@@ -62,13 +62,21 @@ export default function OrderDetailsScreen() {
   const displayStatus = getGroupStatus(actionOrders);
   const groupRated = actionOrders.some((line) => line.isRated);
 
+  const showCancelResult = (stockFailures: number) => {
+    if (stockFailures > 0) {
+      toast.show('Order cancelled, but stock could not be restored. Please check the listing.', 'error');
+    } else {
+      toast.show('Order cancelled', 'success');
+    }
+  };
+
   const handleStatusUpdate = async (newStatus: OrderStatus) => {
     if (!isSeller) return;
 
     try {
       if (newStatus === 'canceled') {
-        await cancelOrders(actionIds, 'Declined by the kitchen', 'seller');
-        toast.show('Order cancelled', 'success');
+        const stockFailures = await cancelOrders(actionIds, 'Declined by the kitchen', 'seller');
+        showCancelResult(stockFailures);
       } else {
         await updateOrdersStatus(actionIds, newStatus);
         toast.show(`Order updated to ${newStatus.replace(/_/g, ' ')}`, 'success');
@@ -93,8 +101,8 @@ export default function OrderDetailsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await cancelOrders(actionIds, 'Cancelled by the buyer', 'buyer');
-              toast.show('Order cancelled', 'success');
+              const stockFailures = await cancelOrders(actionIds, 'Cancelled by the buyer', 'buyer');
+              showCancelResult(stockFailures);
             } catch (error) {
               console.error('Buyer cancel failed:', error);
               toast.show('Could not cancel the order. Please try again.', 'error');

@@ -20,7 +20,7 @@ interface OrdersState {
   updateOrderStatus: (id: string, status: OrderStatus) => Promise<Order>;
   cancelOrder: (id: string, reason: string) => Promise<Order>;
   updateOrdersStatus: (ids: string[], status: OrderStatus) => Promise<void>;
-  cancelOrders: (ids: string[], reason: string, actor: 'buyer' | 'seller') => Promise<void>;
+  cancelOrders: (ids: string[], reason: string, actor: 'buyer' | 'seller') => Promise<number>;
   requestRefund: (id: string, reason: string) => Promise<Order>;
   rateOrder: (id: string, rating: number, comment?: string) => Promise<Order>;
   subscribeToOrders: () => () => void;
@@ -546,7 +546,7 @@ export const useOrdersStore = create<OrdersState>()(
       cancelOrders: async (ids, reason, actor) => {
         const now = new Date().toISOString();
         const targets = get().orders.filter((order) => ids.includes(order.id) && !isCancelledStatus(order.status));
-        if (targets.length === 0) return;
+        if (targets.length === 0) return 0;
 
         const { error } = await supabase
           .from('orders')
@@ -560,11 +560,17 @@ export const useOrdersStore = create<OrdersState>()(
         const stillReserved = targets.filter(
           (order) => order.status !== 'delivered' && order.status !== 'completed'
         );
-        await Promise.allSettled(
+        const releases = await Promise.allSettled(
           stillReserved.map((order) =>
             supabase.rpc('release_stock', { p_listing_id: order.listingId, p_qty: order.quantity })
           )
         );
+        const failedReleases = releases.filter(
+          (result) => result.status === 'rejected' || result.value.error
+        ).length;
+        if (failedReleases > 0) {
+          console.error(`cancelOrders: ${failedReleases} stock release(s) failed for`, ids);
+        }
 
         set((state) => ({
           orders: state.orders.map((order) =>
@@ -594,6 +600,7 @@ export const useOrdersStore = create<OrdersState>()(
         } catch (notifError) {
           console.error('Error sending cancellation notification:', notifError);
         }
+        return failedReleases;
       },
 
       subscribeToOrders: () => {
