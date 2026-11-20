@@ -204,6 +204,8 @@ export type OrderStatus =
 export interface Order {
   id: string;
   orderGroupId?: string;
+  deliveryLat?: number;
+  deliveryLng?: number;
   listingId: string;
   buyerId: string;
   sellerId: string;

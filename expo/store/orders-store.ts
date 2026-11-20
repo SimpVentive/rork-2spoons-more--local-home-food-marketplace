@@ -37,6 +37,8 @@ interface OrdersState {
     deliveryInstructions?: string;
     pickupTime?: string;
     orderGroupId?: string;
+    deliveryLat?: number;
+    deliveryLng?: number;
   }) => Promise<Order>;
 }
 
@@ -44,6 +46,8 @@ function rowToOrder(row: Record<string, unknown>): Order {
   return {
     id: row.id as string,
     orderGroupId: (row.order_group_id as string | null) || undefined,
+    deliveryLat: (row.delivery_lat as number | null) ?? undefined,
+    deliveryLng: (row.delivery_lng as number | null) ?? undefined,
     listingId: row.listing_id as string,
     buyerId: row.buyer_id as string,
     sellerId: row.seller_id as string,
@@ -198,6 +202,8 @@ export const useOrdersStore = create<OrdersState>()(
               status: 'pending',
               pickup_time: orderData.pickupTime ?? now,
               order_group_id: orderData.orderGroupId ?? null,
+              delivery_lat: orderData.deliveryLat ?? null,
+              delivery_lng: orderData.deliveryLng ?? null,
               buyer_name: buyerUser?.name || '',
               buyer_phone: buyerUser?.phone || '',
               seller_name: orderData.listingSnapshot?.sellerName || '',

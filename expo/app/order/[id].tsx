@@ -300,8 +300,8 @@ export default function OrderDetailsScreen() {
   const chefPoint = order.listingSnapshot?.location;
   const hasChefPoint = !!chefPoint && (chefPoint.latitude !== 0 || chefPoint.longitude !== 0);
   const deliveryPoint =
-    isBuyer && order.deliveryMethod === 'delivery' && user.location && (user.location.latitude !== 0 || user.location.longitude !== 0)
-      ? user.location
+    order.deliveryMethod === 'delivery' && order.deliveryLat != null && order.deliveryLng != null
+      ? { latitude: order.deliveryLat, longitude: order.deliveryLng }
       : null;
   const counterpartyName = isBuyer ? order.listingSnapshot?.sellerName : order.buyerName;
   const counterpartyPhone = isBuyer ? order.sellerPhone : order.buyerPhone;
@@ -346,7 +346,7 @@ export default function OrderDetailsScreen() {
         <View style={styles.mapCard}>
           <OrderMap
             chef={hasChefPoint ? { latitude: chefPoint!.latitude, longitude: chefPoint!.longitude, label: 'Kitchen' } : undefined}
-            destination={deliveryPoint ? { latitude: deliveryPoint.latitude, longitude: deliveryPoint.longitude, label: 'You' } : undefined}
+            destination={deliveryPoint ? { latitude: deliveryPoint.latitude, longitude: deliveryPoint.longitude, label: 'Delivery' } : undefined}
           />
           <View style={styles.addressRow}>
             <MapPin size={16} color={colors.primary} />

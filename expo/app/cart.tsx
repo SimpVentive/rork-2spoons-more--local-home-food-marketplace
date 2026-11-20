@@ -81,6 +81,10 @@ export default function CartScreen() {
   );
 
   const deliveryAddress = user?.address ?? '';
+  const deliveryCoords =
+    fulfilment === 'delivery' && user?.location && (user.location.latitude !== 0 || user.location.longitude !== 0)
+      ? user.location
+      : undefined;
   const addressForOrder = fulfilment === 'delivery' ? deliveryAddress : chefAddress;
 
   const placeAll = async () => {
@@ -177,6 +181,8 @@ export default function CartScreen() {
           paymentMethod: PAYMENT_METHOD,
           pickupTime,
           orderGroupId: groupId,
+          deliveryLat: deliveryCoords?.latitude,
+          deliveryLng: deliveryCoords?.longitude,
         });
         placedOrderIds.push(order.id);
       }
