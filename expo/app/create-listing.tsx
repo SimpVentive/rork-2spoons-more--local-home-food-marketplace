@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -11,8 +11,9 @@ import {
 } from 'react-native';
 import { AppTextInput } from '@/components/ui/AppTextInput';
 import { AppText } from '@/components/ui/AppText';
-import { useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import { useToast } from '@/hooks/useToast';
 import * as ImagePicker from 'expo-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { 
@@ -53,8 +54,56 @@ interface LunchBoxItem {
 
 export default function CreateListingScreen() {
   const { user, checkPostingEligibility, incrementPostCount } = useAuthStore();
-  const { addListing, isLoading } = useListingsStore();
+  const { addListing, updateListing, getListingById, fetchListings, isLoading } = useListingsStore();
   const router = useRouter();
+  const toast = useToast();
+  const { id: editId } = useLocalSearchParams<{ id?: string }>();
+  const isEditing = !!editId;
+  const listingToEdit = editId ? getListingById(editId) : undefined;
+  const prefilledRef = useRef(false);
+
+  useEffect(() => {
+    if (isEditing && !listingToEdit) {
+      fetchListings();
+    }
+  }, [editId]);
+
+  useEffect(() => {
+    if (!listingToEdit || prefilledRef.current) return;
+    prefilledRef.current = true;
+
+    if (user && listingToEdit.sellerId !== user.id) {
+      Alert.alert('Not allowed', 'Only the seller can edit this listing.', [
+        { text: 'OK', onPress: () => router.back() },
+      ]);
+      return;
+    }
+
+    setListingImage(listingToEdit.image);
+    setFormData(prev => ({
+      ...prev,
+      dishName: listingToEdit.dishName,
+      description: listingToEdit.description,
+      image: listingToEdit.image,
+      quantity: String(listingToEdit.availableQuantity),
+      servings: String(listingToEdit.servings),
+      price: String(listingToEdit.price),
+      packaging: listingToEdit.packaging,
+      availableFrom: new Date(listingToEdit.availableFrom),
+      availableUntil: new Date(listingToEdit.availableUntil),
+      cuisineType: listingToEdit.cuisineType,
+      subcuisineType: listingToEdit.subcuisineType ?? '',
+      isVegetarian: listingToEdit.isVegetarian,
+      isLunchBox: listingToEdit.isLunchBox ?? false,
+      lunchBoxItems: listingToEdit.lunchBoxItems ?? [],
+      pickupLocation: {
+        latitude: listingToEdit.location.latitude,
+        longitude: listingToEdit.location.longitude,
+        address: listingToEdit.address,
+      },
+      useDefaultAddress: false,
+    }));
+  }, [listingToEdit?.id, user?.id]);
   
   const [formData, setFormData] = useState({
     dishName: '',
@@ -124,7 +173,7 @@ export default function CreateListingScreen() {
     }
 
     // Check if user is eligible to post
-    if (user) {
+    if (user && !isEditing) {
       const eligibility = checkPostingEligibility();
       if (!eligibility.eligible) {
         Alert.alert(
@@ -342,6 +391,56 @@ export default function CreateListingScreen() {
     }
   };
   
+  const saveListingEdits = async () => {
+    if (!editId || !listingToEdit) return;
+
+    const total = parseInt(formData.quantity, 10);
+    const priceNum = parseFloat(formData.price);
+    if (isNaN(total) || isNaN(priceNum)) {
+      toast.show('Please enter a valid quantity and price', 'error');
+      return;
+    }
+
+    const sold = listingToEdit.availableQuantity - listingToEdit.remainingQuantity;
+    if (total < sold) {
+      toast.show(`${sold} already reserved — minimum is ${sold}`, 'error');
+      return;
+    }
+
+    const pickupLoc = formData.pickupLocation;
+    const imageUrl = formData.isLunchBox
+      ? (formData.lunchBoxItems[0]?.image || listingToEdit.image)
+      : (listingImage || formData.image || listingToEdit.image);
+    const startIso = formData.availableFrom.toISOString();
+
+    try {
+      await updateListing(editId, {
+        dishName: formData.isLunchBox ? 'Lunch Box' : (formData.dishName || 'Homemade Dish'),
+        description: formData.description || '',
+        image: imageUrl,
+        price: priceNum,
+        availableQuantity: total,
+        servings: parseInt(formData.servings, 10) || 2,
+        packaging: formData.packaging || 'Basic Container',
+        availableFrom: startIso,
+        availableUntil: formData.availableUntil.toISOString(),
+        pickupTime: startIso,
+        cuisineType: formData.cuisineType || 'Home Cooked',
+        subcuisineType: formData.subcuisineType || undefined,
+        isVegetarian: formData.isVegetarian,
+        isLunchBox: formData.isLunchBox,
+        lunchBoxItems: formData.isLunchBox ? formData.lunchBoxItems : [],
+        location: { latitude: pickupLoc.latitude || 0, longitude: pickupLoc.longitude || 0 },
+        address: pickupLoc.address || 'Default Address',
+      });
+      toast.show('Listing updated', 'success');
+      router.back();
+    } catch (error) {
+      console.error('Edit listing error:', error);
+      toast.show(error instanceof Error ? error.message : 'Could not save changes. Please try again.', 'error');
+    }
+  };
+
   const handleSubmit = async () => {
     if (!user) {
       Alert.alert('Error', 'You must be logged in to create a listing');
@@ -368,6 +467,11 @@ export default function CreateListingScreen() {
     }
 
     if (!validateForm()) return;
+
+    if (isEditing) {
+      await saveListingEdits();
+      return;
+    }
 
     const eligibility = checkPostingEligibility();
     if (!eligibility.eligible) {
@@ -582,6 +686,8 @@ export default function CreateListingScreen() {
   };
   
   return (
+    <>
+    <Stack.Screen options={{ title: isEditing ? 'Edit listing' : 'Create Listing' }} />
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1118,7 +1224,7 @@ export default function CreateListingScreen() {
           </View>
           
           <Button
-            title="Create Listing"
+            title={isEditing ? 'Save changes' : 'Create Listing'}
             onPress={handleSubmit}
             style={styles.submitButton}
             isLoading={isLoading}
@@ -1144,6 +1250,7 @@ export default function CreateListingScreen() {
         onClose={() => setShowSubscriptionModal(false)}
       />
     </KeyboardAvoidingView>
+    </>
   );
 }
 

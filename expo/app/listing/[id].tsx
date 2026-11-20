@@ -326,7 +326,7 @@ export default function ListingDetailScreen() {
         {isOwnListing ? (
           <PressableScale
             style={[styles.addButton, styles.addButtonFull]}
-            onPress={() => router.push('/create-listing' as never)}
+            onPress={() => router.push(`/create-listing?id=${listing.id}` as never)}
             accessibilityRole="button"
           >
             <AppText style={styles.addButtonText}>Edit listing</AppText>
