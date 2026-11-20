@@ -111,11 +111,10 @@ export default function EditListingScreen() {
       setIsSaving(true);
       if (listing) {
         const updates = {
-          ...listing,
           dishName: formData.dishName,
           description: formData.description,
           price: parseFloat(formData.price),
-          quantity: formData.quantity,
+          availableQuantity: parseInt(formData.quantity, 10),
           servings: formData.servings,
           isVegetarian: formData.isVegetarian,
           isApproved: formData.isApproved,
@@ -127,7 +126,7 @@ export default function EditListingScreen() {
         loadListing();
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to update listing');
+      Alert.alert('Error', error instanceof Error ? error.message : 'Failed to update listing');
     } finally {
       setIsSaving(false);
     }

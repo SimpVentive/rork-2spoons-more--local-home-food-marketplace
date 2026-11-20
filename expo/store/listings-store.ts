@@ -14,7 +14,6 @@ interface ListingsState {
   searchListingsOnRoute: (params: RouteSearchParams) => void;
   addListing: (listing: Omit<FoodListing, 'id' | 'createdAt'>) => Promise<FoodListing>;
   updateListing: (id: string, updates: Partial<FoodListing>) => Promise<FoodListing>;
-  updateListingQuantity: (id: string, newQuantity: number) => Promise<void>;
   deleteListing: (id: string) => Promise<boolean>;
   getListing: (id: string) => FoodListing | undefined;
   getListingById: (id: string) => FoodListing | undefined;
@@ -432,12 +431,37 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
         }
       }
       if (updates.isActive !== undefined) dbUpdates.is_active = updates.isActive;
-      if (updates.remainingQuantity !== undefined) dbUpdates.remaining_quantity = updates.remainingQuantity;
       if (updates.isVegetarian !== undefined) dbUpdates.is_vegetarian = updates.isVegetarian;
       if (updates.cuisineType !== undefined) dbUpdates.cuisine_type = updates.cuisineType;
       if (updates.spiceLevel !== undefined) dbUpdates.spice_level = updates.spiceLevel;
       if (updates.availableUntil !== undefined) dbUpdates.available_until = updates.availableUntil;
       dbUpdates.updated_at = new Date().toISOString();
+
+      const current = get().listings.find(l => l.id === id);
+      if (!current) throw new Error('Listing not found');
+
+      let nextTotal = current.availableQuantity;
+      let nextRemaining = current.remainingQuantity;
+      if (updates.availableQuantity !== undefined && updates.availableQuantity !== current.availableQuantity) {
+        const sold = current.availableQuantity - current.remainingQuantity;
+        if (updates.availableQuantity < sold) {
+          throw new Error(`${sold} already reserved. The total can't go below what is sold.`);
+        }
+        const { data, error: adjustError } = await supabase.rpc('adjust_listing_quantity', {
+          p_listing_id: id,
+          p_new_total: updates.availableQuantity,
+        });
+        if (adjustError) {
+          console.error('adjust_listing_quantity failed:', adjustError.message);
+          throw new Error(
+            adjustError.message.includes('already_reserved')
+              ? `${sold} already reserved. The total can't go below what is sold.`
+              : 'Could not update the total. Please try again.'
+          );
+        }
+        nextTotal = updates.availableQuantity;
+        nextRemaining = data as number;
+      }
 
       const { error } = await supabase
         .from('food_listings')
@@ -450,10 +474,12 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
         throw error;
       }
 
-      const state = get();
-      const listing = state.listings.find(l => l.id === id);
-      if (!listing) throw new Error('Listing not found');
-      const updatedListing = { ...listing, ...updates };
+      const updatedListing: FoodListing = {
+        ...current,
+        ...updates,
+        availableQuantity: nextTotal,
+        remainingQuantity: nextRemaining,
+      };
 
       set(state => ({
         listings: state.listings.map(l => l.id === id ? updatedListing : l),
@@ -467,23 +493,6 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
       set({ error: 'Failed to update listing.', isLoading: false });
       throw error;
     }
-  },
-
-  updateListingQuantity: async (id, newQuantity) => {
-    const state = get();
-    const listing = state.listings.find(l => l.id === id);
-    if (!listing) throw new Error('Listing not found');
-
-    const updatedListing = { ...listing, remainingQuantity: newQuantity };
-    set(state => ({
-      listings: state.listings.map(l => l.id === id ? updatedListing : l),
-      filteredListings: state.filteredListings.map(l => l.id === id ? updatedListing : l),
-    }));
-
-    await supabase
-      .from('food_listings')
-      .update({ remaining_quantity: newQuantity })
-      .eq('id', id);
   },
 
   deleteListing: async (id) => {
