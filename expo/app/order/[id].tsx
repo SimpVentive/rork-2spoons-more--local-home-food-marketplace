@@ -18,6 +18,7 @@ import { useOrdersStore } from '@/store/orders-store';
 import { useToast } from '@/hooks/useToast';
 import { readyByLabel, getGroupStatus, isCancelledStatus, isClosedStatus } from '@/utils/orderGroup';
 import OrderMap from '@/components/orders/OrderMap';
+import { openOrderMessage } from '@/utils/contact';
 import Button from '@/components/Button';
 import RatingStars from '@/components/RatingStars';
 import colors from '@/constants/colors';
@@ -382,7 +383,12 @@ export default function OrderDetailsScreen() {
             </PressableScale>
             <PressableScale
               style={[styles.contactButton, styles.contactButtonSecondary]}
-              onPress={() => Linking.openURL(`sms:${counterpartyPhone}`)}
+              onPress={() =>
+                openOrderMessage(
+                  counterpartyPhone,
+                  `Hi, this is about my order #${order.id.slice(0, 8)} for ${order.listingSnapshot?.dishName ?? order.dishName}.`
+                )
+              }
               accessibilityRole="button"
               accessibilityLabel={`Message ${counterpartyName}`}
             >
