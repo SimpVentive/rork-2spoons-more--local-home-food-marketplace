@@ -435,6 +435,18 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
       if (updates.cuisineType !== undefined) dbUpdates.cuisine_type = updates.cuisineType;
       if (updates.spiceLevel !== undefined) dbUpdates.spice_level = updates.spiceLevel;
       if (updates.availableUntil !== undefined) dbUpdates.available_until = updates.availableUntil;
+      if (updates.availableFrom !== undefined) dbUpdates.available_from = updates.availableFrom;
+      if (updates.subcuisineType !== undefined) dbUpdates.subcuisine_type = updates.subcuisineType;
+      if (updates.servings !== undefined) dbUpdates.servings = updates.servings;
+      if (updates.packaging !== undefined) dbUpdates.packaging = updates.packaging;
+      if (updates.pickupTime !== undefined) dbUpdates.pickup_time = updates.pickupTime;
+      if (updates.address !== undefined) dbUpdates.address = updates.address;
+      if (updates.location !== undefined) {
+        dbUpdates.location_lat = updates.location.latitude;
+        dbUpdates.location_lng = updates.location.longitude;
+      }
+      if (updates.isLunchBox !== undefined) dbUpdates.is_lunch_box = updates.isLunchBox;
+      if (updates.lunchBoxItems !== undefined) dbUpdates.lunch_box_items = updates.lunchBoxItems;
       dbUpdates.updated_at = new Date().toISOString();
 
       const current = get().listings.find(l => l.id === id);
