@@ -1,31 +1,24 @@
 import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  Platform,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, Linking } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { 
-  MapPin, 
-  Phone, 
-  MessageSquare, 
-  Clock, 
+import {
+  MapPin,
+  Phone,
+  MessageSquare,
   AlertTriangle,
-  ChevronRight,
-  Star,
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrdersStore } from '@/store/orders-store';
 import { useToast } from '@/hooks/useToast';
-import { getGroupStatus } from '@/utils/orderGroup';
+import { formatEta, getGroupStatus, isCancelledStatus, isClosedStatus } from '@/utils/orderGroup';
+import OrderMap from '@/components/orders/OrderMap';
 import Button from '@/components/Button';
-import OrderStatusBadge from '@/components/OrderStatusBadge';
 import RatingStars from '@/components/RatingStars';
 import colors from '@/constants/colors';
 import designTokens from '@/constants/design-tokens';
@@ -39,6 +32,7 @@ export default function OrderDetailsScreen() {
 
   const [rating, setRating] = useState(5);
   const [showRatingModal, setShowRatingModal] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   
   const router = useRouter();
   
@@ -295,164 +289,194 @@ export default function OrderDetailsScreen() {
     return `${date.toLocaleDateString()} at ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   };
   
+  const meta = designTokens.orderStatus[displayStatus];
+  const isClosed = isClosedStatus(displayStatus);
+  const liveLines = actionOrders.filter((line) => !isCancelledStatus(line.status));
+  const pickupIso = liveLines.map((line) => line.pickupTime).sort()[0];
+  const eta = !isClosed && pickupIso ? formatEta(pickupIso) : '';
+  const itemsTotal = actionOrders.reduce((sum, line) => sum + (line.listingSnapshot?.price ?? 0) * line.quantity, 0);
+  const billTotal = actionOrders.reduce((sum, line) => sum + line.totalPrice, 0);
+  const fees = Math.max(0, billTotal - itemsTotal);
+  const chefPoint = order.listingSnapshot?.location;
+  const hasChefPoint = !!chefPoint && (chefPoint.latitude !== 0 || chefPoint.longitude !== 0);
+  const deliveryPoint =
+    isBuyer && order.deliveryMethod === 'delivery' && user.location && (user.location.latitude !== 0 || user.location.longitude !== 0)
+      ? user.location
+      : null;
+  const counterpartyName = isBuyer ? order.listingSnapshot?.sellerName : order.buyerName;
+  const counterpartyPhone = isBuyer ? order.sellerPhone : order.buyerPhone;
+  const counterpartyImage = isBuyer ? order.listingSnapshot?.sellerImage : undefined;
+  const addressText =
+    order.deliveryMethod === 'delivery'
+      ? order.deliveryAddress || 'No delivery address'
+      : order.listingSnapshot?.location?.address || order.sellerAddress || 'Pickup address not available';
+  const stepLabels = ['Placed', 'Accepted', 'Preparing', 'Ready', 'Done'];
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <ArrowLeft size={22} color={colors.text} />
+      <PressableScale style={styles.backRow} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
+        <ArrowLeft size={20} color={colors.text} />
         <AppText style={styles.backButtonText}>Back</AppText>
-      </TouchableOpacity>
-      <View style={styles.header}>
-        <View style={styles.orderStatusContainer}>
-          <AppText style={styles.orderIdText}>Order #{order.id.slice(0, 8)}</AppText>
-          <OrderStatusBadge status={displayStatus} />
-        </View>
-        
-        <AppText style={styles.dateText}>
-          Ordered on {formatDateTime(order.createdAt)}
+      </PressableScale>
+
+      <View style={[styles.hero, { backgroundColor: meta.soft }]}>
+        <AppText style={styles.heroKicker}>
+          Order #{order.id.slice(0, 8)}
+          {actionOrders.length > 1 ? ` · ${actionOrders.length} dishes` : ''}
         </AppText>
-      </View>
-      
-      <View style={styles.card}>
-        <View style={styles.dishContainer}>
-          <Image
-            source={{ uri: order.listingSnapshot?.image }}
-            style={styles.dishImage}
-            contentFit="cover"
-          />
-          
-          <View style={styles.dishInfo}>
-            <AppText style={styles.dishName}>{order.listingSnapshot?.dishName}</AppText>
-            <AppText style={styles.dishPrice}>₹{order.listingSnapshot?.price} x {order.quantity}</AppText>
-            <AppText style={styles.totalPrice}>Total: ₹{order.totalPrice}</AppText>
-          </View>
-        </View>
-        
-        <TouchableOpacity 
-          style={styles.sellerContainer}
-          onPress={() => router.push(`/profile/${order.sellerId}` as any)}
-        >
-          <View style={styles.sellerInfo}>
-            <AppText style={styles.sellerLabel}>Seller</AppText>
-            <AppText style={styles.sellerName}>{order.listingSnapshot?.sellerName}</AppText>
-          </View>
-          <ChevronRight size={20} color={colors.textLight} />
-        </TouchableOpacity>
-        
-        <View style={styles.deliveryContainer}>
-          <View style={styles.deliveryMethod}>
-            <AppText style={styles.deliveryLabel}>Delivery Method</AppText>
-            <AppText style={styles.deliveryValue}>{order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery'}</AppText>
-          </View>
-          
-          <View style={styles.deliveryAddress}>
-            <MapPin size={16} color={colors.primary} />
-            <AppText style={styles.addressText}>
-              {order.deliveryMethod === 'pickup' 
-                ? order.listingSnapshot?.location?.address || order.sellerAddress 
-                : order.deliveryAddress || 'No address provided'}
-            </AppText>
-          </View>
-        </View>
-        
-        <View style={styles.paymentContainer}>
-          <AppText style={styles.paymentLabel}>Payment Method</AppText>
-          <AppText style={styles.paymentValue}>
-            {order.paymentMethod === 'cash' 
-              ? 'Cash on Delivery' 
-              : order.paymentMethod === 'upi' 
-                ? 'UPI' 
-                : 'Online Payment'}
+        <AppText style={[styles.heroHeadline, { color: meta.color }]}>{meta.headline}</AppText>
+        {!!eta && (
+          <AppText style={styles.heroEta}>
+            {order.deliveryMethod === 'delivery' ? `Arrives in ${eta}` : `Ready in ${eta}`}
           </AppText>
+        )}
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${(meta.progress / 4) * 100}%`, backgroundColor: meta.color }]} />
+        </View>
+        <View style={styles.progressLabels}>
+          {stepLabels.map((label, index) => (
+            <AppText key={label} style={[styles.progressLabel, index <= meta.progress && { color: meta.color }]}>
+              {label}
+            </AppText>
+          ))}
         </View>
       </View>
-      
-      {groupLines.length > 1 && (
-        <View style={styles.card}>
-          <AppText style={styles.sectionTitle}>Lines in this order</AppText>
-          {groupLines.map((line) => (
-            <View key={line.id} style={styles.groupLine}>
-              <View style={styles.groupLineText}>
-                <AppText style={styles.groupLineName}>
-                  {line.quantity}× {line.dishName}
-                </AppText>
-                <AppText style={styles.groupLineMeta}>
-                  Order #{line.id.slice(0, 8)} · {line.status.replace(/_/g, ' ')}
-                </AppText>
-              </View>
-              <AppText style={styles.groupLineAmount}>₹{line.totalPrice}</AppText>
-            </View>
-          ))}
-          <View style={styles.groupTotal}>
-            <AppText style={styles.groupTotalLabel}>Total</AppText>
-            <AppText style={styles.groupTotalValue}>
-              ₹{groupLines.reduce((sum, line) => sum + line.totalPrice, 0)}
-            </AppText>
+
+      {(hasChefPoint || deliveryPoint) && (
+        <View style={styles.mapCard}>
+          <OrderMap
+            chef={hasChefPoint ? { latitude: chefPoint!.latitude, longitude: chefPoint!.longitude, label: 'Kitchen' } : undefined}
+            destination={deliveryPoint ? { latitude: deliveryPoint.latitude, longitude: deliveryPoint.longitude, label: 'You' } : undefined}
+          />
+          <View style={styles.addressRow}>
+            <MapPin size={16} color={colors.primary} />
+            <AppText style={styles.addressText}>{addressText}</AppText>
           </View>
         </View>
       )}
 
       <View style={styles.card}>
-        <AppText style={styles.sectionTitle}>Order Timeline</AppText>
-        
-        <View style={styles.timelineContainer}>
-          <View style={styles.timelineItem}>
-            <View style={[styles.timelineDot, styles.completedDot]} />
-            <View style={styles.timelineContent}>
-              <AppText style={styles.timelineTitle}>Order Placed</AppText>
-              <AppText style={styles.timelineTime}>{formatDateTime(order.createdAt)}</AppText>
-            </View>
+        <View style={styles.counterparty}>
+          {counterpartyImage ? (
+            <Image source={{ uri: counterpartyImage }} style={styles.counterpartyAvatar} contentFit="cover" />
+          ) : (
+            <View style={[styles.counterpartyAvatar, styles.avatarFallback]} />
+          )}
+          <View style={styles.counterpartyInfo}>
+            <AppText style={styles.counterpartyLabel}>{isBuyer ? 'Your chef' : 'Buyer'}</AppText>
+            <AppText style={styles.counterpartyName} numberOfLines={1}>
+              {counterpartyName}
+            </AppText>
           </View>
-          
-          <View style={[styles.timelineConnector, order.acceptedAt ? styles.completedConnector : {}]} />
-          
-          <View style={styles.timelineItem}>
-            <View style={[styles.timelineDot, order.acceptedAt ? styles.completedDot : {}]} />
-            <View style={styles.timelineContent}>
-              <AppText style={styles.timelineTitle}>Order Accepted</AppText>
-              <AppText style={styles.timelineTime}>
-                {order.acceptedAt ? formatDateTime(order.acceptedAt) : 'Pending'}
-              </AppText>
-            </View>
+        </View>
+        {!!counterpartyPhone && (
+          <View style={styles.contactRow}>
+            <PressableScale
+              style={styles.contactButton}
+              onPress={() => Linking.openURL(`tel:${counterpartyPhone}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Call ${counterpartyName}`}
+            >
+              <Phone size={16} color={colors.white} />
+              <AppText style={styles.contactText}>Call</AppText>
+            </PressableScale>
+            <PressableScale
+              style={[styles.contactButton, styles.contactButtonSecondary]}
+              onPress={() => Linking.openURL(`sms:${counterpartyPhone}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Message ${counterpartyName}`}
+            >
+              <MessageSquare size={16} color={colors.primary} />
+              <AppText style={[styles.contactText, styles.contactTextSecondary]}>Message</AppText>
+            </PressableScale>
           </View>
-          
-          <View style={[styles.timelineConnector, order.readyAt ? styles.completedConnector : {}]} />
-          
-          <View style={styles.timelineItem}>
-            <View style={[styles.timelineDot, order.readyAt ? styles.completedDot : {}]} />
-            <View style={styles.timelineContent}>
-              <AppText style={styles.timelineTitle}>Ready for Pickup/Delivery</AppText>
-              <AppText style={styles.timelineTime}>
-                {order.readyAt ? formatDateTime(order.readyAt) : 'Pending'}
-              </AppText>
-            </View>
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <AppText style={styles.sectionTitle}>Items</AppText>
+        {actionOrders.map((line) => (
+          <View key={line.id} style={styles.itemRow}>
+            <AppText style={styles.itemName} numberOfLines={1}>
+              {line.quantity}× {line.listingSnapshot?.dishName ?? line.dishName}
+            </AppText>
+            <AppText style={styles.itemAmount}>₹{(line.listingSnapshot?.price ?? 0) * line.quantity}</AppText>
           </View>
-          
-          <View style={[styles.timelineConnector, order.deliveredAt ? styles.completedConnector : {}]} />
-          
-          <View style={styles.timelineItem}>
-            <View style={[styles.timelineDot, order.deliveredAt ? styles.completedDot : {}]} />
-            <View style={styles.timelineContent}>
-              <AppText style={styles.timelineTitle}>Delivered</AppText>
-              <AppText style={styles.timelineTime}>
-                {order.deliveredAt ? formatDateTime(order.deliveredAt) : 'Pending'}
-              </AppText>
-            </View>
+        ))}
+        <View style={styles.billDivider} />
+        <View style={styles.itemRow}>
+          <AppText style={styles.billLabel}>Items</AppText>
+          <AppText style={styles.billValue}>₹{itemsTotal}</AppText>
+        </View>
+        {fees > 0 && (
+          <View style={styles.itemRow}>
+            <AppText style={styles.billLabel}>Delivery and fees</AppText>
+            <AppText style={styles.billValue}>₹{fees}</AppText>
           </View>
-          
-          <View style={[styles.timelineConnector, order.completedAt ? styles.completedConnector : {}]} />
-          
-          <View style={styles.timelineItem}>
-            <View style={[styles.timelineDot, order.completedAt ? styles.completedDot : {}]} />
-            <View style={styles.timelineContent}>
-              <AppText style={styles.timelineTitle}>Completed</AppText>
-              <AppText style={styles.timelineTime}>
-                {order.completedAt ? formatDateTime(order.completedAt) : 'Pending'}
-              </AppText>
+        )}
+        <View style={styles.itemRow}>
+          <AppText style={styles.billTotalLabel}>Total</AppText>
+          <AppText style={styles.billTotalValue}>₹{billTotal}</AppText>
+        </View>
+        <View style={styles.billDivider} />
+        <View style={styles.itemRow}>
+          <AppText style={styles.billLabel}>{order.deliveryMethod === 'delivery' ? 'Delivery' : 'Pickup'}</AppText>
+          <AppText style={styles.billValue}>Cash on delivery / pickup</AppText>
+        </View>
+      </View>
+
+      <PressableScale
+        style={styles.activityToggle}
+        onPress={() => setActivityOpen((open) => !open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: activityOpen }}
+      >
+        <AppText style={styles.sectionTitle}>Order activity</AppText>
+        {activityOpen ? <ChevronUp size={18} color={colors.textLight} /> : <ChevronDown size={18} color={colors.textLight} />}
+      </PressableScale>
+
+      {activityOpen && (
+        <View style={styles.card}>
+          <View style={styles.timelineContainer}>
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, styles.completedDot]} />
+              <View style={styles.timelineContent}>
+                <AppText style={styles.timelineTitle}>Order Placed</AppText>
+                <AppText style={styles.timelineTime}>{formatDateTime(order.createdAt)}</AppText>
+              </View>
+            </View>
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, order.acceptedAt ? styles.completedDot : {}]} />
+              <View style={styles.timelineContent}>
+                <AppText style={styles.timelineTitle}>Order Accepted</AppText>
+                <AppText style={styles.timelineTime}>{order.acceptedAt ? formatDateTime(order.acceptedAt) : 'Pending'}</AppText>
+              </View>
+            </View>
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, order.readyAt ? styles.completedDot : {}]} />
+              <View style={styles.timelineContent}>
+                <AppText style={styles.timelineTitle}>Ready</AppText>
+                <AppText style={styles.timelineTime}>{order.readyAt ? formatDateTime(order.readyAt) : 'Pending'}</AppText>
+              </View>
+            </View>
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, order.deliveredAt ? styles.completedDot : {}]} />
+              <View style={styles.timelineContent}>
+                <AppText style={styles.timelineTitle}>Delivered</AppText>
+                <AppText style={styles.timelineTime}>{order.deliveredAt ? formatDateTime(order.deliveredAt) : 'Pending'}</AppText>
+              </View>
+            </View>
+            <View style={styles.timelineItem}>
+              <View style={[styles.timelineDot, order.completedAt ? styles.completedDot : {}]} />
+              <View style={styles.timelineContent}>
+                <AppText style={styles.timelineTitle}>Completed</AppText>
+                <AppText style={styles.timelineTime}>{order.completedAt ? formatDateTime(order.completedAt) : 'Pending'}</AppText>
+              </View>
             </View>
           </View>
         </View>
-      </View>
-      
+      )}
+
       {displayStatus === 'cancelled' && (
         <View style={styles.cancelledCard}>
           <AlertTriangle size={20} color={colors.error} />
@@ -461,37 +485,24 @@ export default function OrderDetailsScreen() {
           </AppText>
         </View>
       )}
-      
+
       <View style={styles.actionsContainer}>
         {isSeller ? getStatusActions() : getBuyerActions()}
       </View>
-      
+
       {showRatingModal && (
         <View style={styles.ratingModalContainer}>
           <View style={styles.ratingModal}>
             <AppText style={styles.ratingTitle}>Rate Your Order</AppText>
             <AppText style={styles.ratingSubtitle}>How was your experience?</AppText>
-            
+
             <View style={styles.starsContainer}>
-              <RatingStars
-                rating={rating}
-                size={36}
-                onRatingChange={setRating}
-              />
+              <RatingStars rating={rating} size={36} onRatingChange={setRating} />
             </View>
-            
+
             <View style={styles.ratingActions}>
-              <Button
-                title="Cancel"
-                onPress={() => setShowRatingModal(false)}
-                variant="outline"
-                style={styles.ratingCancelButton}
-              />
-              <Button
-                title="Submit"
-                onPress={handleRateOrder}
-                style={styles.ratingSubmitButton}
-              />
+              <Button title="Cancel" onPress={() => setShowRatingModal(false)} variant="outline" style={styles.ratingCancelButton} />
+              <Button title="Submit" onPress={handleRateOrder} style={styles.ratingSubmitButton} />
             </View>
           </View>
         </View>
@@ -505,13 +516,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.white,
-  },
   backButtonText: {
     fontSize: 16,
     fontWeight: '500',
@@ -521,105 +525,10 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingBottom: 32,
   },
-  header: {
-    padding: 16,
-    backgroundColor: colors.white,
-  },
-  orderStatusContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  orderIdText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  dateText: {
-    fontSize: 14,
-    color: colors.textLight,
-  },
   card: {
     backgroundColor: colors.white,
     marginTop: 16,
     padding: 16,
-  },
-  dishContainer: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  dishImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    backgroundColor: colors.border,
-  },
-  dishInfo: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  dishName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  dishPrice: {
-    fontSize: 14,
-    color: colors.textLight,
-    marginBottom: 8,
-  },
-  totalPrice: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  sellerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  sellerInfo: {
-    flex: 1,
-  },
-  sellerLabel: {
-    fontSize: 14,
-    color: colors.textLight,
-    marginBottom: 4,
-  },
-  sellerName: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  deliveryContainer: {
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  deliveryMethod: {
-    marginBottom: 8,
-  },
-  deliveryLabel: {
-    fontSize: 14,
-    color: colors.textLight,
-    marginBottom: 4,
-  },
-  deliveryValue: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  deliveryAddress: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
   },
   addressText: {
     flex: 1,
@@ -627,61 +536,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginLeft: 8,
     lineHeight: 20,
-  },
-  paymentContainer: {
-    paddingTop: 12,
-  },
-  paymentLabel: {
-    fontSize: 14,
-    color: colors.textLight,
-    marginBottom: 4,
-  },
-  paymentValue: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  groupLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: designTokens.spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    gap: designTokens.spacing.md,
-  },
-  groupLineText: {
-    flex: 1,
-    gap: 2,
-  },
-  groupLineName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  groupLineMeta: {
-    fontSize: 12,
-    color: colors.textLight,
-  },
-  groupLineAmount: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  groupTotal: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: designTokens.spacing.md,
-  },
-  groupTotalLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  groupTotalValue: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: colors.primary,
   },
   sectionTitle: {
     fontSize: 18,
@@ -704,15 +558,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   completedDot: {
-    backgroundColor: colors.success,
-  },
-  timelineConnector: {
-    width: 2,
-    height: 24,
-    backgroundColor: colors.border,
-    marginLeft: 7,
-  },
-  completedConnector: {
     backgroundColor: colors.success,
   },
   timelineContent: {
@@ -815,5 +660,156 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlign: 'center',
     marginTop: 24,
+  },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.sm,
+    paddingVertical: designTokens.spacing.sm,
+  },
+  hero: {
+    borderRadius: designTokens.radius.xl,
+    padding: designTokens.spacing.xl,
+    gap: designTokens.spacing.sm,
+  },
+  heroKicker: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textLight,
+  },
+  heroHeadline: {
+    fontSize: 26,
+    fontWeight: '800',
+  },
+  heroEta: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  progressTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: designTokens.colors.white,
+    overflow: 'hidden',
+    marginTop: designTokens.spacing.md,
+  },
+  progressFill: {
+    height: 8,
+    borderRadius: 4,
+  },
+  progressLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  progressLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textLight,
+  },
+  mapCard: {
+    gap: designTokens.spacing.sm,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.sm,
+  },
+  counterparty: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: designTokens.spacing.md,
+  },
+  counterpartyAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.border,
+  },
+  avatarFallback: {
+    backgroundColor: colors.border,
+  },
+  counterpartyInfo: {
+    flex: 1,
+  },
+  counterpartyLabel: {
+    fontSize: 12,
+    color: colors.textLight,
+  },
+  counterpartyName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    gap: designTokens.spacing.sm,
+  },
+  contactButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: designTokens.spacing.xs,
+    height: 44,
+    borderRadius: designTokens.radius.lg,
+    backgroundColor: colors.primary,
+  },
+  contactButtonSecondary: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  contactText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.white,
+  },
+  contactTextSecondary: {
+    color: colors.primary,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: designTokens.spacing.md,
+    paddingVertical: designTokens.spacing.xs,
+  },
+  itemName: {
+    flex: 1,
+    fontSize: 15,
+    color: colors.text,
+  },
+  itemAmount: {
+    fontSize: 15,
+    color: colors.textLight,
+  },
+  billDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: designTokens.spacing.sm,
+  },
+  billLabel: {
+    fontSize: 14,
+    color: colors.textLight,
+  },
+  billValue: {
+    fontSize: 14,
+    color: colors.text,
+  },
+  billTotalLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  billTotalValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  activityToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: designTokens.spacing.sm,
   },
 });
