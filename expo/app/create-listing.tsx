@@ -101,6 +101,7 @@ export default function CreateListingScreen() {
         longitude: listingToEdit.location.longitude,
         address: listingToEdit.address,
       },
+      pickupLocations: listingToEdit.pickupLocations ?? [],
       useDefaultAddress: false,
     }));
   }, [listingToEdit?.id, user?.id]);
@@ -432,6 +433,7 @@ export default function CreateListingScreen() {
         lunchBoxItems: formData.isLunchBox ? formData.lunchBoxItems : [],
         location: { latitude: pickupLoc.latitude || 0, longitude: pickupLoc.longitude || 0 },
         address: pickupLoc.address || 'Default Address',
+        pickupLocations: formData.pickupLocations,
       });
       toast.show('Listing updated', 'success');
       router.back();
@@ -443,25 +445,21 @@ export default function CreateListingScreen() {
 
   const handleSubmit = async () => {
     if (!user) {
-      Alert.alert('Error', 'You must be logged in to create a listing');
+      toast.show('You must be logged in to create a listing', 'error');
       return;
     }
 
     if (!user.isChef) {
-      Alert.alert('Seller Account Required', 'Only seller accounts can create listings.');
+      toast.show('Only seller accounts can create listings.', 'error');
       return;
     }
 
     if (user.fssaiStatus !== 'approved') {
-      Alert.alert(
-        'Seller Verification Required',
+      toast.show(
         user.fssaiStatus === 'rejected'
           ? 'Your FSSAI verification was rejected. Please re-upload your certificate to reapply.'
           : 'Your seller documents must be approved before you can create listings.',
-        [
-          { text: 'Dismiss', style: 'cancel' },
-          { text: 'Complete Profile', onPress: () => router.push('/seller-profile-setup' as any) },
-        ]
+        'error'
       );
       return;
     }
@@ -475,14 +473,8 @@ export default function CreateListingScreen() {
 
     const eligibility = checkPostingEligibility();
     if (!eligibility.eligible) {
-      Alert.alert(
-        'Subscription Required',
-        eligibility.message,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Subscribe', onPress: () => setShowSubscriptionModal(true) }
-        ]
-      );
+      toast.show(eligibility.message, 'error');
+      setShowSubscriptionModal(true);
       return;
     }
 
@@ -491,7 +483,7 @@ export default function CreateListingScreen() {
     const servingsNum = parseInt(formData.servings, 10) || 2;
 
     if (isNaN(quantity) || isNaN(priceNum)) {
-      Alert.alert('Error', 'Please enter valid quantity and price');
+      toast.show('Please enter valid quantity and price', 'error');
       return;
     }
 
@@ -547,24 +539,23 @@ export default function CreateListingScreen() {
 
       if (createdListing) {
         await incrementPostCount();
+        toast.show('Listing created successfully. It will appear after approval.', 'success');
 
         try {
           router.back();
         } catch (e) {
           router.replace('/(tabs)/home' as never);
         }
-
-        setTimeout(() => {
-          Alert.alert('Success', 'Your listing has been created successfully!');
-        }, 300);
       } else {
-        Alert.alert('Error', 'Failed to create listing');
+        toast.show('Failed to create listing', 'error');
       }
     } catch (error) {
       console.error('Create listing error:', error);
-      Alert.alert(
-        'Unable to create listing',
-        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+      toast.show(
+        error instanceof Error
+          ? `Unable to create listing: ${error.message}`
+          : 'Unable to create listing. Something went wrong. Please try again.',
+        'error'
       );
     }
   };

@@ -47,7 +47,7 @@ export default function OrdersScreen() {
   const cartInset = useCartBarInset();
   const toast = useToast();
   const router = useRouter();
-  const { orders, getBuyerOrders, getSellerOrders, isLoading, fetchOrders, subscribeToOrders } = useOrdersStore();
+  const { orders, getBuyerOrders, getSellerOrders, isLoading, fetchOrders } = useOrdersStore();
   const { listings, fetchListings } = useListingsStore();
   const cartItems = useCartStore((state) => state.items);
   const cartSellerId = useCartStore((state) => state.sellerId);
@@ -61,11 +61,9 @@ export default function OrdersScreen() {
   const [reorderSummary, setReorderSummary] = useState<ReorderSummary | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user?.id) return;
     fetchOrders();
-    const unsubscribe = subscribeToOrders();
-    return () => unsubscribe();
-  }, [user]);
+  }, [user?.id, fetchOrders]);
 
   const visibleRole = user?.isChef ? role : 'buying';
   const roleOrders = useMemo(() => {

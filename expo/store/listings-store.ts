@@ -99,8 +99,8 @@ export const useListingsStore = create<ListingsState>((set, get) => ({
       if (!user.isAdmin) {
         query = query
           .eq('is_active', true)
-          .eq('is_approved', true)
-          .gt('available_until', new Date().toISOString());
+          .gt('available_until', new Date().toISOString())
+          .or(`is_approved.eq.true,seller_id.eq.${user.id}`);
       }
 
       const { data, error } = await query.order('created_at', { ascending: false });

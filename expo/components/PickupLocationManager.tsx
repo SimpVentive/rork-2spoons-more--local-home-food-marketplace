@@ -5,14 +5,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
-  Modal,
-  Pressable,
 } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { MapPin, Clock, Plus, Edit3, Trash2, CheckCircle, MapIcon } from 'lucide-react-native';
 import designTokens from '@/constants/design-tokens';
 import { useThemeColors } from '@/utils/theme';
 import { PickupLocation } from '@/types';
+import LocationPicker from './LocationPicker';
 
 interface PickupLocationManagerProps {
   locations: PickupLocation[];
@@ -33,7 +32,7 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
 }) => {
   const colors = useThemeColors();
   const [editingLocation, setEditingLocation] = useState<PickupLocation | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
 
   const handleDeleteLocation = (locationId: string) => {
     Alert.alert(
@@ -52,7 +51,51 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
 
   const handleEditLocation = (location: PickupLocation) => {
     setEditingLocation(location);
-    setShowForm(true);
+    setShowLocationPicker(true);
+  };
+
+  const handleSaveLocation = (selected: {
+    latitude: number;
+    longitude: number;
+    address: string;
+  }) => {
+    const now = new Date().toISOString();
+    const fullAddress =
+      selected.address.trim() ||
+      `${selected.latitude.toFixed(6)}, ${selected.longitude.toFixed(6)}`;
+    const location: PickupLocation = {
+      id: editingLocation?.id ?? `pickup_${Date.now()}`,
+      listingId: editingLocation?.listingId ?? '',
+      type: editingLocation?.type ?? 'custom',
+      name: editingLocation?.name ?? `Pickup Point ${locations.length + 1}`,
+      address: {
+        street: editingLocation?.address.street || fullAddress,
+        city: editingLocation?.address.city || '',
+        state: editingLocation?.address.state || '',
+        zipCode: editingLocation?.address.zipCode || '',
+        country: editingLocation?.address.country || '',
+        fullAddress,
+      },
+      coordinates: {
+        latitude: selected.latitude,
+        longitude: selected.longitude,
+      },
+      googleMapsUrl: `https://maps.google.com/?q=${selected.latitude},${selected.longitude}`,
+      pickupTimeStart: editingLocation?.pickupTimeStart ?? '09:00',
+      pickupTimeEnd: editingLocation?.pickupTimeEnd ?? '18:00',
+      instructions: editingLocation?.instructions,
+      isAvailable: editingLocation?.isAvailable ?? true,
+      createdAt: editingLocation?.createdAt ?? now,
+      updatedAt: now,
+    };
+
+    if (editingLocation) {
+      onEditLocation(location);
+    } else {
+      onAddLocation(location);
+    }
+    setShowLocationPicker(false);
+    setEditingLocation(null);
   };
 
   const getTypeLabel = (type: string) => {
@@ -202,7 +245,7 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
         style={[styles.addButton, { backgroundColor: designTokens.colors.primary }]}
         onPress={() => {
           setEditingLocation(null);
-          setShowForm(true);
+          setShowLocationPicker(true);
         }}
         accessible={true}
         accessibilityLabel="Add new pickup location"
@@ -212,37 +255,28 @@ export const PickupLocationManager: React.FC<PickupLocationManagerProps> = ({
         <AppText style={styles.addButtonText}>Add Pickup Location</AppText>
       </TouchableOpacity>
 
-      {/* Form Modal (will be implemented separately) */}
-      {showForm && (
-        <Modal
-          visible={showForm}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowForm(false)}
-        >
-          <Pressable
-            style={styles.modalOverlay}
-            onPress={() => setShowForm(false)}
-          >
-            <View style={[styles.formContainer, { backgroundColor: colors.background }]}>
-              <View style={styles.formHeader}>
-                <AppText style={[styles.formTitle, { color: colors.text }]}>
-                  {editingLocation ? 'Edit Pickup Location' : 'Add Pickup Location'}
-                </AppText>
-                <TouchableOpacity onPress={() => setShowForm(false)}>
-                  <AppText style={{ fontSize: 24, color: colors.text }}>×</AppText>
-                </TouchableOpacity>
-              </View>
-
-              {/* Form content will go here - using PickupLocationForm component */}
-              <View style={styles.formPlaceholder}>
-                <AppText style={[styles.placeholderText, { color: colors.textLight }]}>
-                  Form component will be rendered here
-                </AppText>
-              </View>
-            </View>
-          </Pressable>
-        </Modal>
+      {showLocationPicker && (
+        <LocationPicker
+          visible={showLocationPicker}
+          initialLocation={
+            editingLocation
+              ? {
+                  latitude: editingLocation.coordinates.latitude,
+                  longitude: editingLocation.coordinates.longitude,
+                  address: editingLocation.address.fullAddress,
+                }
+              : undefined
+          }
+          onLocationSelect={handleSaveLocation}
+          onClose={() => {
+            setShowLocationPicker(false);
+            setEditingLocation(null);
+          }}
+          title={editingLocation ? 'Edit Pickup Location' : 'Add Pickup Location'}
+          showRoute={false}
+          routeStart={null}
+          routeEnd={null}
+        />
       )}
     </View>
   );
@@ -422,42 +456,6 @@ const styles = StyleSheet.create({
     fontWeight: designTokens.typography.weight.bold,
   },
 
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-
-  formContainer: {
-    borderTopLeftRadius: designTokens.radius['2xl'],
-    borderTopRightRadius: designTokens.radius['2xl'],
-    paddingTop: designTokens.spacing.lg,
-    paddingHorizontal: designTokens.spacing.lg,
-    paddingBottom: designTokens.spacing['2xl'],
-    minHeight: 400,
-  },
-
-  formHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: designTokens.spacing.lg,
-  },
-
-  formTitle: {
-    fontSize: designTokens.typography.size.lg,
-    fontWeight: designTokens.typography.weight.bold,
-  },
-
-  formPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: designTokens.spacing['3xl'],
-  },
-
-  placeholderText: {
-    fontSize: designTokens.typography.size.base,
-  },
 });
 
 export default PickupLocationManager;
